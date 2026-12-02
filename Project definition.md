@@ -1,0 +1,90 @@
+# Project definition: Agile Team Coach
+
+Status as of 2 December 2026.
+
+## What this project is
+
+The project defines a role, the **Agile Team Coach**, that sits between the Scrum Master and the Agile Coach. The context is the software industry: cloud and IT engineering organisations.
+
+A Scrum Master mostly operates inside Scrum with one to three teams. An Agile Coach usually sits higher in the organisation. The Agile Team Coach takes characteristics of both: it works hands-on with teams like a Scrum Master, for five to six teams and in any agile method, and it works like an Agile Coach while staying focused on its own teams and their managers.
+
+## Objectives
+
+1. Research how the wider industry defines the Scrum Master, Agile Coach and Enterprise Agile Coach roles.
+2. Index the certifications, role and maturity models, career progressions and personal development practices that apply to these roles.
+3. Index the skills these roles need.
+4. Write an overview of how the Agile Team Coach relates to the Scrum Master and the Agile Coach, to surface the differences.
+5. Write the role definition: purpose, expected gains and impact on the organisation, and skills, including how they overlap with the two neighbouring roles in depth and breadth.
+6. Next: build a role meta-model covering skill depth, advancement or maturity, and breadth.
+
+Objectives 1 to 5 have a first version in this repository. Objective 6 has not started.
+
+## The role brief
+
+This is the starting list the project began from. It is a starting point, not a finished definition.
+
+**Works directly with teams, as a Scrum Master does, but:**
+
+- serves five to six teams, not one to three
+- is not limited to Scrum and its variants; is tasked with using any agile framework, method or tool
+- bridges agile techniques with project management techniques
+- is not limited to product management as Scrum sees it
+- is able to create custom agile frameworks for its teams that work for the wider business
+- understands and focuses on a specific industry and business, and can adjust to it because of broad, expert agile knowledge
+
+**Works like an Agile Coach, but is focused on its own teams, and:**
+
+- relies on coaching skills and on partnering with management: first-line and middle managers, not senior leadership
+- is aware of enterprise architectures but does not influence them; takes them as input
+- can work with agile and other transformations and contribute to them, but does not lead or design them
+- understands business and leadership in big organisations, but does not coach executives or directors
+- understands more than Scrum and its variants, but not all agile frameworks and techniques: Scrum, its popular variants and at least two other frameworks
+- keeps hands-on facilitation and team catalyst work inside the team context as the most relevant part of the job
+- works mostly at delivery and operations level, not governance level
+- understands and focuses on the business, but on a part of it, less than an Agile Coach
+- has organisational and social impact and understanding, but not as broad or deep as an Agile Coach
+
+## Decisions taken
+
+Decided on 2 December 2026, after the first draft raised them as open points.
+
+| Question | Decision |
+|---|---|
+| Who facilitates day to day in each team? | A member of each team. The coach works intensively with about two teams at a time, takes the hard sessions and develops the facilitators. Its teams have no dedicated Scrum Masters. |
+| Is the coach answerable for delivery? | For predictability only: the quality of plans, forecasts and risk visibility across its teams. Not for scope, dates or budget. |
+| How does the framework requirement read? | Any framework is allowed. Proven depth is required in Scrum, its popular variants and at least two others of the coach's choice, with awareness of the rest. |
+| What does "enterprise architectures" cover? | Both the IT enterprise architecture and the organisation's operating model and structure. Both are inputs. |
+| Where does the role sit in a career? | It is a step on the ladder: Scrum Master, then Agile Team Coach, then Agile Coach. |
+| Who does the coach report to? | The manager responsible for the business area its five to six teams belong to. |
+
+## What is in this repository
+
+| File or folder | What it is |
+|---|---|
+| `Project definition.md` | This file. |
+| `Agile Team Coach - one-page role comparison.pdf` and `.html` | One page comparing the three roles side by side: purpose, scope, accountability and skill depth. Made for presenting. |
+| `Agile Team Coach - positioning overview.md` | How the role relates to the Scrum Master and the Agile Coach, the decisions taken and the points still open. |
+| `Agile Team Coach - role definition and skills.md` | Role definition, purpose, what the role does and does not do, expected gains with their evidence, measures, and the skills comparison. |
+| `reports/Agile coaching roles landscape.md` | Research report on how the industry defines the three existing roles, the gap between them, span of service, impact evidence and market changes from 2023 to 2026. |
+| `index/Skills index.md` | 95 skills in 15 areas, each with a stable ID, a definition, a mapping to published competency models, and the industry's expected depth for the three existing roles. |
+| `index/Certifications and models index.md` | Certifications from about 35 issuing bodies, competency and maturity models, career ladders and personal development practices. Each entry carries a verification tag. |
+| `research_notes/Agile coaching roles landscape/` | The six sets of source notes behind the report and the indexes, with links and dates for every finding. |
+
+## Conventions used in the documents
+
+- **"Agile Coach"** means the organisation-facing role as employers define it, not the team-level craft that certification bodies describe. The Enterprise Agile Coach is its upper end.
+- **"Agile Team Coach"** means a coach of several teams and their managers who is not tied to one framework. The term "team coach" has other meanings elsewhere, which the overview lists.
+- ***(proposed)*** marks anything the documents add beyond the brief and the decisions. Proposals still need confirming.
+- **Depth of skill** uses four levels: awareness, working, practitioner, expert. Depth (how well) is kept apart from breadth (over what range).
+- **Skill IDs** such as `DEL-04` refer to the Skills index.
+
+## Next steps
+
+1. **Role meta-model.** Define the three axes (skill depth, advancement or maturity, breadth) and set a level for each of the 95 skills, building on the Skills index.
+2. **Points still open**, listed in the positioning overview: the coach's independence when reporting to the area's manager, agreed measures of success, what current Scrum Masters move to, and a review of the five-to-six-team span after the first engagements.
+
+## Limits of the evidence
+
+- No study measures results against the number of teams a coach serves, and none isolates the contribution of these roles. Expected gains rest mostly on indirect evidence.
+- Thirteen of the claims the role documents rely on most were checked against their sources. The rest of the sourcing in the report and indexes was collected by research and not re-checked.
+- Skill levels for the existing roles are inferred from job postings, published skill matrices and practitioner literature. Levels for the Agile Team Coach are a first proposal.
