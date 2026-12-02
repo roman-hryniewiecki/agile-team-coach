@@ -69,7 +69,7 @@ Decided on 2 December 2026, after the first draft raised them as open points.
 | `index/Skills index.md` | 95 skills in 15 areas, each with a stable ID, a definition, a mapping to published competency models, and the industry's expected depth for the three existing roles. |
 | `index/Certifications and models index.md` | Certifications from about 35 issuing bodies, competency and maturity models, career ladders and personal development practices. Each entry carries a verification tag. |
 | `research_notes/Agile coaching roles landscape/` | The six sets of source notes behind the report and the indexes, with links and dates for every finding. |
-| `research_notes/Role ladder workshop board/` | Index of the whiteboard frame the project started from: the original four-column role ladder, the problem statement behind it, three proposed axes of development and nine criteria for a role description. Internal source, not industry research. |
+| `research_notes/Role ladder workshop board/` | Index of the whiteboard concept map the project started from. The ladder is stated as additions — Scrum Master plus a named set of skills equals Agile Team Coach, and so on — alongside the problem statement behind it, three axes of development and nine criteria for a role description. Internal source, not industry research. |
 
 ## Conventions used in the documents
 
