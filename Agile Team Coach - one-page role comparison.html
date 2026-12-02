@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agile Team Coach: one-page role comparison</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root {
+    --sm: #0f766e; --sm-tint: #e3f3f0;
+    --atc: #b45309; --atc-tint: #fdf0d9;
+    --ac: #3730a3; --ac-tint: #e8e7f8;
+    --ink: #1c1f24; --muted: #5b6470; --line: #d5d9df; --bg: #ffffff;
+  }
+  html, body { margin: 0; background: #eef0f3; color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 8.6pt; line-height: 1.28; }
+  .page { width: 281mm; min-height: 194mm; margin: 6mm auto; padding: 6mm 7mm 5mm; background: var(--bg);
+    box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+  @media print { html, body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; min-height: 0; padding: 0; } }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; margin-bottom: 3mm; }
+  h1 { font-size: 16pt; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 9pt; margin-top: .8mm; }
+  .legend { display: flex; gap: 4mm; font-size: 7.8pt; color: var(--muted); white-space: nowrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 1.5mm; }
+  .sw { width: 3.4mm; height: 3.4mm; border-radius: .8mm; display: inline-block; border: .25mm solid rgba(0,0,0,.12); }
+  .sw.sm { background: var(--sm-tint); border-left: 1mm solid var(--sm); }
+  .sw.ac { background: var(--ac-tint); border-left: 1mm solid var(--ac); }
+  .sw.own { background: var(--atc-tint); border-left: 1mm solid var(--atc); }
+
+  .grid { display: grid; grid-template-columns: 61fr 39fr; gap: 5mm; align-items: start; }
+
+  table { border-collapse: separate; border-spacing: 0 .9mm; width: 100%; table-layout: fixed; }
+  th, td { text-align: left; vertical-align: top; padding: 1.3mm 1.8mm; }
+  .attr col.lab { width: 17%; }
+  .attr td.lab, .skills td.lab { font-weight: 600; color: var(--ink); font-size: 8.2pt; padding-left: 0; }
+  .attr td { border-radius: 1.2mm; background: #f5f6f8; }
+  .attr td.lab { background: none; }
+  .attr td + td { border-left: 1mm solid transparent; }
+
+  th.role { color: #fff; border-radius: 1.6mm; padding: 2mm 2.2mm; font-size: 10.5pt; font-weight: 700; }
+  th.role small { display: block; font-weight: 400; font-size: 7.6pt; opacity: .95; margin-top: .6mm; line-height: 1.25; }
+  th.role.sm { background: var(--sm); } th.role.atc { background: var(--atc); } th.role.ac { background: var(--ac); }
+  th.gap { background: none; }
+
+  td.sm { background: var(--sm-tint); }
+  td.ac { background: var(--ac-tint); }
+  td.like-sm { background: var(--sm-tint); border-left: 1mm solid var(--sm) !important; }
+  td.like-ac { background: var(--ac-tint); border-left: 1mm solid var(--ac) !important; }
+  td.own { background: var(--atc-tint); border-left: 1mm solid var(--atc) !important; font-weight: 600; }
+  td.plain { background: #f5f6f8; }
+
+  h2 { font-size: 10pt; margin: 0 0 1mm; }
+  .skills { border-spacing: 0 .5mm; }
+  .skills col.lab { width: 40%; }
+  .skills th { font-size: 7.8pt; font-weight: 700; padding: 1mm 1mm 1.2mm; text-align: center; }
+  .skills th.sm { color: var(--sm); } .skills th.atc { color: var(--atc); } .skills th.ac { color: var(--ac); }
+  .skills td { padding: 1.15mm 1mm; border-bottom: .25mm solid var(--line); text-align: center; white-space: nowrap; }
+  .skills td.lab { text-align: left; white-space: normal; }
+  .skills td.lab small { display: block; font-weight: 400; color: var(--muted); font-size: 7.2pt; }
+  .dots { display: inline-flex; gap: .9mm; }
+  .dots i { width: 3.1mm; height: 3.1mm; border-radius: 50%; border: .35mm solid currentColor; display: inline-block; }
+  .dots i.f { background: currentColor; }
+  .dots.sm { color: var(--sm); } .dots.atc { color: var(--atc); } .dots.ac { color: var(--ac); }
+  .scale { font-size: 7.4pt; color: var(--muted); margin: 1.2mm 0 0; }
+
+  .take { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 3mm; margin-top: 3mm; }
+  .take div { border-radius: 1.6mm; padding: 2mm 2.6mm; font-size: 8.4pt; }
+  .take b { display: block; font-size: 8.8pt; margin-bottom: .5mm; }
+  .take .a { background: var(--sm-tint); border-left: 1.2mm solid var(--sm); }
+  .take .b { background: var(--atc-tint); border-left: 1.2mm solid var(--atc); }
+  .take .c { background: var(--ac-tint); border-left: 1.2mm solid var(--ac); }
+  footer { margin-top: 2.2mm; font-size: 7pt; color: var(--muted); display: flex; justify-content: space-between; gap: 6mm; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <h1>Agile Team Coach: the role between Scrum Master and Agile Coach</h1>
+      <div class="sub">One coach, hands-on with five to six teams and their managers, using any agile method and connecting it to project management.</div>
+    </div>
+    <div class="legend">
+      <span><i class="sw sm"></i>Same as Scrum Master</span>
+      <span><i class="sw ac"></i>Same as Agile Coach</span>
+      <span><i class="sw own"></i>Specific to Agile Team Coach</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <table class="attr">
+      <colgroup><col class="lab"><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th class="gap"></th>
+          <th class="role sm">Scrum Master<small>Keeps one Scrum team effective</small></th>
+          <th class="role atc">Agile Team Coach<small>Career step between the two. Reports to the manager of its business area.</small></th>
+          <th class="role ac">Agile Coach<small>Changes how the organisation works</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="lab">Purpose</td>
+          <td class="sm">Make one team effective by establishing Scrum</td>
+          <td class="own">Make a group of teams effective in their business context, in a way that lasts without the coach</td>
+          <td class="ac">Raise agility across a business unit or the organisation</td>
+        </tr>
+        <tr>
+          <td class="lab">Teams served</td>
+          <td class="sm">1 to 2; about 3 when teams are mature</td>
+          <td class="own">5 to 6</td>
+          <td class="ac">A business unit or the whole organisation</td>
+        </tr>
+        <tr>
+          <td class="lab">Works with</td>
+          <td class="sm">The team and its Product Owner</td>
+          <td class="own">Teams and their first-line and middle managers</td>
+          <td class="ac">Managers, directors and executives</td>
+        </tr>
+        <tr>
+          <td class="lab">Way of working with teams</td>
+          <td class="sm">Hands-on, in every team event</td>
+          <td class="like-sm">Hands-on. Intensive with about two teams at a time; team members run the routine events</td>
+          <td class="ac">By engagement, often through other people</td>
+        </tr>
+        <tr>
+          <td class="lab">Methods</td>
+          <td class="sm">Scrum and its variants</td>
+          <td class="like-ac">Any agile framework. Proven depth in Scrum, its variants and two others. Designs custom ways of working for its teams</td>
+          <td class="ac">Expert in all major frameworks. Sets ways of working for the organisation</td>
+        </tr>
+        <tr>
+          <td class="lab">Project management</td>
+          <td class="sm">Not a project manager</td>
+          <td class="own">Bridges agile and project management: risks, dependencies, forecasts, reporting</td>
+          <td class="ac">Advises on portfolio and governance</td>
+        </tr>
+        <tr>
+          <td class="lab">Answerable for</td>
+          <td class="sm">The team's effectiveness</td>
+          <td class="own">Predictability: sound plans, forecasts and visible risks. Not scope, dates or budget</td>
+          <td class="ac">Adoption of agile ways of working</td>
+        </tr>
+        <tr>
+          <td class="lab">Transformations</td>
+          <td class="sm">Applies them in one team</td>
+          <td class="like-sm">Contributes and applies them in its teams. Does not lead or design them</td>
+          <td class="ac">Leads or co-designs them</td>
+        </tr>
+        <tr>
+          <td class="lab">Architecture and operating model</td>
+          <td class="sm">Outside the role</td>
+          <td class="own">Understands them and takes them as given</td>
+          <td class="ac">Influences them</td>
+        </tr>
+        <tr>
+          <td class="lab">Business focus</td>
+          <td class="sm">The team's product</td>
+          <td class="own">One business area, known in depth</td>
+          <td class="ac">The business as a whole</td>
+        </tr>
+        <tr>
+          <td class="lab">Level</td>
+          <td class="sm">Team delivery</td>
+          <td class="like-sm">Delivery and operations</td>
+          <td class="ac">Governance as well as delivery</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div>
+      <h2>Skill depth by role</h2>
+      <table class="skills">
+        <colgroup><col class="lab"><col><col><col></colgroup>
+        <thead>
+          <tr><th></th><th class="sm">Scrum Master</th><th class="atc">Agile Team Coach</th><th class="ac">Agile Coach</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="lab">Hands-on facilitation</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Team dynamics and self-management</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Measurement and improvement</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Coaching</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Breadth of agile methods</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Designing ways of working</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Working with managers<small>Coach: first-line and middle. Agile Coach: senior leaders</small></td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Business knowledge<small>Coach: one area. Agile Coach: whole business</small></td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+          <tr><td class="lab">Delivery and project management</td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></td></tr>
+          <tr><td class="lab">Technical literacy<small>Cloud, DevOps, operations</small></td>
+            <td><span class="dots sm"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i></i><i></i></span></td></tr>
+          <tr><td class="lab">Organisational change</td>
+            <td><span class="dots sm"><i class="f"></i><i></i><i></i><i></i></span></td>
+            <td><span class="dots atc"><i class="f"></i><i class="f"></i><i></i><i></i></span></td>
+            <td><span class="dots ac"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+        </tbody>
+      </table>
+      <p class="scale">Depth: 1 awareness &nbsp;·&nbsp; 2 working &nbsp;·&nbsp; 3 practitioner &nbsp;·&nbsp; 4 expert. Levels are a first proposal.</p>
+    </div>
+
+  </div>
+
+  <div class="take">
+    <div class="a"><b>Keeps from the Scrum Master</b>Direct, hands-on work with teams: facilitation and team dynamics stay the core of the job.</div>
+    <div class="b"><b>Adds</b>Five to six teams per coach. Any method, not only Scrum. Project management techniques. Managers as partners. Answerable for predictability.</div>
+    <div class="c"><b>Leaves to the Agile Coach</b>Coaching directors and executives, designing transformations, shaping architecture, governance.</div>
+  </div>
+
+  <footer>
+    <span>Draft 1, 2 December 2026. Scrum Master and Agile Coach as defined by the industry (research summary in the project repository).</span>
+    <span>Context: software, cloud and IT engineering.</span>
+  </footer>
+
+</div>
+</body>
+</html>
