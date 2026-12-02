@@ -1,0 +1,9 @@
+role_id,choice,k,n,level,restricted_to,includes,basis,note
+SM,PILLAR,0,5,0,,,proposed,No second pillar is required.
+ATC,PILLAR,1,1,2,DOMAIN,,decided,The role brief asks the coach to understand and focus on a specific industry and business.
+AC,PILLAR,1,5,2,,,proposed,Any one pillar. The coach no longer works in a single business area.
+EAC,PILLAR,1,5,3,,,proposed,Any one pillar. Senior leaders are the clients at this reach.
+SM,METHODS,0,11,3,,,derived,The role is bound to Scrum by definition.
+ATC,METHODS,2,11,3,,,decided,"Scrum, its popular variants and at least two other frameworks of the coach's choice."
+AC,METHODS,4,11,3,,At least one scaling framework,proposed,The board is silent. Research: the UK Government framework expects expert breadth in agile and lean practice from its senior agile coach.
+EAC,METHODS,6,11,3,,At least two scaling frameworks,board,The board adds all popular agile methods at step 3. Which methods count as popular is still to be agreed; six of the eleven is a proposal.

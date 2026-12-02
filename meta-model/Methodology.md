@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.1 (pilot), 2 December 2026.
+Version 0.2 (pilot), 2 December 2026.
 
 ## 1. What this is
 
@@ -8,164 +8,128 @@ The meta-model is a common language for describing the four roles on the ladder 
 
 The model itself is data, held once in `meta-model/data`. Every readable view (documents, spreadsheet, diagrams) is generated from that data into `meta-model/views`, so the views cannot drift apart.
 
-The model has four uses, and each asks something different of it.
+The model has four uses.
 
 | Use | What it needs from the model |
 |---|---|
 | Define and compare roles | A profile for each role and the step between neighbouring roles |
 | Plan development | The gap between a person and a role, and a sensible order to close it in |
-| Assess people | Level descriptions that can be observed and checked, with examples of evidence |
-| Hiring and grading | Must-have levels, measurable thresholds, and a link to an outside grading reference |
+| Assess people | Statements that can be observed and checked, with examples of evidence |
+| Hiring and grading | What is needed to enter a role, what confirms it, and an outside grading reference |
 
 **Status.** This is a draft built on research and proposals. It has not been validated for hiring or pay decisions and should not be used for them until HR has reviewed it.
 
-## 2. Building blocks
+**Inputs.** The workshop board, the role brief, the Skills index and the research are inputs. They were not written to be free of overlap. The structure below is designed here, and section 2.3 shows where every input item lands.
 
-| Block | What it is |
-|---|---|
-| Space | Everything a role can be described by. |
-| Family | A group of dimensions that answer the same question about a role. There are five. |
-| Dimension | One mostly independent part of the space, for example facilitation or number of teams served. |
-| Skill | A named ability inside a capability dimension. Skill IDs come from the [Skills index](../index/Skills%20index.md). |
-| Scale | The ordered levels a dimension is measured on. |
-| Level description | What a level looks like in practice, written so that a second person could check it. |
-| Role profile | The level a role requires on every dimension. |
-| Step | The difference between two neighbouring role profiles. |
-| Influence link | A statement that one element drives another. Links make up the causal loop diagram. |
+## 2. Kinds of thing
 
-```
-Space
-└── Family                 five of them
-    └── Dimension          measured on one scale, or on depth and reach
-        └── Skill          rated on the dimension's depth scale
+### 2.1 Six kinds
 
-Role profile = a level on every dimension
-Step         = the next role's profile minus this role's profile
-```
+Before anything is sorted by subject, it is sorted by what kind of thing it is. Every item in the model is exactly one of six kinds.
 
-## 3. The space and its five families
+| Kind | What it is | Example |
+|---|---|---|
+| Role | A designed position: its purpose, what it answers for, the reach it is given, the profile it requires | Agile Team Coach |
+| Person | A practitioner: capabilities, a second pillar, a track record | A coach being assessed |
+| Capability | Something that can be done, organised as area and skill | Facilitation |
+| Situation | Where the work happens: its reach, the kind of work, the seniority of the people involved | Planning for six teams |
+| Performance | A person applying a capability in a situation: observed behaviour and its output | Led the event; plans produced |
+| Outcome | What changed for the teams, their managers or the organisation | Teams deliver to plan |
 
-| Family | Question it answers | Examples of dimensions | Kind of scale |
+A role is on the demand side: it asks for outcomes at a certain reach. A person is on the supply side: they bring capabilities and a record of performance. The model compares the two.
+
+### 2.2 Six relations
+
+| Relation | Between | Meaning |
+|---|---|---|
+| Is part of | Skill and area | The parts add up to the whole (section 7) |
+| Enables | Capability and performance | Without the first, the second cannot be sustained (section 5) |
+| Produces | Performance and outcome | The work leads to the result |
+| Requires | Role and profile | What a role asks of a person (section 8) |
+| Plus a step | Role and next role | A role is the role before it plus a step (section 8) |
+| Influences | Any two variables | One moves the other over time (section 11) |
+
+### 2.3 Sorting the inputs
+
+Every item of input is given one class and one place in the model. The class is one of the six kinds; or "relation", when the item states a link between things; or "method", when the item is about how to build the model. An item that says two things at once is split first. The view `Input mapping` lists every item on the workshop board, in the role brief and in the repository description with its class and where it landed.
+
+Two things that earlier drafts treated as dimensions turn out to be derived from other items and are no longer dimensions:
+
+- **Methods mastered** is a count over capability: the number of methods a person holds at level 3 or above.
+- **Experience** is the record of past performance: what was done, at what reach, with what result.
+
+## 3. Capability: areas, skills and the work cycle
+
+A capability area, such as facilitation, is made of skills. The skills are arranged along the cycle the work runs through.
+
+### 3.1 The work cycle
+
+| Phase | What happens | What it leaves behind |
+|---|---|---|
+| See | Recognise the problem, including when nobody has asked | A stated problem |
+| Define | Lead the client to a clear purpose | An agreed purpose or goal |
+| Design | Work out how the purpose will be met | A design |
+| Lead | Lead the people through the work | Work carried out with the people involved |
+| Implement | Put the result in place and make it last | The outcome, in use |
+
+Not every capability has all five phases. A shorter cycle merges neighbours. Facilitation has three: define the session's goal, design the workshop, lead it to outcomes. Change and transformation has all five.
+
+### 3.2 Why the cycle matters
+
+- **It gives every area the same inner structure**, so skills in different areas can be compared.
+- **It gives each phase an output**, which is something that can be observed.
+- **It tells levels apart.** The more of the cycle a person owns, the higher the level (section 4.2).
+
+## 4. Levels
+
+### 4.1 A level is three linked statements
+
+| Statement | Says | Known from |
+|---|---|---|
+| Skill | What the person can do | Demonstration, test, credential |
+| Behaviour | What the person is seen doing, and at what reach | Observation, records |
+| Outcome | What it achieves | Results |
+
+Skill enables behaviour, and behaviour at a given reach produces the outcome. The three statements describe the same level from three sides.
+
+The outcome statement keeps two kinds of result apart. The coach's **own outputs**, such as a session that reached its agreed outcome, show skill. **Results in the teams**, such as teams that keep improving without the coach, show impact, and the credit for them is shared with the teams and their managers.
+
+### 4.2 Levels 1 to 4
+
+The stages follow the Dreyfus model of skill acquisition. The wording of what a person can do follows Bloom's taxonomy.
+
+| Level | Name | How much of the cycle the person owns | How the person works |
 |---|---|---|---|
-| Capability | What can the person do, and how well? | Facilitation, coaching, delivery and project management, change and transformation | Depth, with reach |
-| Breadth | Across how many? | Agile methods mastered, kinds of teams and work, industries | Count |
-| Scope | For how large a system, and for whom? | Teams served, size of organisation, seniority of the people served, level of operation | Reach |
-| Accountability and impact | What does the role answer for, and what does it change? | What the role is answerable for, responsibility for other practitioners, outcomes delivered | Reach |
-| Experience and track record | What has the person done, and for how long? | Months in role, coaching hours, transformations contributed to | Threshold |
+| 1 | Novice | None. Carries out a given design with guidance | Follows given rules. Can explain the concepts |
+| 2 | Advanced beginner | Lead. Leads a standard design in a familiar situation | Recognises common situations. Needs help when things leave the standard |
+| 3 | Competent | Define, design, lead and implement, without support | Chooses between known approaches and answers for the result |
+| 4 | Proficient | The whole cycle, including seeing the problem unprompted | Reads the situation as a whole, adapts the approach to it, guides others |
 
-A difference between two roles can therefore lie in any family: a new capability, more depth, more reach, more methods or industries, a larger scope, a wider accountability, or more experience.
+Every role on the ladder can be held at level 4 or below.
 
-### 3.1 How the families map to the workshop board
+### 4.3 Level 5 is a distinction
 
-The workshop board (indexed in `research_notes/Role ladder workshop board`) proposed three axes of development and nine criteria for a role description. They are inputs to this model. The tables show where each one lands.
+Level 5 is not a higher level of one skill. It describes a whole person: the craft at level 4, plus a second pillar at its highest level (section 6). It marks an expert enterprise coach who is also, for example, a seasoned organisational leader. No role requires it.
 
-| Board axis | Families |
-|---|---|
-| Deepen the craft | Capability (depth); Breadth (methods) |
-| Broaden who and what you serve | Breadth (kinds of work); Scope (level of operation); Accountability (responsibility for other practitioners) |
-| Scale and altitude | Scope (teams, organisation size, seniority served); Breadth (industries) |
+A consequence: level 5 cannot be reached through coaching practice alone. The path runs through leadership, a domain, an organisation or science.
 
-| Board criterion | Family |
-|---|---|
-| 1. Organizational awareness and knowledge and skills | Capability |
-| 2. Industry knowledge and skills | Capability; Breadth (industries) |
-| 3. Job knowledge and skills | Capability; Breadth (methods) |
-| 4. Depth of experience | Experience and track record |
-| 5. Delivered outcomes | Accountability and impact |
-| 6. Responsibility for others | Accountability and impact |
-| 7. Closeness, acumen, focus to business | Capability (business knowledge); Scope (level of operation) |
-| 8. Impact leverage potential | Accountability and impact |
-| 9. Scope of control | Scope; Accountability and impact |
+### 4.4 How this lines up with other scales
 
-Criteria 4, 5, 6, 8 and 9 had no home in the Skills index, which covers skills only. The Accountability and Experience families exist to hold them.
-
-### 3.2 The independence test
-
-Dimensions should be mostly independent. The test is a counter-example:
-
-> Two candidates stay separate dimensions only if a realistic person can be high on one and low on the other.
-
-If no such person exists, the two are merged, or one becomes a part of the other.
-
-| Candidates | Realistic counter-example? | Result |
+| This model | UK Government framework (four labels) | Agile Coaching Growth Wheel |
 |---|---|---|
-| Facilitation and number of teams served | Yes: an expert facilitator who works with one team | Separate dimensions |
-| Facilitation and facilitation of multi-team planning | No: the second is the first applied to a larger group | Not a dimension. It becomes a reach level of facilitation |
-| Coaching and coaching of senior leaders | No: the same craft with a more senior client | Not a dimension. Seniority served is a scope dimension |
+| 1 Novice | Awareness: describe the fundamentals | Beginner |
+| 2 Advanced beginner | Working: apply with some support | Advanced Beginner |
+| 3 Competent | Practitioner: apply without support, share knowledge | Practitioner |
+| 4 Proficient | Expert: lead and guide others, teach advanced techniques | Guide |
+| 5 Distinction | No equivalent | Catalyst, in part |
 
-The test is about definitions. Dimensions that are independent by definition still influence each other over time: skill earns credibility, credibility earns a larger scope, a larger scope builds experience. Those influences are recorded in the causal loop diagram (section 8), not in the definitions.
+The role documents written before this model use the four labels. The Growth Wheel says its levels are based on the Dreyfus model, and its per-level guidance is the main source for the skill statements of the coaching areas. Its Catalyst level describes creating new approaches for the community; level 5 here asks for a second pillar as well.
 
-## 4. Taxonomies and the roll-up rule
+## 5. Reach, and how skill enables it
 
-Inside a family the model is a tree: family, dimension, skill. Every skill belongs to exactly one dimension.
+### 5.1 The reach scale
 
-Within a capability dimension a skill plays one of three parts:
-
-| Part | Meaning |
-|---|---|
-| Core | The dimension cannot be at a level unless this skill is. |
-| Supporting | Contributes to the dimension and may lag one level behind. |
-| Reach evidence | The skill is the dimension applied at a larger reach. It is not rated for depth; it shows which reach level has been achieved. |
-
-**The roll-up rule.** A dimension is at depth level L when every core skill is at L or above and every supporting skill is at L minus 1 or above. The dimension's level is the highest L for which this holds.
-
-Worked example, facilitation for the Scrum Master:
-
-| Skill | Part | Level |
-|---|---|---|
-| FAC-01 Designing and guiding group processes | Core | 3 |
-| FAC-02 Designing and running team events and retrospectives | Core | 4 |
-| FAC-03 Participatory facilitation techniques | Supporting | 3 |
-
-Both core skills are at 3 or above, and the supporting skill is at 2 or above, so the dimension is at level 3. It is not at level 4, because FAC-01 is below 4.
-
-The Skills index lists two more facilitation skills: facilitating multi-team planning events (FAC-04) and large-group and executive facilitation (FAC-05). Under the independence test these are facilitation at a larger reach, so they are reach evidence and are not rated for depth.
-
-A threshold is used and not an average because an average can hide a missing core skill behind strong supporting ones.
-
-## 5. Scales
-
-### 5.1 Four kinds of scale
-
-| Kind | Measures | Length | Used by |
-|---|---|---|---|
-| Depth | How well a person masters something | Five levels | Capability dimensions and their skills |
-| Reach | The size of the situation or system | As many steps as it naturally has | Capability dimensions, as a second value; scope and accountability dimensions |
-| Count | How many | As many steps as it naturally has | Breadth dimensions |
-| Threshold | A measurable minimum | One value per role | Experience dimensions |
-
-**One scale measures one thing.** A skill can grow in mastery and in the size of the situation it is used in, and these do not always move together. A capability dimension is therefore recorded as two values, depth and reach. Facilitation at depth 3 and reach "one team" is a different point from facilitation at depth 5 and reach "dozens of teams". The research found that most published models mix seniority with scale; this rule keeps them apart.
-
-### 5.2 The depth scale
-
-Depth has five levels. The stages come from the Dreyfus model of skill acquisition, which describes how a person works at each stage. The wording of what the person can do follows Bloom's taxonomy, which orders abilities from recalling to creating.
-
-| Level | Name | How the person works | What the person can do | Bloom |
-|---|---|---|---|---|
-| 1 | Novice | Follows given rules and procedures | Names and explains the concepts; carries out a procedure when told which one | Remember, understand |
-| 2 | Advanced beginner | Recognises common situations; needs help when a situation departs from the standard | Applies standard techniques in familiar situations | Apply |
-| 3 | Competent | Plans the work and answers for the result | Chooses between known approaches and carries the work out independently in varied situations | Apply, analyse |
-| 4 | Proficient | Reads the situation as a whole | Adapts and combines approaches to fit the situation; teaches and guides others | Analyse, evaluate |
-| 5 | Expert | Acts from deep experience, including in situations no one has met before | Creates new approaches, sets the standard others follow, develops other experts | Evaluate, create |
-
-The role documents written before this model use four labels. They map as follows.
-
-| Four labels | What the UK Government framework says the person can do | Five levels |
-|---|---|---|
-| Awareness | Describe the fundamentals of the skill | 1 Novice |
-| Working | Apply the skill with some support | 2 Advanced beginner |
-| Practitioner | Apply the skill without support and share knowledge of it | 3 Competent |
-| Expert | Lead and guide others in the skill's best practice and teach its advanced techniques | 4 Proficient or 5 Expert |
-
-Every existing "expert" rating is reviewed when it is carried over: level 4 if the person adapts the skill and guides and teaches others, level 5 only if the person also creates new approaches and sets the standard.
-
-The Agile Coaching Growth Wheel states that its five levels are based on the Dreyfus model, so they line up one to one: Beginner, Advanced Beginner, Practitioner, Guide and Catalyst are levels 1 to 5. Its per-level guidance is the main source for the level descriptions of the coaching skills. Two cautions apply. "Practitioner" names the third of four levels in the UK framework and the third of five in the Growth Wheel. And some Growth Wheel guidance mixes depth with scope, which this model separates.
-
-**Level 5 is not a target.** The Growth Wheel says so of its own top level. A role profile states the minimum needed to hold the role, so most roles sit at level 3 or 4 in most dimensions, and level 5 is required only where creating new approaches is part of the role.
-
-### 5.3 The reach scale
-
-Reach says how large the situation is. The general scale has six steps.
+Reach is a property of the situation: how large it is.
 
 | Step | Reach |
 |---|---|
@@ -176,155 +140,192 @@ Reach says how large the situation is. The general scale has six steps.
 | R5 | Dozens of teams: a business unit |
 | R6 | The enterprise |
 
-Each capability dimension states what reach means for it. For facilitation it is the size of the group and the event. For change and transformation it is the size of the organisation being changed.
+Each capability area states what reach means for it. For facilitation it is the size of the group and the event. For change and transformation it is the size of the organisation being changed.
 
-A scale may have steps above what the top role requires. The profile of a role states the minimum needed to hold it.
+### 5.2 Skill enables reach
 
-### 5.4 Count and threshold scales
+Skill and reach are not independent. An expert can work with one team, but nobody sustains a large reach on a low level of skill. The relation is one-way, and the model records it in two ways.
 
-A count scale states what is counted and what qualifies. For agile methods, an item counts when the person holds it at depth 3 or above, and the catalogue of what counts as a method is section 4 of the Skills index.
+**A minimum level for each reach step.** Each area states the lowest skill level that can sustain each reach step. A role profile that pairs a reach with a level below that minimum is rejected by the build.
 
-A threshold is a measurable minimum, such as months in a role. Each threshold is marked as sourced (a published gate, such as a certification requirement) or proposed.
+**Skills that exist only from a reach step upward.** A larger reach does not only need the same skills at a higher level. It brings in skills that have no meaning at a smaller reach, such as leading a crew of facilitators. Each such skill names the reach step from which it applies.
 
-### 5.5 Rules for writing level descriptions
+## 6. The second pillar
 
-1. **One thing per scale.** A depth description does not mention size; a reach description does not mention mastery.
-2. **Observable.** A description starts with a verb and says something a second person could check.
-3. **Cumulative.** Each level includes the levels below it and states only what is new.
-4. **Evidence.** Each level names examples of what an assessor would look at.
-5. **No role names.** Levels describe capability. Roles point at levels, never the other way round.
-6. **Basis.** Each description carries a basis tag (section 12).
+A coach's craft is one pillar. A second pillar is standing that comes from outside the craft. It is what lets a coach be heard at the top of the reach scale: senior leaders listen to someone who has carried what they carry, or who knows their field or their organisation deeply.
 
-## 6. Roles and steps
-
-**Role profile.** A role's profile is the level it requires on every dimension. It is the minimum needed to hold the role. Each role has one profile; there are no grades inside a role.
-
-**Emphasis.** Besides the level, the profile records how much of the role each capability takes: core, regular or occasional. Emphasis can fall from one role to the next. Levels cannot.
-
-**Progression rule.** No level falls from left to right on the ladder. A person who moves up keeps what they could do. If a skill is used less in a higher role, its emphasis falls and its level stays.
-
-**Step.** A step is calculated, not written: it is the next role's profile minus this role's profile. A step can contain six kinds of change.
-
-| Kind of change | Example |
+| Pillar | What it is |
 |---|---|
-| A dimension is entered | A role first needs any level in a dimension |
-| Depth rises | Facilitation from 3 to 4 |
-| Reach rises | Facilitation from one team to a group of four to six teams |
-| A count rises | Methods mastered from 1 to 3 or 4 |
-| A threshold rises | Coaching hours from none to a set number |
-| Emphasis changes | Change and transformation from occasional to regular |
+| Leadership standing | Having held responsibility for people and results as a manager or leader |
+| Domain or industry mastery | Deep knowledge of the business or its field, such as software or product |
+| Deep knowledge of one organisation | Knowing how this organisation really works, from long experience inside it |
+| Scholarship in organisation science | Formal study and research in how organisations work |
+| Technical mastery | Deep engineering or architecture expertise |
 
-The ladder then reads as the workshop board draws it:
+One pillar is enough. A pillar has four levels, P1 to P4, described in the data.
+
+The second pillar is needed in proportion at every rung, and at level 5 it is at P4. The role brief already asks one of the Agile Team Coach: depth in its own business area.
+
+## 7. Requirements and roll-up
+
+A requirement takes one of three forms.
+
+| Form | Meaning | Example |
+|---|---|---|
+| All of | Every listed item is needed at the stated level | The core skills of an area |
+| Threshold | The item may lag one level behind | The supporting skills of an area |
+| At least k of n | A choice from a list | One second pillar out of five; two further methods of the coach's choice |
+
+**Roll-up.** An area is at level L when every core skill is at L or above and every supporting skill is at L minus 1 or above. Only the skills that apply at the role's reach are counted. A threshold is used and not an average, because an average can hide a missing core skill behind strong supporting ones.
+
+## 8. Roles and steps
+
+### 8.1 A role has two gates
+
+| Gate | What it takes |
+|---|---|
+| Entry | Demonstrated skills at the levels the role requires |
+| Confirmation | Observed behaviour and outcomes at the role's reach, within an agreed period |
+
+A person who has passed the first gate and not yet the second is ready but not yet proven. This is how the model handles someone who has the skills for the next role and has not yet had the chance to show them at that scale.
+
+### 8.2 What a role profile holds
+
+For each capability area: the level required to enter, the reach at which it must be confirmed, the outcomes that confirm it, and the emphasis (core, regular or occasional). Besides the areas: the second pillar and any choice requirements, such as methods.
+
+A profile states the minimum needed to hold the role. Each role has one profile; there are no grades inside a role.
+
+### 8.3 The ladder
+
+**No level falls from left to right.** A person who moves up keeps what they could do. If a skill is used less in a higher role, its emphasis falls and its level stays.
+
+**A step is calculated, not written.** It is the next role's profile minus this one's.
+
+| Kind of change in a step | Example |
+|---|---|
+| The entry level of an area rises | Facilitation from 3 to 4 |
+| The reach rises | From one team to a group of four to six teams |
+| Skills are added that exist only at the larger reach | Designing multi-team events |
+| The second pillar rises | From P1 to P2 |
+| A choice requirement rises | From no further methods to two |
+| Emphasis changes | Change and transformation from occasional to regular |
 
 ```
 Scrum Master + step 1 = Agile Team Coach
 Agile Team Coach + step 2 = Agile Coach
 Agile Coach + step 3 = Enterprise Agile Coach
+Enterprise Agile Coach + a second pillar at its highest level = level 5, a distinction
 ```
 
-**Reconciliation with the board.** The board states each step as a stack of additions. Every item on the board is matched to a change in the model. Every change in the model that the board does not mention is listed with its basis. Neither list may be left unexplained.
+A step is made in two moves: first acquire the skills, then show them at the larger reach.
 
-**Decisions.** Decisions already taken about a role are written as checks (for example: the Agile Team Coach's reach is a group of four to six teams). The build fails if a profile contradicts a decision.
+**Reconciliation with the board.** The workshop board states each step as a stack of additions. Every item on the board is matched to a change in the model. Every change in the model that the board does not mention is listed with its basis.
 
-## 7. The role-to-space map, balance and the job market
+**Decisions.** Decisions already taken about a role are written as checks. The build fails if a profile contradicts one.
 
-**Map.** The map is a grid of dimensions against roles. It shows where each role enters a part of the space, where it deepens and where it widens, so the growth along the ladder can be read at a glance.
+## 9. The role-to-space map, balance and the job market
 
-**Balance.** Two measures show whether the ladder is balanced.
+**Map.** The map is a grid of areas against roles. For each role and area it shows what the person can do, what they are seen doing and at what reach, and what it achieves.
 
-| Measure | How it is calculated | What is flagged |
-|---|---|---|
-| Size of a step | The sum of all level increases in the step, by family | A step less than half the size of the largest step |
-| Load of a role | The number of capability dimensions with core emphasis, and the number required at depth 5 | A role that requires depth 5 in more than a third of its capability dimensions |
+**Balance.** The size of a step is the sum of its level, reach, pillar and choice increases plus the number of skills added. A step less than half the size of the largest is flagged. The flag is a rule of thumb and asks for a second look; it does not prove a fault.
 
-The flags are rules of thumb, proposed here, not established limits. A flag asks for a second look; it does not prove a fault.
+**Job market.** Each area is marked as asked for, paid for or not named, from the evidence collected: the skills named in job adverts for the matching titles, the tiers of credentials on offer, and the order of pay. The evidence so far is small (tens of UK adverts per title), so the marks are indications.
 
-**Job market.** Each role profile is compared with evidence of demand: the skills named in job adverts for the matching titles, the tiers of credentials on offer, and the order of pay. Each dimension is then marked as asked for, paid for, or not named by the market. The evidence collected so far is small (tens of UK adverts per title), so the marks are indications. A larger coded sample of adverts is planned for the full model.
+## 10. Using the model
 
-## 8. The causal loop diagram
+### 10.1 Define and compare roles
 
-**Why.** The role profiles are static. The diagram shows what drives what: which capability unlocks which, and which loops make the role succeed or fail in practice.
+Read a role's profile for what the role requires. Read a step for what separates two roles.
 
-**Variables.** The diagram's variables are the model's dimensions plus a small number of outcomes and conditions, such as team self-sufficiency, time available for coaching, credibility with managers and the number of teams per coach.
+### 10.2 Plan development
 
-**Links.** Each link is a row in a table.
+1. Record the person's current level in each area, their second pillar and the reach they have shown.
+2. Subtract from the target role's profile. What remains is the gap.
+3. Close the skill gap first, since skill enables reach. Then arrange the opportunity to show it at the larger reach.
 
-| Field | Meaning |
-|---|---|
-| From, to | The cause and the effect |
-| Sign | Plus if the effect moves the same way as the cause, minus if it moves the opposite way |
-| Strength | A range. A strength of 0.5 means a 10% change in the cause leads to about a 5% change in the effect, other things equal |
-| Delay | None, short (weeks) or long (months or more) |
-| Basis | Sourced or proposed |
+### 10.3 Assess people
 
-**Loops.** A script finds every closed loop in the table. A loop is reinforcing if it has an even number of minus links and balancing if it has an odd number. The loop's gain is the product of its link strengths, calculated for the low and the high end of each range.
+The three statements give three kinds of evidence, in rising strength: the person can explain or demonstrate it (skill), the person has been seen doing it at a stated reach (behaviour), and it had the result (outcome).
 
-| Mark | Condition |
-|---|---|
-| Above 1 | The low end of the gain range is above 1: the loop amplifies itself |
-| Possibly above 1 | Only the high end is above 1 |
-| Below 1 | The loop dies away unless something keeps feeding it |
-
-**Leverage points.** A leverage point is a variable that sits on the most reinforcing loops and that someone can act on. The script ranks them.
-
-**Limits.** No measured data exists for the strengths. They are estimates, which is why they are given as ranges and why the marks are cautious. The diagram is for ranking and for directing attention. Where the role's measures of success later produce data, estimates should be replaced with it.
-
-## 9. Using the model
-
-### 9.1 Define and compare roles
-
-Read a role's profile for what the role requires. Read a step for what separates two roles. The ladder view shows the steps side by side with the workshop board.
-
-### 9.2 Plan development
-
-1. Record the person's current level on each dimension (section 9.3).
-2. Subtract it from the target role's profile. What remains is the gap.
-3. Order the gap. First close anything a later item depends on. Then prefer items that sit on reinforcing loops in the diagram, because gains there feed further gains.
-
-### 9.3 Assess people
-
-1. The person rates themselves against the level descriptions and names the evidence for each rating.
+1. The person rates themselves and names the evidence.
 2. A second rater, such as a manager or a senior coach, rates independently from the same evidence.
-3. Differences of more than one level are discussed against the descriptions until they are resolved.
+3. Differences of more than one level are discussed against the statements until they are resolved.
 
-A level is met when its description is true of the person most of the time and evidence exists for it. Having done something once under guidance does not meet a level.
+A level is met when its statements are true of the person most of the time. Having done something once with guidance does not meet a level.
 
-### 9.4 Hiring and grading
+### 10.4 Hiring and grading
 
-- **Must-have.** Dimensions with core emphasis at the role's required level, plus the thresholds, are the must-haves. Other dimensions can be developed in the role.
-- **Outside reference.** The levels of responsibility in SFIA (autonomy, influence, complexity, knowledge, business skills) are used as an outside check on where a role sits against other professions.
-- **Caution.** Thresholds marked "proposed" are starting points for discussion with HR, not tested requirements.
+- **To enter a role:** the skills at the required levels, the second pillar, and the choice requirements.
+- **To be confirmed in it:** the behaviour and outcomes at the role's reach.
+- **Outside reference:** the levels of responsibility in SFIA (autonomy, influence, complexity, knowledge, business skills) serve as an outside check on where a role sits against other professions.
 
-## 10. How the full model is built
+## 11. The system map
+
+**Purpose.** The system map is a thinking aid. It shows how the elements of the model play together, to support systems thinking about the role. It is not a model for scientific testing.
+
+**Coverage.** The map covers the whole model at concept level: about twenty variables, sorted by the six kinds.
+
+**Links.** Each link has a type, a direction and a strength.
+
+| Field | Values |
+|---|---|
+| Type | *Enables*: the first makes the second possible. *Influences*: the first moves the second |
+| Sign | Plus if the second moves the same way as the first, minus if it moves the opposite way |
+| Strength | Strong, moderate or weak |
+| Delay | Marked when the effect takes months or longer |
+
+Directions and strengths rest on common sense and on views that are widely shared among practitioners and in the research collected. They are judgements, not measurements.
+
+**Loops.** A script finds the closed loops. A loop with an even number of minus links reinforces itself; a loop with an odd number balances.
+
+| Mark | Rule of thumb |
+|---|---|
+| Self-amplifying | Every link in a reinforcing loop is strong. The loop can feed itself, in either direction. This stands in for a reinforcement factor above 1 |
+| Amplifying | A reinforcing loop with no weak link |
+| Mild | A reinforcing loop with at least one weak link |
+| Brake | A balancing loop |
+
+**Leverage points.** A leverage point is a variable that someone can act on and that sits on the loops that matter most. Each one is listed with the reason and with who can act on it.
+
+## 12. How the full model is built
 
 | Stage | Work | Check before moving on |
 |---|---|---|
-| 1. Dimensions | Apply the independence test to the 15 areas of the Skills index and to the candidates for breadth, scope, accountability and experience. Expect about 25 dimensions. | Every candidate is kept, merged or made a reach level, with a reason |
-| 2. Taxonomy | Sort the 95 skills into dimensions and mark each as core, supporting or reach evidence. | Every skill is in exactly one dimension |
-| 3. Scales | Choose the scale for each dimension and write its level descriptions from the sources. | Every level has a description, evidence examples and a basis |
-| 4. Role profiles | Set skill levels and dimension levels for the four roles and apply the roll-up rule. | No level falls from left to right; roll-up is consistent |
-| 5. Steps | Calculate the steps, reconcile them with the board and run the decision checks. | No board item and no model change is unexplained |
-| 6. Balance and market | Calculate the balance measures and mark each dimension against market evidence. | Every flag is either acted on or explained |
-| 7. Causal loop diagram | List variables and links, find the loops, rank the leverage points. | Every link has a basis |
-| 8. Review | Review with the project owner and record the version. | Review notes are answered |
+| 1. Sort the inputs | Give every input item a kind and a place | Every item has exactly one of each |
+| 2. Areas and cycles | Fix the capability areas and the phases each one has | Every area has a cycle |
+| 3. Skills | Place each skill in one area and one phase; mark it core or supporting; name the reach from which it applies | Every skill is in exactly one place |
+| 4. Levels | Write the three statements for levels 1 to 4 of each area | No statement is missing; each has a basis |
+| 5. Reach | State what reach means for each area and the minimum level for each step | Every step has a minimum |
+| 6. Roles | Set the two gates, the second pillar and the choice requirements for the four roles | No role needs level 5; no reach is beyond its skill; nothing falls from left to right |
+| 7. Steps | Calculate the steps, reconcile them with the board, run the decision checks | Nothing is unexplained |
+| 8. Balance and market | Calculate step sizes; mark each area against market evidence | Every flag is acted on or explained |
+| 9. System map | List variables and links, find the loops, name the leverage points | Every link has a reason |
+| 10. Review | Review with the project owner and record the version | Review notes are answered |
 
-The pilot runs all eight stages on three items (facilitation, change and transformation, agile methods mastered) to test the method before the full build.
+The pilot runs all ten stages on two capability areas (facilitation, change and transformation), the second pillar and the methods requirement.
 
-## 11. Data layout and checks
+## 13. Data layout and checks
 
 | File in `meta-model/data` | Holds |
 |---|---|
-| `families.csv` | The five families |
-| `dimensions.csv` | Dimensions, their family and their scales |
-| `skills.csv` | Skills, their dimension and their part (core, supporting, reach evidence) |
-| `scales.csv`, `scale_levels.csv` | The scales and the general meaning of each level |
-| `dimension_levels.csv` | The level descriptions for each dimension, with evidence examples and basis |
+| `kinds.csv`, `relations.csv` | The six kinds and the six relations |
+| `input_mapping.csv` | Every input item with its kind and its place |
+| `phases.csv` | The work cycle |
+| `areas.csv`, `area_phases.csv` | Capability areas and the phases each one has |
+| `skills.csv` | Skills, with area, phase, core or supporting, and the reach from which they apply |
+| `levels.csv` | The general meaning of levels 1 to 5 |
+| `area_levels.csv` | The three statements for each level of each area |
+| `reach.csv`, `area_reach.csv` | The reach steps, what they mean in each area, and the minimum level for each |
+| `pillars.csv`, `pillar_levels.csv` | The second pillars and their levels |
+| `distinction.csv` | What level 5 requires |
 | `roles.csv` | The four roles in ladder order |
-| `role_levels.csv` | Each role's level and emphasis on each dimension |
-| `skill_levels.csv` | Each role's level on each skill |
+| `role_profiles.csv`, `skill_levels.csv` | Each role's entry level, confirmation reach and emphasis per area; its level per skill |
+| `role_outcomes.csv` | The outcomes that confirm each role in each area |
+| `role_choices.csv` | Each role's second pillar and other choice requirements |
 | `board_ladder.csv` | The workshop board's step items and what each maps to |
 | `assertions.csv` | Decisions written as checks |
-| `cld_variables.csv`, `cld_links.csv` | The causal loop diagram |
+| `market.csv` | Market evidence per area |
+| `map_variables.csv`, `map_links.csv`, `map_loops.csv`, `map_leverage.csv` | The system map |
 
 To check the data and regenerate every view:
 
@@ -332,44 +333,67 @@ To check the data and regenerate every view:
 python meta-model/build/build.py
 ```
 
-The build stops with an error if any of these checks fails:
+The build stops with an error if any of these fails:
 
 1. Every ID is unique and every reference points to something that exists.
-2. Every dimension has a scale, and every level of every scale used has a description.
-3. No role level falls from left to right.
-4. Each capability dimension's depth agrees with its skills under the roll-up rule.
-5. Every board item is mapped to a model change or marked as outside the current scope.
-6. Every assertion holds.
+2. Every input item has exactly one kind and a place in the model.
+3. Every skill belongs to one area and one phase of that area.
+4. Every level of every area has all three statements.
+5. No role is given a reach that its skill level cannot sustain.
+6. No role requires level 5.
+7. Every role has both gates in every area.
+8. Every choice requirement can be met.
+9. No level, reach or pillar falls from left to right.
+10. Each area's level agrees with its skills under the roll-up rule.
+11. Every board item is reconciled.
+12. Every decision check holds.
 
-## 12. Basis tags and changes
+## 14. Basis tags and changes
 
-Every level description, role level and link carries one basis tag.
+Every statement, level and link carries one basis tag.
 
 | Tag | Meaning |
 |---|---|
-| sourced | Taken from a published source, which is named |
+| sourced | Taken or adapted from a published source, which is named |
 | board | Taken from the workshop board |
 | decided | Decided by the project owner |
-| derived | Carried over from the Skills index baseline |
+| derived | Carried over from the Skills index |
 | proposed | Proposed in this project and not yet confirmed |
 
 To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build.
 
-## 13. What the pilot showed
+## 15. What changed from version 0.1
 
-The pilot ran all eight stages on three dimensions: facilitation, change and transformation, and agile methods mastered. Its results are in [views/Meta-model pilot.md](views/Meta-model%20pilot.md).
+| Version 0.1 | Version 0.2 | Why |
+|---|---|---|
+| Five families of dimensions | Six kinds of thing | The families mixed what a person can do, what a role is given and what has happened |
+| Depth and reach as two independent values | Skill enables reach: a minimum level per reach step, and skills that exist only at larger reach | A larger reach needs better skill; the relation runs one way |
+| A level described by skill alone | A level as skill, behaviour and outcome | A capability can be declared or observed, and observed outcomes are the stronger evidence |
+| Five levels of depth for every skill | Levels 1 to 4 for skills; level 5 as a distinction for the whole person | Level 5 needs a second pillar, which lies outside any one skill |
+| Skills listed as in the Skills index | Skills arranged along a work cycle | The work has an order, and owning more of it is what a higher level means |
+| One gate for a role | Two gates: entry and confirmation | A person can be ready before having had the chance to prove it |
+| Methods mastered and experience as dimensions | Both derived from other items | They are counts and records, not things in their own right |
+| A causal loop diagram with numeric gain ranges | A conceptual system map with strong, moderate and weak links | The map is a thinking aid; numbers suggested a precision that does not exist |
 
-1. **Some skills in the index are reach, not skill.** Facilitating multi-team planning and large-group facilitation turned out to be facilitation at a larger reach. More of these are likely in other areas, for example coaching of senior leaders. The full model will therefore have fewer than 95 skills rated for depth.
-2. **Level 5 is rarely required.** Once the facilitation levels were written from the Growth Wheel's wording, the Agile Coach and the Enterprise Agile Coach needed depth 4, not 5. After the Agile Team Coach, facilitation grows in reach only. This matches the workshop board, which adds no facilitation after step 1.
-3. **The model and the board differ in three places.** The model raises facilitation reach at steps 2 and 3, and methods mastered at step 2. The board is silent on all three. The ladder view marks them.
-4. **Step sizes cannot be judged yet.** The three steps measure 8, 5 and 4 level increases. With three of about 25 dimensions this shows that the measure works, not how the real ladder is balanced.
-5. **Three loops may amplify themselves.** They are the span spiral, the same spiral by way of meeting administration, and the self-sufficiency loop. The variables with most leverage are where the coach spends its time, the number of teams per coach and the administrative load. This supports the decisions already taken: intensive work with about two teams at a time, and routine events run by team members.
+## 16. What the version 0.2 pilot showed
 
-### Questions for the review
+The pilot's results are in [views/Meta-model pilot.md](views/Meta-model%20pilot.md).
 
-1. Is it workable to record depth and reach as two values, or should each capability have one combined scale?
-2. Are the six reach steps the right ones, and should every capability use the same steps?
-3. Should any role be required at level 5, and in which dimensions?
-4. For the three changes the board does not mention: keep the model's reading, or follow the board?
-5. Are the steps for methods mastered (1; 2; 3 to 4; 5 to 7; all in common use) the right ones?
-6. The link strengths in the causal loop diagram are estimates made in this project. Who should review them?
+1. **The inputs sort cleanly.** The workshop board, the role brief and the repository description hold 83 items once compound items are split. Every one has a class and a place. 34 are capabilities, 15 describe roles, 11 describe situations, and only 2 describe performance and 6 outcomes. The inputs say much about what a person can do and little about what is observed and achieved, which is where the outcome statements had to be written new.
+2. **Most of the model is still ahead.** 45 items have a place in the pilot; 38 wait for areas that are not built yet, mainly coaching, leadership, delivery and project management, and ways-of-working design.
+3. **With every role at level 4 or below, roles are told apart by more than level.** In facilitation, the Agile Team Coach, the Agile Coach and the Enterprise Agile Coach all enter at level 4. They differ in reach and in the skills that reach adds: designing multi-team events, leading a crew of facilitators, large-group methods. In change and transformation they differ in level as well.
+4. **Step 2 is the smallest step**, at 6 against 11 and 9. This agrees with the board, where step 2 is the lightest stack. It is not below half the largest, so it is not flagged.
+5. **The model adds to the board in five places.** Step 1 adds the second pillar, which comes from the role brief. Steps 2 and 3 add facilitation reach and the skills that go with it. Step 2 adds methods, and step 3 raises the second pillar.
+6. **One loop is self-amplifying: team self-sufficiency.** Coaching makes teams self-sufficient, which frees time for more coaching. The two span spirals, the credibility loop, earned reach and mastery are amplifying. The leverage points follow from this: where the coach spends its time, the number of teams per coach, and the administrative load.
+
+### Points proposed here that need your review
+
+| Point | What is proposed |
+|---|---|
+| Names of the five phases | See, define, design, lead, implement |
+| Minimum level for each reach step | For facilitation: level 2 for one team, 3 up to six teams, 4 beyond. For change: level 1 for one team, 2 up to six teams, 3 for a team of teams, 4 beyond |
+| Pillar levels P1 to P3 | Written here; only P4 comes from your description of level 5 |
+| Second pillar by role | None for the Scrum Master; its own business area at P2 for the Agile Team Coach; any one at P2 for the Agile Coach; any one at P3 for the Enterprise Agile Coach |
+| Further methods by role | 0, 2, 4 and 6 of the 11 in the Skills index, with one and two scaling frameworks at the upper two roles |
+| Period for confirmation | 6 months for the first two roles, 12 for the upper two |
+| Behaviour and outcome statements | Written here for both areas; the skill statements are adapted from the Agile Coaching Growth Wheel |

@@ -1,0 +1,7 @@
+kind_id,order,name,definition,example
+ROLE,1,Role,"A designed position: its purpose, what it answers for, the reach it is given and the profile it requires.",Agile Team Coach
+PERSON,2,Person,"A practitioner: capabilities, a second pillar and a track record.",A coach being assessed
+CAPABILITY,3,Capability,"Something that can be done, organised as area and skill.",Facilitation
+SITUATION,4,Situation,"Where the work happens: its reach, the kind of work and the seniority of the people involved.",Planning for six teams
+PERFORMANCE,5,Performance,A person applying a capability in a situation: observed behaviour and its output.,Led the event; plans produced
+OUTCOME,6,Outcome,"What changed for the teams, their managers or the organisation.",Teams deliver to plan

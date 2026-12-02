@@ -1,0 +1,3 @@
+area_id,order,name,definition,reach_meaning,index_areas,basis
+FAC,1,Facilitation,Designing and guiding group processes so that a group reaches a useful outcome.,The size of the group and of the event that is facilitated.,FAC,derived
+TRN,2,Change and transformation,"Contributing to, leading and designing changes to how an organisation works.",The size of the organisation that is being changed.,ORG,derived

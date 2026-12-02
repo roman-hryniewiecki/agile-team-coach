@@ -1,0 +1,9 @@
+area_id,phase_id,name_in_area,merges,output
+FAC,DEFINE,Define the session's goal,SEE,A goal for the session agreed with the client
+FAC,DESIGN,Design the workshop,,"A session design, created or adjusted to fit"
+FAC,LEAD,Lead it to outcomes,IMPLEMENT,"The session held, and its agreed outcome reached"
+TRN,SEE,See the problem in the organisation,,A stated problem in how the organisation works
+TRN,DEFINE,Define the purpose with the owners of the change,,A purpose for the change agreed with the people who own it
+TRN,DESIGN,Design the change,,An approach and a roadmap; at larger reach a target operating model
+TRN,LEAD,Lead the people who carry it out,,The change carried out with the people affected
+TRN,IMPLEMENT,Implement it and make it last,,"The change in use, and kept without the coach"

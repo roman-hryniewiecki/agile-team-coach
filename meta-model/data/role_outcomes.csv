@@ -1,0 +1,9 @@
+role_id,area_id,own_output,team_result,period,basis
+SM,FAC,The team's sessions reach their agreed outcomes.,The team holds productive events and acts on what it decides.,6 months,proposed
+ATC,FAC,Workshops across its group of teams reach their agreed outcomes.,Each of its teams has a member who runs the team's routine events.,6 months,proposed
+AC,FAC,"Big-room events for a team of teams reach their agreed outcomes, run with a crew of facilitators.",Facilitators it has guided run multi-team sessions that reach their outcomes.,12 months,proposed
+EAC,FAC,Large events across a business unit reach their agreed outcomes.,The business unit uses large-group sessions to decide and to plan.,12 months,proposed
+SM,TRN,The team knows what a current change asks of it.,The change is applied in the team.,6 months,proposed
+ATC,TRN,"A given change is in use in its teams, and the people leading it have feedback from them.",Its teams keep the change without reminders.,6 months,proposed
+AC,TRN,A change for a programme or department reaches the goals agreed with its owners.,The programme or department keeps the change and measures it.,12 months,proposed
+EAC,TRN,"A change across a business unit is framed, designed and led to its agreed result.",The business unit works differently and keeps the change without the coach.,12 months,proposed

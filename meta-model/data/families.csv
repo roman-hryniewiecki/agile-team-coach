@@ -1,6 +1,0 @@
-family_id,order,name,question,scale_kinds
-CAP,1,Capability,"What can the person do, and how well?","depth, with reach"
-BRE,2,Breadth,Across how many?,count
-SCO,3,Scope,"For how large a system, and for whom?",reach
-ACC,4,Accountability and impact,"What does the role answer for, and what does it change?",reach
-EXP,5,Experience and track record,"What has the person done, and for how long?",threshold

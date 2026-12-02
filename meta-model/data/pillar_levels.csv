@@ -1,0 +1,21 @@
+pillar_id,level,description,basis
+LEAD,1,"Has led a team informally, for example as a team lead or lead facilitator.",proposed
+LEAD,2,Has managed a team and answered for its people and results.,proposed
+LEAD,3,"Has managed managers or a department, with dozens of people.",proposed
+LEAD,4,Has held a senior leadership position with responsibility for hundreds of people.,decided
+DOMAIN,1,Knows the vocabulary and the basics of the business area.,proposed
+DOMAIN,2,"Has worked in the business area and understands its economics, customers and constraints.",proposed
+DOMAIN,3,Is a recognised specialist in the domain inside the organisation.,proposed
+DOMAIN,4,"Is an authority in the domain or industry, for example in software or in product, beyond one organisation.",decided
+ORGK,1,"Knows the structure, the key people and the rules of its own part of the organisation.",proposed
+ORGK,2,Knows how decisions are really made in its business area.,proposed
+ORGK,3,"Knows the organisation across its units: its history, its informal networks and its politics.",proposed
+ORGK,4,Has long and deep experience inside the organisation and is trusted across its leadership.,decided
+SCI,1,Has read the core literature on how organisations work.,proposed
+SCI,2,"Has formal study in the field, such as a degree module or a certified programme.",proposed
+SCI,3,Has a research-based degree in the field or has published practice-based work.,proposed
+SCI,4,"Holds a doctorate in organisation science, or has an equivalent research record.",decided
+TECH,1,Understands how software is built and run.,proposed
+TECH,2,Has worked as an engineer.,proposed
+TECH,3,Has worked as a senior engineer or an architect.,proposed
+TECH,4,Is a recognised technical authority.,proposed

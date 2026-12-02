@@ -1,0 +1,6 @@
+level,name,owns,how_the_person_works,distinction
+1,Novice,None of the cycle. Carries out a given design with guidance.,Follows given rules. Can explain the concepts.,no
+2,Advanced beginner,Lead. Leads a standard design in a familiar situation.,Recognises common situations. Needs help when things leave the standard.,no
+3,Competent,"Define, design, lead and implement, without support.",Chooses between known approaches and answers for the result.,no
+4,Proficient,"The whole cycle, including seeing the problem unprompted.","Reads the situation as a whole, adapts the approach to it and guides others.",no
+5,Distinction,"The whole cycle at any reach, and a say in which problems the organisation takes on.","The craft at level 4, plus a second pillar at its highest level. Describes the whole person, not one skill.",yes

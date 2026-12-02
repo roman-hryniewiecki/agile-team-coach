@@ -1,0 +1,6 @@
+phase_id,order,name,what_happens,leaves_behind
+SEE,1,See,"Recognise the problem, including when nobody has asked.",A stated problem
+DEFINE,2,Define,Lead the client to a clear purpose.,An agreed purpose or goal
+DESIGN,3,Design,Work out how the purpose will be met.,A design
+LEAD,4,Lead,Lead the people through the work.,Work carried out with the people involved
+IMPLEMENT,5,Implement,Put the result in place and make it last.,"The outcome, in use"

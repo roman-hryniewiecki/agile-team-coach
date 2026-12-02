@@ -1,0 +1,32 @@
+from_id,to_id,type,sign,strength,delay,reason,curve
+SPAN,TIME,influences,-,strong,,More teams leave less time for each.,
+SPAN,ADMIN,influences,+,strong,,"More teams bring more meetings, reporting and tool upkeep.",
+ADMIN,TIME,influences,-,strong,,Time spent administering is not spent coaching.,
+TIME,ENG,influences,+,strong,,Free time is what deep engagement is made of.,
+ENG,SELF,influences,+,strong,yes,Teams that are coached intensively learn to run themselves.,
+SELF,TIME,influences,+,strong,,Teams that run their own events need less of the coach.,
+SELF,SPAN,influences,+,moderate,yes,A coach whose teams need less support is given more teams.,-0.16
+ENG,OUT,influences,+,strong,,Engaged work is where the coach's outputs come from.,
+QUAL,OUT,influences,+,strong,,Better work gives better outputs.,
+QUAL,SELF,influences,+,moderate,yes,Good coaching builds a team's own ability sooner.,
+OUT,IMP,influences,+,moderate,,Outputs that people can see count as impact.,
+OUT,RESULT,influences,+,moderate,yes,The coach's outputs feed the teams' results; the teams and their managers do the rest.,
+SELF,RESULT,influences,+,strong,,Teams that run themselves deliver better.,
+FIT,RESULT,influences,+,moderate,yes,A way of working that suits the work gives better results.,
+REACH,RESULT,influences,+,moderate,,A larger reach spreads results across more teams.,
+RESULT,IMP,influences,+,strong,,Results in the teams are the impact managers look for.,0.25
+IMP,VALUE,influences,+,strong,,A role with visible impact is judged valuable.,
+VALUE,SPAN,influences,-,moderate,yes,"A role judged low in value is stretched over more teams, or cut.",
+IMP,CRED,influences,+,strong,,Managers trust a coach whose results they can see.,
+CRED,BACK,influences,+,strong,,Managers back a coach they trust.,
+BACK,RESULT,influences,+,moderate,yes,Teams with management support do better.,
+CRED,REACH,influences,+,moderate,yes,A credible coach is asked to take on larger situations.,-0.2
+CRAFT,QUAL,enables,+,strong,,Skill is what makes good work possible.,
+CRAFT,REACH,enables,+,strong,,A larger reach cannot be sustained without better skill.,-0.18
+PILLAR,REACH,enables,+,strong,,Standing outside the craft opens the top of the reach scale.,
+PILLAR,CRED,influences,+,moderate,,Leaders listen to someone who has carried what they carry.,
+METH,FIT,enables,+,strong,,More methods let the coach fit the way of working to the team's work.,
+ENG,TRACK,influences,+,strong,yes,Engaged work builds the record of what the coach has done.,-0.1
+TRACK,CRAFT,influences,+,strong,yes,Skill grows from experience of real situations.,
+TRACK,METH,influences,+,moderate,yes,Working with different kinds of teams adds methods.,
+TRACK,PILLAR,influences,+,weak,yes,"Some standing comes with time, such as knowledge of the organisation.",0.05

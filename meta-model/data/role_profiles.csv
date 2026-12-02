@@ -1,0 +1,9 @@
+role_id,area_id,entry_level,confirm_reach,emphasis,basis,note
+SM,FAC,3,1,core,derived,Skills index baseline for general facilitation is practitioner. The board adds multi-team facilitation only at step 1.
+ATC,FAC,4,3,core,decided,Serves five to six teams. Takes the sessions that need a skilled facilitator and guides the team facilitators.
+AC,FAC,4,4,regular,derived,"Research: the Agile Coach serves a programme, release train, tribe or department."
+EAC,FAC,4,5,occasional,derived,Skills index baseline for large-group facilitation is expert. Every role can be held at level 4.
+SM,TRN,1,1,occasional,derived,Skills index baseline is awareness.
+ATC,TRN,2,3,regular,decided,Contributes to transformations in its five to six teams and does not lead or design them.
+AC,TRN,3,4,core,board,The board adds advanced transformations at step 2. Research: the Agile Coach can lead the change for a programme or release train.
+EAC,TRN,4,5,core,board,The board adds designing and leading transformations at step 3. Research: a business unit of dozens of teams or the enterprise.

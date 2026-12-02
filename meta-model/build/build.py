@@ -29,16 +29,16 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 VIEWS = ROOT / "views"
 
-KINDS = ("depth", "reach", "count")
-KIND_COL = {"depth": "depth_scale", "reach": "reach_scale", "count": "count_scale"}
-KIND_NAME = {"depth": "Depth", "reach": "Reach", "count": "Count", "emphasis": "Emphasis"}
 EMPHASIS = ("occasional", "regular", "core")
-PARTS = ("core", "supporting", "reach")
+PARTS = ("core", "supporting")
 BASES = ("sourced", "board", "decided", "derived", "proposed")
-DELAY_RANK = {"none": 0, "short": 1, "long": 2}
-MINUS = "−"
+STRENGTHS = ("weak", "moderate", "strong")
+LINK_TYPES = ("enables", "influences")
+EXTRA_CLASSES = ("Relation", "Method")
+SCOPES = ("pilot", "later")
+ARROW = "\u2192"
+MINUS = "\u2212"
 WHITE = "#fff"
-LEVER_GREEN = "#166534"
 
 errors = []
 
@@ -48,8 +48,7 @@ def err(msg):
 
 
 def read(name):
-    path = DATA / name
-    with open(path, newline="", encoding="utf-8-sig") as f:
+    with open(DATA / name, newline="", encoding="utf-8-sig") as f:
         rows = []
         for line_no, row in enumerate(csv.DictReader(f), start=2):
             if None in row:
@@ -63,319 +62,451 @@ def unique(rows, keys, name):
     for r in rows:
         k = tuple(r[c] for c in keys)
         if k in seen:
-            err(f"{name}: duplicate {' / '.join(k)}")
+            err(f"{name}: duplicate {' / '.join(x for x in k if x)}")
         seen.add(k)
+
+
+def num(text, where):
+    try:
+        return int(text)
+    except ValueError:
+        err(f"{where}: '{text}' is not a whole number")
+        return 0
+
+
+def by_order(rows):
+    return sorted(rows, key=lambda r: int(r["order"]))
 
 
 # ----------------------------------------------------------------------------
 # Load
 # ----------------------------------------------------------------------------
 model = {r["key"]: r["value"] for r in read("model.csv")}
-families = sorted(read("families.csv"), key=lambda r: int(r["order"]))
-dimensions = sorted(read("dimensions.csv"), key=lambda r: int(r["order"]))
+kinds = by_order(read("kinds.csv"))
+relations = by_order(read("relations.csv"))
+input_map = read("input_mapping.csv")
+phases = by_order(read("phases.csv"))
+areas = by_order(read("areas.csv"))
+area_phases = read("area_phases.csv")
 skills = read("skills.csv")
-scales = read("scales.csv")
-scale_levels = read("scale_levels.csv")
-dimension_levels = read("dimension_levels.csv")
-roles = sorted(read("roles.csv"), key=lambda r: int(r["order"]))
-role_levels = read("role_levels.csv")
+levels = sorted(read("levels.csv"), key=lambda r: int(r["level"]))
+area_levels = read("area_levels.csv")
+reach = sorted(read("reach.csv"), key=lambda r: int(r["reach"]))
+area_reach = read("area_reach.csv")
+pillars = by_order(read("pillars.csv"))
+pillar_levels = read("pillar_levels.csv")
+distinction = {r["key"]: r["value"] for r in read("distinction.csv")}
+roles = by_order(read("roles.csv"))
+role_profiles = read("role_profiles.csv")
 skill_levels = read("skill_levels.csv")
+role_outcomes = read("role_outcomes.csv")
+role_choices = read("role_choices.csv")
 board = sorted(read("board_ladder.csv"), key=lambda r: (int(r["step"]), int(r["order"])))
 assertions = read("assertions.csv")
 market = read("market.csv")
-cld_vars = read("cld_variables.csv")
-cld_links = read("cld_links.csv")
-cld_names = read("cld_loop_names.csv")
+map_vars = read("map_variables.csv")
+map_links = read("map_links.csv")
+map_loops = read("map_loops.csv")
+map_leverage = by_order(read("map_leverage.csv"))
 
-FAM = {r["family_id"]: r for r in families}
-DIM = {r["dim_id"]: r for r in dimensions}
+KIND = {r["kind_id"]: r for r in kinds}
+KIND_NAMES = [r["name"] for r in kinds]
+PHASE = {r["phase_id"]: r for r in phases}
+PHASE_ORDER = {r["phase_id"]: int(r["order"]) for r in phases}
+AREA = {r["area_id"]: r for r in areas}
+AREA_IDS = [r["area_id"] for r in areas]
 SKILL = {r["skill_id"]: r for r in skills}
-SCALE = {r["scale_id"]: r for r in scales}
 ROLE = {r["role_id"]: r for r in roles}
 ROLE_IDS = [r["role_id"] for r in roles]
-VAR = {r["var_id"]: r for r in cld_vars}
+PILLAR = {r["pillar_id"]: r for r in pillars}
+VAR = {r["var_id"]: r for r in map_vars}
+LEVEL = {int(r["level"]): r for r in levels}
+REACH = {int(r["reach"]): r for r in reach}
+TOP_REACH = max(REACH) if REACH else 0
+CRAFT_TOP = num(distinction.get("craft_level", "4"), "distinction.csv craft_level")
+PILLAR_TOP = num(distinction.get("pillar_level", "4"), "distinction.csv pillar_level")
 
-SCALE_LABEL = {(r["scale_id"], int(r["level"])): r["label"] for r in scale_levels}
-SCALE_DEF = {(r["scale_id"], int(r["level"])): r["definition"] for r in scale_levels}
-SCALE_LEN = defaultdict(int)
-for r in scale_levels:
-    SCALE_LEN[r["scale_id"]] = max(SCALE_LEN[r["scale_id"]], int(r["level"]))
-
-DIM_SCALE = {}
-for d in dimensions:
-    for kind in KINDS:
-        if d[KIND_COL[kind]]:
-            DIM_SCALE[(d["dim_id"], kind)] = d[KIND_COL[kind]]
-
-DIM_LEVEL = {(r["dim_id"], r["scale_kind"], int(r["level"])): r for r in dimension_levels}
-RL = {}
-RL_ROW = {}
-EMPH = {}
-for r in role_levels:
-    key = (r["role_id"], r["dim_id"], r["scale_kind"])
-    RL[key] = int(r["level"])
-    RL_ROW[key] = r
-    if r["emphasis"]:
-        EMPH[(r["role_id"], r["dim_id"])] = r["emphasis"]
-SL = {(r["skill_id"], r["role_id"]): int(r["level"]) for r in skill_levels}
-SL_ROW = {(r["skill_id"], r["role_id"]): r for r in skill_levels}
+AREA_PHASES = defaultdict(list)
+for r in sorted(area_phases, key=lambda r: PHASE_ORDER.get(r["phase_id"], 99)):
+    AREA_PHASES[r["area_id"]].append(r)
+AL = {(r["area_id"], num(r["level"], "area_levels.csv")): r for r in area_levels}
+AR = {(r["area_id"], num(r["reach"], "area_reach.csv")): r for r in area_reach}
+PL = {(r["pillar_id"], num(r["level"], "pillar_levels.csv")): r for r in pillar_levels}
+PROFILE = {(r["role_id"], r["area_id"]): r for r in role_profiles}
+SL = {(r["skill_id"], r["role_id"]): num(r["level"], "skill_levels.csv") for r in skill_levels}
+OUTC = {(r["role_id"], r["area_id"]): r for r in role_outcomes}
+CHOICE = {(r["role_id"], r["choice"]): r for r in role_choices}
 
 
-def dim_kinds(dim_id):
-    return [k for k in KINDS if (dim_id, k) in DIM_SCALE]
+def entry(role, area):
+    return int(PROFILE[(role, area)]["entry_level"])
 
 
-def level_text(dim_id, kind, level):
-    scale = DIM_SCALE[(dim_id, kind)]
-    label = SCALE_LABEL.get((scale, level), "?")
-    if kind == "depth":
-        return f"{level} {label}"
-    if kind == "reach":
-        return f"R{level} {label}"
-    return label
+def creach(role, area):
+    return int(PROFILE[(role, area)]["confirm_reach"])
+
+
+def level_text(n):
+    return f"{n} {LEVEL[n]['name']}"
+
+
+def reach_text(n):
+    return f"R{n} {REACH[n]['label']}"
+
+
+def applies(skill, role):
+    """A skill applies to a role when it has no starting reach, or the role's reach has got there."""
+    s = SKILL[skill]
+    return not s["from_reach"] or int(s["from_reach"]) <= creach(role, s["area_id"])
+
+
+def pillar_text(role):
+    c = CHOICE[(role, "PILLAR")]
+    if int(c["k"]) == 0:
+        return "None required"
+    which = PILLAR[c["restricted_to"]]["name"] if c["restricted_to"] else f"Any {c['k']} of {c['n']}"
+    return f"{which}, at P{c['level']}"
+
+
+def methods_text(role):
+    c = CHOICE[(role, "METHODS")]
+    k = int(c["k"])
+    if k == 0:
+        return "Scrum and its variants only"
+    text = f"Scrum and its variants, plus at least {k} of {c['n']} further methods"
+    return text + (f" ({c['includes'][0].lower()}{c['includes'][1:]})" if c["includes"] else "")
 
 
 # ----------------------------------------------------------------------------
-# Check 1: unique IDs and valid references
+# Check 1: unique IDs, valid references and values
 # ----------------------------------------------------------------------------
-unique(families, ["family_id"], "families.csv")
-unique(dimensions, ["dim_id"], "dimensions.csv")
+unique(kinds, ["kind_id"], "kinds.csv")
+unique(phases, ["phase_id"], "phases.csv")
+unique(areas, ["area_id"], "areas.csv")
+unique(area_phases, ["area_id", "phase_id"], "area_phases.csv")
 unique(skills, ["skill_id"], "skills.csv")
-unique(scales, ["scale_id"], "scales.csv")
-unique(scale_levels, ["scale_id", "level"], "scale_levels.csv")
-unique(dimension_levels, ["dim_id", "scale_kind", "level"], "dimension_levels.csv")
+unique(levels, ["level"], "levels.csv")
+unique(area_levels, ["area_id", "level"], "area_levels.csv")
+unique(reach, ["reach"], "reach.csv")
+unique(area_reach, ["area_id", "reach"], "area_reach.csv")
+unique(pillars, ["pillar_id"], "pillars.csv")
+unique(pillar_levels, ["pillar_id", "level"], "pillar_levels.csv")
 unique(roles, ["role_id"], "roles.csv")
-unique(role_levels, ["role_id", "dim_id", "scale_kind"], "role_levels.csv")
+unique(role_profiles, ["role_id", "area_id"], "role_profiles.csv")
 unique(skill_levels, ["skill_id", "role_id"], "skill_levels.csv")
+unique(role_outcomes, ["role_id", "area_id"], "role_outcomes.csv")
+unique(role_choices, ["role_id", "choice"], "role_choices.csv")
 unique(assertions, ["assert_id"], "assertions.csv")
-unique(cld_vars, ["var_id"], "cld_variables.csv")
-unique(cld_links, ["from_id", "to_id"], "cld_links.csv")
+unique(map_vars, ["var_id"], "map_variables.csv")
+unique(map_links, ["from_id", "to_id"], "map_links.csv")
 
-for d in dimensions:
-    if d["family_id"] not in FAM:
-        err(f"dimensions.csv: {d['dim_id']} has unknown family {d['family_id']}")
-    for kind in KINDS:
-        s = d[KIND_COL[kind]]
-        if s and s not in SCALE:
-            err(f"dimensions.csv: {d['dim_id']} uses unknown scale {s}")
-        elif s and SCALE[s]["kind"] != kind:
-            err(f"dimensions.csv: {d['dim_id']} uses scale {s} as {kind}, but it is a {SCALE[s]['kind']} scale")
-    if d["basis"] not in BASES:
-        err(f"dimensions.csv: {d['dim_id']} has unknown basis {d['basis']}")
-for s in skills:
-    if s["dim_id"] not in DIM:
-        err(f"skills.csv: {s['skill_id']} has unknown dimension {s['dim_id']}")
-    if s["part"] not in PARTS:
-        err(f"skills.csv: {s['skill_id']} has unknown part {s['part']}")
-for r in dimension_levels:
-    if (r["dim_id"], r["scale_kind"]) not in DIM_SCALE:
-        err(f"dimension_levels.csv: {r['dim_id']} has no {r['scale_kind']} scale")
-    if r["basis"] not in BASES:
-        err(f"dimension_levels.csv: {r['dim_id']} {r['scale_kind']} {r['level']} has unknown basis {r['basis']}")
-for r in role_levels:
+for r in area_phases:
+    if r["area_id"] not in AREA:
+        err(f"area_phases.csv: unknown area {r['area_id']}")
+    if r["phase_id"] not in PHASE:
+        err(f"area_phases.csv: unknown phase {r['phase_id']}")
+    if r["merges"] and r["merges"] not in PHASE:
+        err(f"area_phases.csv: {r['area_id']} {r['phase_id']} merges unknown phase {r['merges']}")
+for r in area_levels + area_reach + role_profiles + role_outcomes:
+    if r["area_id"] not in AREA:
+        err(f"unknown area {r['area_id']}")
+for r in role_profiles + role_outcomes + role_choices + skill_levels:
     if r["role_id"] not in ROLE:
-        err(f"role_levels.csv: unknown role {r['role_id']}")
-    if (r["dim_id"], r["scale_kind"]) not in DIM_SCALE:
-        err(f"role_levels.csv: {r['dim_id']} has no {r['scale_kind']} scale")
-    if r["basis"] not in BASES:
-        err(f"role_levels.csv: {r['role_id']} {r['dim_id']} has unknown basis {r['basis']}")
-    if r["emphasis"] and r["emphasis"] not in EMPHASIS:
-        err(f"role_levels.csv: {r['role_id']} {r['dim_id']} has unknown emphasis {r['emphasis']}")
+        err(f"unknown role {r['role_id']}")
 for r in skill_levels:
     if r["skill_id"] not in SKILL:
         err(f"skill_levels.csv: unknown skill {r['skill_id']}")
-    if r["role_id"] not in ROLE:
-        err(f"skill_levels.csv: unknown role {r['role_id']}")
-for r in market:
-    if r["dim_id"] not in DIM:
-        err(f"market.csv: unknown dimension {r['dim_id']}")
-for v in cld_vars:
-    if v["dim_id"] and v["dim_id"] not in DIM:
-        err(f"cld_variables.csv: {v['var_id']} points to unknown dimension {v['dim_id']}")
-for l in cld_links:
-    for end in ("from_id", "to_id"):
-        if l[end] not in VAR:
-            err(f"cld_links.csv: unknown variable {l[end]}")
-    if l["sign"] not in ("+", "-"):
-        err(f"cld_links.csv: {l['from_id']}>{l['to_id']} has sign {l['sign']!r}")
-    if l["delay"] not in DELAY_RANK:
-        err(f"cld_links.csv: {l['from_id']}>{l['to_id']} has unknown delay {l['delay']}")
-    if l["basis"] not in BASES:
-        err(f"cld_links.csv: {l['from_id']}>{l['to_id']} has unknown basis {l['basis']}")
-    try:
-        if not 0 < float(l["low"]) <= float(l["high"]):
-            err(f"cld_links.csv: {l['from_id']}>{l['to_id']} needs 0 < low <= high")
-    except ValueError:
-        err(f"cld_links.csv: {l['from_id']}>{l['to_id']} has a strength that is not a number")
+for r in pillar_levels:
+    if r["pillar_id"] not in PILLAR:
+        err(f"pillar_levels.csv: unknown pillar {r['pillar_id']}")
+for rows, name in ((areas, "areas.csv"), (area_levels, "area_levels.csv"), (area_reach, "area_reach.csv"),
+                   (role_profiles, "role_profiles.csv"), (skill_levels, "skill_levels.csv"),
+                   (role_outcomes, "role_outcomes.csv"), (role_choices, "role_choices.csv"),
+                   (pillar_levels, "pillar_levels.csv")):
+    for r in rows:
+        if r["basis"] not in BASES:
+            err(f"{name}: unknown basis '{r['basis']}'")
+for r in role_profiles:
+    if r["emphasis"] not in EMPHASIS:
+        err(f"role_profiles.csv: {r['role_id']} {r['area_id']} has unknown emphasis '{r['emphasis']}'")
 
 # ----------------------------------------------------------------------------
-# Check 2: every dimension has a scale, every level a description, every role a level
+# Check 2: every input item has exactly one class and a place
 # ----------------------------------------------------------------------------
-for d in dimensions:
-    kinds = dim_kinds(d["dim_id"])
-    if not kinds:
-        err(f"{d['dim_id']}: no scale")
-    for kind in kinds:
-        scale = DIM_SCALE[(d["dim_id"], kind)]
-        for level in range(1, SCALE_LEN[scale] + 1):
-            row = DIM_LEVEL.get((d["dim_id"], kind, level))
-            if not row or not row["description"]:
-                err(f"{d['dim_id']}: no description for {kind} level {level}")
-            elif not row["evidence"]:
-                err(f"{d['dim_id']}: no evidence examples for {kind} level {level}")
-        for rid in ROLE_IDS:
-            lvl = RL.get((rid, d["dim_id"], kind))
-            if lvl is None:
-                err(f"{d['dim_id']}: role {rid} has no {kind} level")
-            elif not 1 <= lvl <= SCALE_LEN[scale]:
-                err(f"{d['dim_id']}: role {rid} {kind} level {lvl} is outside the scale")
-    if "depth" in kinds:
-        for rid in ROLE_IDS:
-            if (rid, d["dim_id"]) not in EMPH:
-                err(f"{d['dim_id']}: role {rid} has no emphasis")
+unique(input_map, ["source", "item", "part"], "input_mapping.csv")
+for r in input_map:
+    if r["class"] not in KIND_NAMES and r["class"] not in EXTRA_CLASSES:
+        err(f"input_mapping.csv: '{r['item']}' has unknown class '{r['class']}'")
+    if not r["lands_in"]:
+        err(f"input_mapping.csv: '{r['item']}' has no place in the model")
+    if r["scope"] not in SCOPES:
+        err(f"input_mapping.csv: '{r['item']}' has unknown scope '{r['scope']}'")
+split_items = defaultdict(set)
+for r in input_map:
+    split_items[(r["source"], r["item"])].add(r["part"])
+for (source, item), parts in split_items.items():
+    if len(parts) > 1 and "" in parts:
+        err(f"input_mapping.csv: '{item}' appears both whole and in parts")
 
 # ----------------------------------------------------------------------------
-# Check 3: no level falls from left to right
+# Check 3: every skill belongs to one area and one phase of that area
 # ----------------------------------------------------------------------------
-for d in dimensions:
-    for kind in dim_kinds(d["dim_id"]):
-        for a, b in zip(ROLE_IDS, ROLE_IDS[1:]):
-            la, lb = RL.get((a, d["dim_id"], kind)), RL.get((b, d["dim_id"], kind))
-            if la is not None and lb is not None and lb < la:
-                err(f"{d['dim_id']} {kind}: level falls from {a} ({la}) to {b} ({lb})")
 for s in skills:
-    if s["part"] == "reach":
-        continue
-    for a, b in zip(ROLE_IDS, ROLE_IDS[1:]):
-        la, lb = SL.get((s["skill_id"], a)), SL.get((s["skill_id"], b))
-        if la is None or lb is None:
-            err(f"{s['skill_id']}: no level for {a if la is None else b}")
-        elif lb < la:
-            err(f"{s['skill_id']}: level falls from {a} ({la}) to {b} ({lb})")
+    if s["area_id"] not in AREA:
+        err(f"skills.csv: {s['skill_id']} has unknown area {s['area_id']}")
+    elif s["phase_id"] not in [p["phase_id"] for p in AREA_PHASES[s["area_id"]]]:
+        err(f"skills.csv: {s['skill_id']} is in phase {s['phase_id']}, which {s['area_id']} does not have")
+    if s["part"] not in PARTS:
+        err(f"skills.csv: {s['skill_id']} has unknown part '{s['part']}'")
+    if s["from_reach"] and not 1 <= num(s["from_reach"], f"skills.csv {s['skill_id']}") <= TOP_REACH:
+        err(f"skills.csv: {s['skill_id']} starts at a reach that is not on the scale")
+for a in AREA_IDS:
+    if not AREA_PHASES[a]:
+        err(f"{a}: no work cycle")
+    for p in AREA_PHASES[a]:
+        if not any(s["area_id"] == a and s["phase_id"] == p["phase_id"] for s in skills):
+            err(f"{a}: phase {p['phase_id']} has no skill")
 
 # ----------------------------------------------------------------------------
-# Check 4: roll-up by the threshold rule
+# Check 4: every level of every area has all three statements
+# ----------------------------------------------------------------------------
+for a in AREA_IDS:
+    for n in range(1, CRAFT_TOP + 1):
+        row = AL.get((a, n))
+        if not row:
+            err(f"{a}: level {n} has no statements")
+            continue
+        for field in ("skill", "behaviour", "outcome", "evidence"):
+            if not row[field]:
+                err(f"{a}: level {n} has no {field} statement")
+    if any(k[0] == a and k[1] > CRAFT_TOP for k in AL):
+        err(f"{a}: has statements above level {CRAFT_TOP}; level 5 is described once, for the whole person")
+    for n in REACH:
+        if (a, n) not in AR:
+            err(f"{a}: reach R{n} has no meaning or minimum level")
+
+# ----------------------------------------------------------------------------
+# Checks 5 to 7: reach within skill, no role at level 5, both gates
+# ----------------------------------------------------------------------------
+for rid in ROLE_IDS:
+    for a in AREA_IDS:
+        if (rid, a) not in PROFILE:
+            err(f"{rid} {a}: no entry gate (no profile row)")
+            continue
+        p = PROFILE[(rid, a)]
+        lvl, rch = num(p["entry_level"], "role_profiles.csv"), num(p["confirm_reach"], "role_profiles.csv")
+        if rch not in REACH:
+            err(f"{rid} {a}: reach R{rch} is not on the scale")
+        elif (a, rch) in AR and lvl < int(AR[(a, rch)]["min_level"]):
+            err(f"{rid} {a}: reach R{rch} needs at least level {AR[(a, rch)]['min_level']}, but the role enters at level {lvl}")
+        if lvl > CRAFT_TOP:
+            err(f"{rid} {a}: requires level {lvl}; no role may require more than level {CRAFT_TOP}")
+        o = OUTC.get((rid, a))
+        if not o or not o["own_output"] or not o["team_result"] or not o["period"]:
+            err(f"{rid} {a}: no confirmation gate (own output, result in the teams and period are all needed)")
+for (skill, rid), lvl in SL.items():
+    if lvl > CRAFT_TOP:
+        err(f"{skill}: role {rid} requires level {lvl}; no role may require more than level {CRAFT_TOP}")
+
+# ----------------------------------------------------------------------------
+# Check 8: every choice requirement can be met
+# ----------------------------------------------------------------------------
+for rid in ROLE_IDS:
+    for choice in ("PILLAR", "METHODS"):
+        c = CHOICE.get((rid, choice))
+        if not c:
+            err(f"{rid}: no {choice} requirement")
+            continue
+        k, n, lvl = num(c["k"], "role_choices.csv"), num(c["n"], "role_choices.csv"), num(c["level"], "role_choices.csv")
+        if k > n:
+            err(f"{rid} {choice}: asks for {k} of {n}, which cannot be met")
+        if choice == "PILLAR":
+            if c["restricted_to"] and c["restricted_to"] not in PILLAR:
+                err(f"{rid} PILLAR: restricted to unknown pillar {c['restricted_to']}")
+            pool = 1 if c["restricted_to"] else len(pillars)
+            if n != pool:
+                err(f"{rid} PILLAR: says {n} to choose from, but there are {pool}")
+            if k > 0 and not 1 <= lvl <= PILLAR_TOP:
+                err(f"{rid} PILLAR: level P{lvl} is not on the scale")
+            if lvl >= PILLAR_TOP:
+                err(f"{rid} PILLAR: requires P{lvl}; the top pillar level belongs to level 5, which no role requires")
+for p in PILLAR:
+    for n in range(1, PILLAR_TOP + 1):
+        if (p, n) not in PL or not PL[(p, n)]["description"]:
+            err(f"pillar {p}: level P{n} has no description")
+
+# ----------------------------------------------------------------------------
+# Check 9: nothing falls from left to right
+# ----------------------------------------------------------------------------
+if not errors:
+    for a, b in zip(ROLE_IDS, ROLE_IDS[1:]):
+        for area in AREA_IDS:
+            if entry(b, area) < entry(a, area):
+                err(f"{area}: entry level falls from {a} to {b}")
+            if creach(b, area) < creach(a, area):
+                err(f"{area}: reach falls from {a} to {b}")
+        for choice in ("PILLAR", "METHODS"):
+            if int(CHOICE[(b, choice)]["k"]) < int(CHOICE[(a, choice)]["k"]):
+                err(f"{choice}: the number required falls from {a} to {b}")
+        if int(CHOICE[(b, "PILLAR")]["level"]) < int(CHOICE[(a, "PILLAR")]["level"]):
+            err(f"PILLAR: level falls from {a} to {b}")
+        for s in SKILL:
+            if (s, a) in SL and (s, b) in SL and SL[(s, b)] < SL[(s, a)]:
+                err(f"{s}: level falls from {a} to {b}")
+
+# ----------------------------------------------------------------------------
+# Check 10: roll-up by the threshold rule, over the skills that apply at the role's reach
 # ----------------------------------------------------------------------------
 ROLLUP = {}
-for d in dimensions:
-    did = d["dim_id"]
-    if "depth" not in dim_kinds(did):
-        continue
-    core = [s["skill_id"] for s in skills if s["dim_id"] == did and s["part"] == "core"]
-    supp = [s["skill_id"] for s in skills if s["dim_id"] == did and s["part"] == "supporting"]
-    if not core:
-        err(f"{did}: no core skill, so the roll-up rule cannot be applied")
-        continue
-    top = SCALE_LEN[DIM_SCALE[(did, "depth")]]
-    for rid in ROLE_IDS:
-        best = 0
-        for level in range(1, top + 1):
-            if all(SL.get((s, rid), 0) >= level for s in core) and all(SL.get((s, rid), 0) >= level - 1 for s in supp):
-                best = level
-        ROLLUP[(rid, did)] = best
-        stated = RL.get((rid, did, "depth"))
-        if stated is not None and stated != best:
-            err(f"{did}: role {rid} is stated at depth {stated} but its skills roll up to {best}")
+if not errors:
+    for area in AREA_IDS:
+        for rid in ROLE_IDS:
+            mine = [s for s in skills if s["area_id"] == area]
+            for s in mine:
+                has = (s["skill_id"], rid) in SL
+                if applies(s["skill_id"], rid) and not has:
+                    err(f"{s['skill_id']}: applies to {rid} at its reach but has no level")
+                if not applies(s["skill_id"], rid) and has:
+                    err(f"{s['skill_id']}: has a level for {rid}, but only applies from reach R{s['from_reach']}")
+            core = [s["skill_id"] for s in mine if s["part"] == "core" and applies(s["skill_id"], rid)]
+            supp = [s["skill_id"] for s in mine if s["part"] == "supporting" and applies(s["skill_id"], rid)]
+            best = 0
+            for n in range(1, CRAFT_TOP + 1):
+                if core and all(SL.get((s, rid), 0) >= n for s in core) and all(SL.get((s, rid), 0) >= n - 1 for s in supp):
+                    best = n
+            ROLLUP[(rid, area)] = best
+            if best != entry(rid, area):
+                err(f"{area}: role {rid} enters at level {entry(rid, area)} but its skills roll up to {best}")
 
 # ----------------------------------------------------------------------------
 # Steps
 # ----------------------------------------------------------------------------
 steps = []
-for n, (a, b) in enumerate(zip(ROLE_IDS, ROLE_IDS[1:]), start=1):
-    changes = []
-    for d in dimensions:
-        did = d["dim_id"]
-        for kind in dim_kinds(did):
-            la, lb = RL.get((a, did, kind)), RL.get((b, did, kind))
-            if la is None or lb is None or lb <= la:
-                continue
-            row = RL_ROW[(b, did, kind)]
-            changes.append({"dim": did, "kind": kind, "old": la, "new": lb, "delta": lb - la,
-                            "basis": row["basis"], "note": row["note"]})
-        ea, eb = EMPH.get((a, did)), EMPH.get((b, did))
-        if ea and eb and ea != eb:
-            changes.append({"dim": did, "kind": "emphasis", "old": ea, "new": eb, "delta": 0,
-                            "basis": RL_ROW[(b, did, "depth")]["basis"], "note": ""})
-    steps.append({"n": n, "from": a, "to": b, "changes": changes})
+if not errors:
+    for n, (a, b) in enumerate(zip(ROLE_IDS, ROLE_IDS[1:]), start=1):
+        changes = []
+        for area in AREA_IDS:
+            name = AREA[area]["name"]
+            pb = PROFILE[(b, area)]
+            if entry(b, area) > entry(a, area):
+                changes.append({"key": f"{area}:level", "delta": entry(b, area) - entry(a, area), "basis": pb["basis"], "note": pb["note"],
+                                "text": f"{name}: entry level {level_text(entry(a, area))} {ARROW} {level_text(entry(b, area))}"})
+            if creach(b, area) > creach(a, area):
+                changes.append({"key": f"{area}:reach", "delta": creach(b, area) - creach(a, area), "basis": pb["basis"], "note": pb["note"],
+                                "text": f"{name}: reach {reach_text(creach(a, area))} {ARROW} {reach_text(creach(b, area))}"})
+            added = [s for s in skills if s["area_id"] == area and applies(s["skill_id"], b) and not applies(s["skill_id"], a)]
+            if added:
+                changes.append({"key": f"{area}:skills", "delta": len(added), "basis": "proposed",
+                                "note": "Skills that exist only from this reach upward.",
+                                "text": f"{name}: skills added: " + "; ".join(s["name"][0].lower() + s["name"][1:] for s in added)})
+            ea, eb = PROFILE[(a, area)]["emphasis"], pb["emphasis"]
+            if ea != eb:
+                changes.append({"key": f"{area}:emphasis", "delta": 0, "basis": pb["basis"], "note": "", "info": True,
+                                "text": f"{name}: emphasis {ea} {ARROW} {eb}"})
+        pa, pb = CHOICE[(a, "PILLAR")], CHOICE[(b, "PILLAR")]
+        if pillar_text(a) != pillar_text(b):
+            delta = int(pb["level"]) - int(pa["level"])
+            changes.append({"key": "PILLAR", "delta": delta, "basis": pb["basis"], "note": pb["note"], "info": delta == 0,
+                            "text": f"Second pillar: {pillar_text(a)[0].lower()}{pillar_text(a)[1:]} {ARROW} {pillar_text(b)[0].lower()}{pillar_text(b)[1:]}"})
+        ma, mb = CHOICE[(a, "METHODS")], CHOICE[(b, "METHODS")]
+        if int(mb["k"]) > int(ma["k"]):
+            changes.append({"key": "METHODS", "delta": int(mb["k"]) - int(ma["k"]), "basis": mb["basis"], "note": mb["note"],
+                            "text": f"Further methods: at least {ma['k']} {ARROW} at least {mb['k']} of {mb['n']}"
+                                    + (f" ({mb['includes'][0].lower()}{mb['includes'][1:]})" if mb["includes"] else "")})
+        steps.append({"n": n, "from": a, "to": b, "changes": changes, "size": sum(c["delta"] for c in changes)})
 
 # ----------------------------------------------------------------------------
-# Check 5: reconciliation with the workshop board
+# Check 11: reconciliation with the workshop board
 # ----------------------------------------------------------------------------
-BOARD_MAP = defaultdict(set)   # step -> {(dim, kind)}
+BOARD_MAP = defaultdict(set)
+VALID_KEYS = {"PILLAR", "METHODS"} | {f"{a}:{k}" for a in AREA_IDS for k in ("level", "reach", "skills")}
 for r in board:
-    n = int(r["step"])
+    n = num(r["step"], "board_ladder.csv")
     if r["status"] not in ("mapped", "outside pilot"):
         err(f"board_ladder.csv: '{r['item']}' has unknown status {r['status']}")
     if r["status"] == "mapped" and not r["maps_to"]:
         err(f"board_ladder.csv: '{r['item']}' is marked mapped but maps to nothing")
     if r["status"] == "outside pilot" and not r["note"]:
         err(f"board_ladder.csv: '{r['item']}' is outside the pilot but does not say where it belongs")
-    for part in filter(None, r["maps_to"].split(";")):
-        did, _, kind = part.partition(":")
-        if (did, kind) not in DIM_SCALE:
-            err(f"board_ladder.csv: '{r['item']}' maps to unknown {part}")
+    for key in filter(None, r["maps_to"].split(";")):
+        if key not in VALID_KEYS:
+            err(f"board_ladder.csv: '{r['item']}' maps to unknown {key}")
             continue
         step = next((s for s in steps if s["n"] == n), None)
-        if not step or not any(c["dim"] == did and c["kind"] == kind for c in step["changes"]):
-            err(f"board_ladder.csv: '{r['item']}' maps to {part}, which does not change in step {n}")
-        BOARD_MAP[n].add((did, kind))
+        if steps and (not step or not any(c["key"] == key for c in step["changes"])):
+            err(f"board_ladder.csv: '{r['item']}' maps to {key}, which does not change in step {n}")
+        BOARD_MAP[n].add(key)
 for s in steps:
     for c in s["changes"]:
-        c["on_board"] = c["kind"] != "emphasis" and (c["dim"], c["kind"]) in BOARD_MAP[s["n"]]
+        c["on_board"] = c["key"] in BOARD_MAP[s["n"]]
 
 # ----------------------------------------------------------------------------
-# Check 6: decisions written as assertions
+# Check 12: decisions written as assertions
 # ----------------------------------------------------------------------------
 ASSERT_RESULT = {}
-for a in assertions:
-    if a["scale_kind"] == "emphasis":
-        actual = EMPH.get((a["role_id"], a["dim_id"]))
-        ok = actual == a["value"]
-        shown = actual
-    else:
-        actual = RL.get((a["role_id"], a["dim_id"], a["scale_kind"]))
-        try:
-            want = int(a["value"])
-        except ValueError:
-            err(f"assertions.csv: {a['assert_id']} has a value that is not a number")
+
+
+def actual_value(role, element):
+    subject, _, field = element.partition(":")
+    if subject in AREA and (role, subject) in PROFILE:
+        p = PROFILE[(role, subject)]
+        if field == "level":
+            return int(p["entry_level"]), level_text(int(p["entry_level"]))
+        if field == "reach":
+            return int(p["confirm_reach"]), reach_text(int(p["confirm_reach"]))
+        if field == "emphasis":
+            return p["emphasis"], p["emphasis"]
+    if subject in ("PILLAR", "METHODS") and (role, subject) in CHOICE:
+        c = CHOICE[(role, subject)]
+        if field in ("k", "level"):
+            return int(c[field]), c[field]
+        if field == "restricted_to":
+            return c["restricted_to"], PILLAR[c["restricted_to"]]["name"] if c["restricted_to"] in PILLAR else "any pillar"
+    return None, "missing"
+
+
+if not errors:
+    for a in assertions:
+        actual, shown = actual_value(a["role_id"], a["element"])
+        if actual is None:
+            err(f"assertions.csv: {a['assert_id']} points to unknown element {a['element']}")
             continue
-        ok = actual is not None and {"eq": actual == want, "le": actual <= want, "ge": actual >= want}.get(a["op"], False)
-        shown = level_text(a["dim_id"], a["scale_kind"], actual) if actual is not None else "missing"
-    ASSERT_RESULT[a["assert_id"]] = (ok, shown)
-    if not ok:
-        err(f"Decision {a['assert_id']} is contradicted: {a['description']} (the model has {shown})")
+        want = int(a["value"]) if isinstance(actual, int) else a["value"]
+        ok = {"eq": actual == want, "le": isinstance(actual, int) and actual <= want,
+              "ge": isinstance(actual, int) and actual >= want}.get(a["op"], False)
+        ASSERT_RESULT[a["assert_id"]] = shown
+        if not ok:
+            err(f"Decision {a['assert_id']} is contradicted: {a['description']} (the model has {shown})")
 
 # ----------------------------------------------------------------------------
 # Balance
 # ----------------------------------------------------------------------------
-for s in steps:
-    by_kind = defaultdict(int)
-    by_family = defaultdict(int)
-    for c in s["changes"]:
-        by_kind[c["kind"]] += c["delta"]
-        by_family[DIM[c["dim"]]["family_id"]] += c["delta"]
-    s["by_kind"], s["by_family"] = dict(by_kind), dict(by_family)
-    s["size"] = sum(c["delta"] for c in s["changes"])
 largest = max((s["size"] for s in steps), default=0)
 for s in steps:
     s["light"] = largest > 0 and s["size"] < largest / 2
 
-CAP_DIMS = [d["dim_id"] for d in dimensions if "depth" in dim_kinds(d["dim_id"])]
-LOAD_ASSESSED = len(CAP_DIMS) >= 9
-role_load = {}
-for rid in ROLE_IDS:
-    core_n = sum(1 for d in CAP_DIMS if EMPH.get((rid, d)) == "core")
-    top_n = sum(1 for d in CAP_DIMS if RL.get((rid, d, "depth")) == SCALE_LEN[DIM_SCALE[(d, "depth")]])
-    role_load[rid] = {"core": core_n, "top": top_n,
-                      "flag": LOAD_ASSESSED and top_n > len(CAP_DIMS) / 3}
-
 # ----------------------------------------------------------------------------
-# Causal loop diagram: loops, gains, leverage
+# System map: loops and leverage
 # ----------------------------------------------------------------------------
-LINK = {(l["from_id"], l["to_id"]): l for l in cld_links}
+for v in map_vars:
+    if v["kind"] not in KIND:
+        err(f"map_variables.csv: {v['var_id']} has unknown kind {v['kind']}")
+for l in map_links:
+    for end in ("from_id", "to_id"):
+        if l[end] not in VAR:
+            err(f"map_links.csv: unknown variable {l[end]}")
+    if l["type"] not in LINK_TYPES:
+        err(f"map_links.csv: {l['from_id']}>{l['to_id']} has unknown type {l['type']}")
+    if l["sign"] not in ("+", "-"):
+        err(f"map_links.csv: {l['from_id']}>{l['to_id']} has sign {l['sign']!r}")
+    if l["strength"] not in STRENGTHS:
+        err(f"map_links.csv: {l['from_id']}>{l['to_id']} has unknown strength {l['strength']}")
+    if not l["reason"]:
+        err(f"map_links.csv: {l['from_id']}>{l['to_id']} has no reason")
+LINK = {(l["from_id"], l["to_id"]): l for l in map_links}
 G = nx.DiGraph()
 G.add_nodes_from(VAR)
-G.add_edges_from(LINK)
+G.add_edges_from(k for k in LINK if k[0] in VAR and k[1] in VAR)
 
 
 def canonical(nodes):
@@ -383,56 +514,60 @@ def canonical(nodes):
     return ">".join(nodes[i:] + nodes[:i])
 
 
-NAMED = {}
-for r in cld_names:
-    NAMED[canonical(r["path"].split(">"))] = r
-
+NAMED = {canonical(r["path"].split(">")): r for r in map_loops}
 loops = []
 for cyc in nx.simple_cycles(G):
     edges = [(cyc[i], cyc[(i + 1) % len(cyc)]) for i in range(len(cyc))]
-    minus = sum(1 for e in edges if LINK[e]["sign"] == "-")
-    low = math.prod(float(LINK[e]["low"]) for e in edges)
-    high = math.prod(float(LINK[e]["high"]) for e in edges)
-    delay = max((LINK[e]["delay"] for e in edges), key=lambda x: DELAY_RANK[x])
-    mark = "Above 1" if low > 1 else ("Possibly above 1" if high > 1 else "Below 1")
+    strengths = [LINK[e]["strength"] for e in edges]
+    reinforcing = sum(1 for e in edges if LINK[e]["sign"] == "-") % 2 == 0
+    if not reinforcing:
+        mark = "Brake"
+    elif all(s == "strong" for s in strengths):
+        mark = "Self-amplifying"
+    elif "weak" not in strengths:
+        mark = "Amplifying"
+    else:
+        mark = "Mild"
     sig = canonical(list(cyc))
-    # start the printed path at the named loop's own starting point when there is one
     start = NAMED[sig]["path"].split(">")[0] if sig in NAMED else min(cyc)
     i = cyc.index(start)
-    ordered = cyc[i:] + cyc[:i]
-    loops.append({"nodes": ordered, "edges": edges, "kind": "R" if minus % 2 == 0 else "B",
-                  "low": low, "high": high, "delay": delay, "mark": mark, "sig": sig,
-                  "name": NAMED[sig]["name"] if sig in NAMED else "",
-                  "story": NAMED[sig]["story"] if sig in NAMED else "",
-                  "all_sourced": all(LINK[e]["basis"] == "sourced" for e in edges)})
+    loops.append({"nodes": cyc[i:] + cyc[:i], "edges": edges, "kind": "R" if reinforcing else "B", "mark": mark, "sig": sig,
+                  "delay": any(LINK[e]["delay"] for e in edges),
+                  "name": NAMED[sig]["name"] if sig in NAMED else "", "story": NAMED[sig]["story"] if sig in NAMED else ""})
 for sig, r in NAMED.items():
     if not any(lp["sig"] == sig for lp in loops):
-        err(f"cld_loop_names.csv: '{r['name']}' is not a loop in the link table")
+        err(f"map_loops.csv: '{r['name']}' is not a loop in the link table")
+MARK_RANK = {"Self-amplifying": 0, "Amplifying": 1, "Mild": 2, "Brake": 3}
 for kind in ("R", "B"):
-    group = sorted((lp for lp in loops if lp["kind"] == kind), key=lambda lp: (-lp["high"], -lp["low"], lp["sig"]))
+    group = sorted((lp for lp in loops if lp["kind"] == kind),
+                   key=lambda lp: (not lp["name"], MARK_RANK[lp["mark"]], len(lp["nodes"]), lp["sig"]))
     for i, lp in enumerate(group, start=1):
         lp["id"] = f"{kind}{i}"
 loops.sort(key=lambda lp: (lp["kind"] != "R", int(lp["id"][1:])))
-
-leverage = []
-for v in cld_vars:
-    r_loops = [lp for lp in loops if lp["kind"] == "R" and v["var_id"] in lp["nodes"]]
-    leverage.append({"var": v["var_id"], "name": v["name"], "actionable": v["actionable"] == "yes",
-                     "r_count": len(r_loops), "score": sum(lp["high"] for lp in r_loops)})
-leverage.sort(key=lambda x: (-x["score"], x["name"]))
-LEVERAGE_TOP = [x for x in leverage if x["actionable"] and x["r_count"] > 0][:4]
+R_COUNT = {v: sum(1 for lp in loops if lp["kind"] == "R" and v in lp["nodes"]) for v in VAR}
+for r in map_leverage:
+    if r["var_id"] not in VAR:
+        err(f"map_leverage.csv: unknown variable {r['var_id']}")
+    elif VAR[r["var_id"]]["actionable"] != "yes":
+        err(f"map_leverage.csv: {r['var_id']} is listed as a leverage point but is not marked as something that can be acted on")
 
 # ----------------------------------------------------------------------------
 # Stop here if anything failed
 # ----------------------------------------------------------------------------
 CHECKS = [
     "Every ID is unique and every reference points to something that exists",
-    "Every dimension has a scale, every level has a description with evidence examples, and every role has a level",
-    "No level falls from left to right",
-    "Each capability dimension's depth agrees with its skills under the roll-up rule",
-    "Every board item is mapped to a change in the model or marked as outside the pilot",
+    "Every input item has exactly one class and a place in the model",
+    "Every skill belongs to one area and one phase of that area",
+    "Every level of every area has all three statements",
+    "No role is given a reach that its skill level cannot sustain",
+    "No role requires level 5",
+    "Every role has both gates in every area",
+    "Every choice requirement can be met",
+    "No level, reach or pillar falls from left to right",
+    "Each area's level agrees with its skills under the roll-up rule",
+    "Every board item is reconciled",
     "Every decision check holds",
-    "Every named loop exists in the link table",
+    "Every named loop exists in the link table and every leverage point can be acted on",
 ]
 if errors:
     print(f"FAILED: {len(errors)} problem(s)")
@@ -445,27 +580,11 @@ VERSION = f"Version {model.get('version', '?')} ({model.get('status', '')}), {mo
 GENERATED = "Generated by `meta-model/build/build.py` from the data files. Do not edit by hand."
 
 
-def change_text(c):
-    name = DIM[c["dim"]]["name"]
-    if c["kind"] == "emphasis":
-        return f"{name}: emphasis {c['old']} \u2192 {c['new']}"
-    return f"{name}, {c['kind']}: {level_text(c['dim'], c['kind'], c['old'])} \u2192 {level_text(c['dim'], c['kind'], c['new'])}"
-
-
 def loop_path(lp):
-    parts = []
-    for a, b in zip(lp["nodes"], lp["nodes"][1:] + lp["nodes"][:1]):
-        parts.append(f"{VAR[a]['name']} ({LINK[(a, b)]['sign']})")
-    return " \u2192 ".join(parts) + f" \u2192 {VAR[lp['nodes'][0]]['name']}"
+    parts = [f"{VAR[a]['name']} ({LINK[(a, b)]['sign']})" for a, b in zip(lp["nodes"], lp["nodes"][1:] + lp["nodes"][:1])]
+    return f" {ARROW} ".join(parts) + f" {ARROW} {VAR[lp['nodes'][0]]['name']}"
 
 
-def gain_text(lp):
-    return f"{lp['low']:.2f} to {lp['high']:.2f}"
-
-
-# ----------------------------------------------------------------------------
-# View 1: markdown
-# ----------------------------------------------------------------------------
 def md_cell(text):
     return str(text).replace("|", "\\|").replace("\n", " ")
 
@@ -476,154 +595,170 @@ def md_table(header, rows):
     return "\n".join(out)
 
 
+def role_names():
+    return [ROLE[r]["name"] for r in ROLE_IDS]
+
+
+# ----------------------------------------------------------------------------
+# View 1: the model document
+# ----------------------------------------------------------------------------
 def build_markdown():
     L = []
     add = L.append
     add("# Role meta-model: pilot\n")
     add(f"{VERSION}. {GENERATED}\n")
-    add(f"The pilot covers {model.get('scope', '').lower()}. It applies every stage of the "
-        "[methodology](../Methodology.md) to test the method before the full model is built.\n")
+    add(f"The pilot covers: {model.get('scope', '').lower()}. It applies every stage of the "
+        "[methodology](../Methodology.md) to test the method before the full model is built. "
+        "Where every input item landed is in [Input mapping](Input%20mapping.md).\n")
 
-    add("## 1. Families and dimensions\n")
-    add(md_table(["Family", "Question it answers", "Kind of scale"],
-                 [[f["name"], f["question"], f["scale_kinds"]] for f in families]) + "\n")
-    add(md_table(["Dimension", "Family", "Definition", "Scales", "Basis"],
-                 [[d["name"], FAM[d["family_id"]]["name"], d["definition"],
-                   ", ".join(dim_kinds(d["dim_id"])), d["basis"]] for d in dimensions]) + "\n")
+    add("## 1. Kinds of thing and relations\n")
+    add(md_table(["Kind", "What it is", "Example"], [[k["name"], k["definition"], k["example"]] for k in kinds]) + "\n")
+    add(md_table(["Relation", "Between", "Meaning"], [[r["name"], r["between"], r["meaning"]] for r in relations]) + "\n")
 
-    add("## 2. Scales\n")
-    for s in scales:
-        add(f"### {s['name']} ({s['kind']} scale)\n")
-        add(f"Measures: {s['measures'].lower()}.\n")
-        rows = [[lvl, SCALE_LABEL[(s["scale_id"], lvl)], SCALE_DEF[(s["scale_id"], lvl)]]
-                for lvl in range(1, SCALE_LEN[s["scale_id"]] + 1)]
-        add(md_table(["Level", "Name", "Meaning"], rows) + "\n")
-
-    add("## 3. Level descriptions\n")
-    for d in dimensions:
-        add(f"### {d['name']}\n")
-        add(d["definition"] + "\n")
-        for kind in dim_kinds(d["dim_id"]):
-            scale = DIM_SCALE[(d["dim_id"], kind)]
-            title = KIND_NAME[kind]
-            if kind == "reach" and d["reach_meaning"]:
-                title += ": " + d["reach_meaning"][0].lower() + d["reach_meaning"][1:].rstrip(".")
-            add(f"**{title}**\n")
-            rows = []
-            for lvl in range(1, SCALE_LEN[scale] + 1):
-                r = DIM_LEVEL[(d["dim_id"], kind, lvl)]
-                basis = r["basis"] + (f": {r['source']}" if r["source"] else "")
-                rows.append([level_text(d["dim_id"], kind, lvl), r["description"], r["evidence"], basis])
-            add(md_table(["Level", "What it looks like", "Examples of evidence", "Basis"], rows) + "\n")
-
-    add("## 4. Skills and roll-up\n")
-    add("A dimension is at depth level L when every core skill is at L or above and every supporting "
-        "skill is at L minus 1 or above. Skills marked as reach evidence are not rated for depth: "
-        "they are the dimension applied at a larger reach.\n")
-    for did in CAP_DIMS:
-        add(f"### {DIM[did]['name']}\n")
+    add("## 2. The work cycle\n")
+    add(md_table(["Phase", "What happens", "What it leaves behind"], [[p["name"], p["what_happens"], p["leaves_behind"]] for p in phases]) + "\n")
+    for a in areas:
+        add(f"### {a['name']}\n")
+        add(a["definition"] + "\n")
         rows = []
-        for s in [s for s in skills if s["dim_id"] == did]:
-            if s["part"] == "reach":
-                rows.append([s["skill_id"], s["name"], "reach evidence"] +
-                            [f"shows R{s['reach_level']} and above"] + [""] * (len(ROLE_IDS) - 1))
-            else:
-                rows.append([s["skill_id"], s["name"], s["part"]] + [SL[(s["skill_id"], r)] for r in ROLE_IDS])
-        rows.append(["", "**Rolled-up depth**", ""] + [f"**{ROLLUP[(r, did)]}**" for r in ROLE_IDS])
-        add(md_table(["ID", "Skill", "Part"] + [ROLE[r]["name"] for r in ROLE_IDS], rows) + "\n")
+        for p in AREA_PHASES[a["area_id"]]:
+            merged = f"Also covers: {PHASE[p['merges']]['name'].lower()}" if p["merges"] else ""
+            mine = [s for s in skills if s["area_id"] == a["area_id"] and s["phase_id"] == p["phase_id"]]
+            listed = "; ".join(f"{s['name']} ({s['part']}" + (f", from R{s['from_reach']}" if s["from_reach"] else "") + ")" for s in mine)
+            rows.append([p["name_in_area"], merged, p["output"], listed])
+        add(md_table(["Phase in this area", "Merged phases", "Output", "Skills"], rows) + "\n")
 
-    add("## 5. Role profiles\n")
-    add("A profile states the minimum needed to hold the role.\n")
+    add("## 3. Levels\n")
+    add(md_table(["Level", "Name", "How much of the cycle the person owns", "How the person works"],
+                 [[r["level"], r["name"], r["owns"], r["how_the_person_works"]] for r in levels]) + "\n")
+    add(f"**Level 5.** {distinction.get('definition', '')}\n")
+    for a in areas:
+        add(f"### {a['name']}: three statements per level\n")
+        rows = [[level_text(n), AL[(a["area_id"], n)]["skill"], AL[(a["area_id"], n)]["behaviour"], AL[(a["area_id"], n)]["outcome"],
+                 AL[(a["area_id"], n)]["evidence"]] for n in range(1, CRAFT_TOP + 1)]
+        add(md_table(["Level", "Skill: can", "Behaviour: does", "Outcome: achieves", "Examples of evidence"], rows) + "\n")
+        add("Basis: " + AL[(a["area_id"], 1)]["source"].split(", level")[0] + ", levels 1 to 4. Behaviour and outcome statements are proposed.\n")
+
+    add("## 4. Reach, and the skill it needs\n")
+    add("Each reach step states the lowest level that can sustain it. A role whose entry level is below the minimum for its reach is rejected by the build.\n")
+    for a in areas:
+        add(f"### {a['name']}\n")
+        add(a["reach_meaning"] + "\n")
+        rows = []
+        for n in sorted(REACH):
+            r = AR[(a["area_id"], n)]
+            starts = "; ".join(s["name"] for s in skills if s["area_id"] == a["area_id"] and s["from_reach"] == str(n))
+            rows.append([reach_text(n), r["meaning"], level_text(int(r["min_level"])), starts, r["basis"] + (f": {r['source']}" if r["source"] else "")])
+        add(md_table(["Reach", "What it means here", "Lowest level that can sustain it", "Skills that start here", "Basis"], rows) + "\n")
+
+    add("## 5. The second pillar\n")
+    add("One pillar is enough. The examples are the ones given when the pillar was defined.\n")
+    add(md_table(["Pillar", "What it is", "Examples given"], [[p["name"], p["definition"], p["examples_given"]] for p in pillars]) + "\n")
+    rows = [[p["name"]] + [PL[(p["pillar_id"], n)]["description"] for n in range(1, PILLAR_TOP + 1)] for p in pillars]
+    add(md_table(["Pillar"] + [f"P{n}" for n in range(1, PILLAR_TOP + 1)], rows) + "\n")
+
+    add("## 6. Role profiles\n")
+    add("A profile states the minimum needed to hold the role. Every role has two gates.\n")
+    add("### Entry gate: demonstrated skill\n")
+    rows = [[AREA[a]["name"] + ": entry level"] + [level_text(entry(r, a)) for r in ROLE_IDS] for a in AREA_IDS]
+    rows += [[AREA[a]["name"] + ": emphasis"] + [PROFILE[(r, a)]["emphasis"] for r in ROLE_IDS] for a in AREA_IDS]
+    rows.append(["Second pillar"] + [pillar_text(r) for r in ROLE_IDS])
+    rows.append(["Methods"] + [methods_text(r) for r in ROLE_IDS])
+    add(md_table(["Requirement"] + role_names(), rows) + "\n")
+    add("### Confirmation gate: observed behaviour and outcomes\n")
     rows = []
-    for d in dimensions:
-        for kind in dim_kinds(d["dim_id"]):
-            rows.append([d["name"], KIND_NAME[kind]] + [level_text(d["dim_id"], kind, RL[(r, d["dim_id"], kind)]) for r in ROLE_IDS])
-        if d["dim_id"] in CAP_DIMS:
-            rows.append([d["name"], "Emphasis"] + [EMPH[(r, d["dim_id"])] for r in ROLE_IDS])
-    add(md_table(["Dimension", "Scale"] + [ROLE[r]["name"] for r in ROLE_IDS], rows) + "\n")
-    add("Basis of each value:\n")
-    rows = [[ROLE[r["role_id"]]["name"], DIM[r["dim_id"]]["name"], KIND_NAME[r["scale_kind"]],
-             level_text(r["dim_id"], r["scale_kind"], int(r["level"])), r["basis"], r["note"]] for r in role_levels]
-    add(md_table(["Role", "Dimension", "Scale", "Level", "Basis", "Note"], rows) + "\n")
+    for a in AREA_IDS:
+        rows.append([AREA[a]["name"] + ": reach"] + [reach_text(creach(r, a)) for r in ROLE_IDS])
+        rows.append([AREA[a]["name"] + ": behaviour seen"] + [AL[(a, entry(r, a))]["behaviour"] for r in ROLE_IDS])
+        rows.append([AREA[a]["name"] + ": own outputs"] + [OUTC[(r, a)]["own_output"] for r in ROLE_IDS])
+        rows.append([AREA[a]["name"] + ": results in the teams"] + [OUTC[(r, a)]["team_result"] for r in ROLE_IDS])
+        rows.append([AREA[a]["name"] + ": within"] + [OUTC[(r, a)]["period"] for r in ROLE_IDS])
+    add(md_table(["Confirmation"] + role_names(), rows) + "\n")
+    add("Results in the teams are shared with the teams and their managers. They confirm impact; they are not the coach's alone.\n")
+    add("### Skills and roll-up\n")
+    add("An area is at level L when every core skill is at L or above and every supporting skill is at L minus 1 or above. "
+        "A dash means the skill does not yet apply at the role's reach.\n")
+    for a in AREA_IDS:
+        rows = []
+        for s in [s for s in skills if s["area_id"] == a]:
+            rows.append([s["skill_id"], s["name"], next(p["name_in_area"] for p in AREA_PHASES[a] if p["phase_id"] == s["phase_id"]), s["part"],
+                         f"R{s['from_reach']}" if s["from_reach"] else "any"] + [SL.get((s["skill_id"], r), "\u2013") for r in ROLE_IDS])
+        rows.append(["", "**Rolled-up level**", "", "", ""] + [f"**{ROLLUP[(r, a)]}**" for r in ROLE_IDS])
+        add(f"**{AREA[a]['name']}**\n")
+        add(md_table(["ID", "Skill", "Phase", "Part", "Applies from"] + role_names(), rows) + "\n")
+    add("### Basis of each profile value\n")
+    add(md_table(["Role", "Area", "Entry level", "Reach", "Basis", "Note"],
+                 [[ROLE[p["role_id"]]["name"], AREA[p["area_id"]]["name"], level_text(int(p["entry_level"])), reach_text(int(p["confirm_reach"])),
+                   p["basis"], p["note"]] for p in role_profiles]) + "\n")
+    add(md_table(["Role", "Requirement", "Value", "Basis", "Note"],
+                 [[ROLE[c["role_id"]]["name"], "Second pillar" if c["choice"] == "PILLAR" else "Methods",
+                   pillar_text(c["role_id"]) if c["choice"] == "PILLAR" else methods_text(c["role_id"]), c["basis"], c["note"]] for c in role_choices]) + "\n")
 
-    add("## 6. Steps\n")
+    add("## 7. Steps\n")
     add("```")
     for s in steps:
         add(f"{ROLE[s['from']]['name']} + step {s['n']} = {ROLE[s['to']]['name']}")
+    add(f"{ROLE[distinction['above_role']]['name']} + a second pillar at P{PILLAR_TOP} = level 5, a distinction")
     add("```\n")
     for s in steps:
         add(f"### Step {s['n']}: {ROLE[s['from']]['name']} to {ROLE[s['to']]['name']}\n")
-        rows = [[DIM[c["dim"]]["name"], KIND_NAME[c["kind"]],
-                 c["old"] if c["kind"] == "emphasis" else level_text(c["dim"], c["kind"], c["old"]),
-                 c["new"] if c["kind"] == "emphasis" else level_text(c["dim"], c["kind"], c["new"]),
-                 f"+{c['delta']}" if c["delta"] else "", c["basis"]] for c in s["changes"]]
-        add(md_table(["Dimension", "What changes", "From", "To", "Levels", "Basis"], rows) + "\n")
+        add(md_table(["What changes", "Size", "On the board", "Basis"],
+                     [[c["text"], f"+{c['delta']}" if c["delta"] else "", "" if c.get("info") else ("yes" if c["on_board"] else "no"), c["basis"]]
+                      for c in s["changes"]]) + "\n")
 
-    add("## 7. Reconciliation with the workshop board\n")
-    add("Every item on the board is matched to a change in the model or placed in a dimension outside the pilot. "
-        "Every change in the model that the board does not mention is listed.\n")
+    add("## 8. Reconciliation with the workshop board\n")
     for s in steps:
         add(f"### Step {s['n']}\n")
         rows = []
         for r in [r for r in board if int(r["step"]) == s["n"]]:
-            if r["status"] == "mapped":
-                target = "; ".join(f"{DIM[p.split(':')[0]]['name']} ({p.split(':')[1]})" for p in r["maps_to"].split(";"))
-                rows.append([r["item"], "Matched", target + (f". {r['note']}" if r["note"] else "")])
-            else:
-                rows.append([r["item"], "Outside the pilot", r["note"]])
+            rows.append([r["item"], "Matched" if r["status"] == "mapped" else "Outside the pilot", r["maps_to"].replace(";", ", ") or r["note"]])
         add(md_table(["On the board", "Status", "In the model"], rows) + "\n")
-        extra = [c for c in s["changes"] if c["kind"] != "emphasis" and not c["on_board"]]
+        extra = [c for c in s["changes"] if not c.get("info") and not c["on_board"]]
         if extra:
             add("Changes in the model that the board does not mention:\n")
-            add(md_table(["Change", "Basis", "Reason"], [[change_text(c), c["basis"], c["note"]] for c in extra]) + "\n")
+            add(md_table(["Change", "Basis", "Reason"], [[c["text"], c["basis"], c["note"]] for c in extra]) + "\n")
         else:
             add("The model has no change in this step that the board does not mention.\n")
 
-    add("## 8. Decision checks\n")
+    add("## 9. Decision checks\n")
     add(md_table(["Decision", "Source", "The model has", "Result"],
-                 [[a["description"], a["source"], ASSERT_RESULT[a["assert_id"]][1], "Holds"] for a in assertions]) + "\n")
+                 [[a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions]) + "\n")
 
-    add("## 9. Balance\n")
-    add("The size of a step is the sum of its level increases. With three dimensions these figures only "
-        "show how the measure works; they say little about the real ladder.\n")
-    rows = [[f"Step {s['n']}: to {ROLE[s['to']]['name']}", s["by_kind"].get("depth", 0), s["by_kind"].get("reach", 0),
-             s["by_kind"].get("count", 0), s["size"], "Light: less than half the largest step" if s["light"] else ""] for s in steps]
-    add(md_table(["Step", "Depth", "Reach", "Count", "Total", "Flag"], rows) + "\n")
-    rows = [[ROLE[r]["name"], role_load[r]["core"], role_load[r]["top"],
-             ("Flag" if role_load[r]["flag"] else "") if LOAD_ASSESSED else "Not assessed in the pilot"] for r in ROLE_IDS]
-    add(md_table(["Role", "Capability dimensions with core emphasis", "Capability dimensions at depth 5", "Load flag"], rows) + "\n")
+    add("## 10. Balance\n")
+    add("The size of a step is the sum of its level, reach, pillar and method increases plus the number of skills added. "
+        "With two areas these figures show how the measure works; they say little yet about the real ladder.\n")
+    add(md_table(["Step", "Size", "Flag"],
+                 [[f"Step {s['n']}: to {ROLE[s['to']]['name']}", s["size"], "Light: less than half the largest step" if s["light"] else ""] for s in steps]) + "\n")
 
-    add("## 10. Job market\n")
-    add(md_table(["Dimension", "Asked for", "Paid for", "Evidence", "Limits"],
-                 [[DIM[r["dim_id"]]["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market]) + "\n")
+    add("## 11. Job market\n")
+    add(md_table(["Element", "Asked for", "Paid for", "Evidence", "Limits"],
+                 [[r["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market]) + "\n")
 
-    add("## 11. Causal loop diagram\n")
-    add("The diagram is in [causal-loop-diagram.html](causal-loop-diagram.html). Link strengths are estimates, "
-        "not measurements, so every gain is a range.\n")
+    add("## 12. System map\n")
+    add("The map is in [system-map.html](system-map.html). It is a thinking aid. Directions and strengths rest on common sense "
+        "and on views widely shared among practitioners, not on measurement.\n")
     add("### Variables\n")
-    add(md_table(["Variable", "Kind", "Definition", "Can be acted on"],
-                 [[v["name"], v["kind"], v["definition"], v["actionable"]] for v in cld_vars]) + "\n")
+    add(md_table(["Variable", "Kind", "Definition", "Builds up over time", "Can be acted on"],
+                 [[v["name"], KIND[v["kind"]]["name"], v["definition"], v["accumulates"], v["actionable"]] for v in map_vars]) + "\n")
     add("### Links\n")
-    add(md_table(["From", "To", "Sign", "Strength", "Delay", "Basis", "Reason"],
-                 [[VAR[l["from_id"]]["name"], VAR[l["to_id"]]["name"], l["sign"], f"{l['low']} to {l['high']}",
-                   l["delay"], l["basis"], l["note"]] for l in cld_links]) + "\n")
+    add(md_table(["From", "To", "Type", "Sign", "Strength", "Long delay", "Reason"],
+                 [[VAR[l["from_id"]]["name"], VAR[l["to_id"]]["name"], l["type"], l["sign"], l["strength"], l["delay"] or "no", l["reason"]]
+                  for l in map_links]) + "\n")
     add("### Loops\n")
-    add(f"The link table contains {len(loops)} loops: {sum(1 for lp in loops if lp['kind'] == 'R')} reinforcing (R) "
-        f"and {sum(1 for lp in loops if lp['kind'] == 'B')} balancing (B).\n")
-    add(md_table(["Loop", "Name", "Gain", "Mark", "Longest delay", "Path"],
-                 [[lp["id"], lp["name"], gain_text(lp), lp["mark"], lp["delay"], loop_path(lp)] for lp in loops]) + "\n")
+    by_mark = defaultdict(int)
+    for lp in loops:
+        by_mark[lp["mark"]] += 1
+    add(f"The links form {len(loops)} loops: " + ", ".join(f"{by_mark[m]} {m.lower()}" for m in MARK_RANK if by_mark[m]) + ". "
+        "A reinforcing loop is self-amplifying when every link in it is strong, amplifying when none is weak, and mild otherwise. "
+        "A balancing loop is a brake. The named loops are the ones that matter most for the role; the full list is in the spreadsheet.\n")
     named = [lp for lp in loops if lp["name"]]
-    if named:
-        add("What the named loops say:\n")
-        for lp in named:
-            add(f"- **{lp['id']} {lp['name']}.** {lp['story']}")
-        add("")
+    add(md_table(["Loop", "Name", "Mark", "What it says", "Path"],
+                 [[lp["id"], lp["name"], lp["mark"], lp["story"], loop_path(lp)] for lp in named]) + "\n")
     add("### Leverage points\n")
-    add("Variables ranked by the reinforcing loops they sit on. The score is the sum of the high-end gains of those loops.\n")
-    add(md_table(["Variable", "Reinforcing loops", "Score", "Can be acted on"],
-                 [[x["name"], x["r_count"], f"{x['score']:.2f}", "yes" if x["actionable"] else "no"] for x in leverage]) + "\n")
+    add(md_table(["Variable", "Why it is a leverage point", "Who can act", "How", "Reinforcing loops it sits on"],
+                 [[VAR[r["var_id"]]["name"], r["why"], r["who"], r["how"], R_COUNT[r["var_id"]]] for r in map_leverage]) + "\n")
 
-    add("## 12. Checks run\n")
+    add("## 13. Checks run\n")
     for c in CHECKS:
         add(f"- {c}: passed")
     add("")
@@ -631,7 +766,41 @@ def build_markdown():
 
 
 # ----------------------------------------------------------------------------
-# View 2: spreadsheet
+# View 2: where every input item landed
+# ----------------------------------------------------------------------------
+def build_input_mapping():
+    L = []
+    add = L.append
+    add("# Input mapping\n")
+    add(f"{VERSION}. {GENERATED}\n")
+    add("Every item on the workshop board, in the role brief and in the repository description is given one class and one place "
+        "in the model. The class is one of the six kinds, a relation, or method. An item that says two things at once is split into parts first. "
+        "\"Pilot\" means the place exists in the pilot; \"later\" means it belongs to a part of the model that is not built yet.\n")
+    counts = defaultdict(int)
+    scope_counts = defaultdict(int)
+    for r in input_map:
+        counts[r["class"]] += 1
+        scope_counts[r["scope"]] += 1
+    add(f"{len(input_map)} items: {scope_counts['pilot']} have a place in the pilot and {scope_counts['later']} wait for the full model.\n")
+    add(md_table(["Class", "Items"], [[c, counts[c]] for c in KIND_NAMES + list(EXTRA_CLASSES) if counts[c]]) + "\n")
+    seen = []
+    for r in input_map:
+        if (r["source"], r["section"]) not in seen:
+            seen.append((r["source"], r["section"]))
+    current = None
+    for source, section in seen:
+        if source != current:
+            add(f"## {source}\n")
+            current = source
+        add(f"### {section}\n")
+        rows = [[r["item"] + (f" (part {r['part']})" if r["part"] else ""), r["class"], r["lands_in"], r["scope"]]
+                for r in input_map if r["source"] == source and r["section"] == section]
+        add(md_table(["Item", "Class", "Where it lands", "Scope"], rows) + "\n")
+    (VIEWS / "Input mapping.md").write_text("\n".join(L), encoding="utf-8")
+
+
+# ----------------------------------------------------------------------------
+# View 3: spreadsheet
 # ----------------------------------------------------------------------------
 def build_xlsx():
     wb = Workbook()
@@ -657,73 +826,67 @@ def build_xlsx():
                 cell.alignment = Alignment(vertical="top", wrap_text=True)
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = ws.dimensions
-        return ws
 
     wb.remove(wb.active)
     sheet("Read me", ["Item", "Value"], [
         ["Model", model.get("name", "")], ["Version", VERSION], ["Scope", model.get("scope", "")],
         ["How to change it", "This workbook is generated. Edit the CSV files in meta-model/data and run meta-model/build/build.py."],
         ["Method", "See meta-model/Methodology.md"]], {1: 20, 2: 100})
-    sheet("Dimensions", ["ID", "Family", "Dimension", "Definition", "Scales", "What reach means", "Basis"],
-          [[d["dim_id"], FAM[d["family_id"]]["name"], d["name"], d["definition"], ", ".join(dim_kinds(d["dim_id"])),
-            d["reach_meaning"], d["basis"]] for d in dimensions])
-    sheet("Scales", ["Scale", "Kind", "Level", "Name", "Meaning"],
-          [[SCALE[r["scale_id"]]["name"], SCALE[r["scale_id"]]["kind"], int(r["level"]), r["label"], r["definition"]] for r in scale_levels])
-    sheet("Level descriptions", ["Dimension", "Scale", "Level", "Level name", "What it looks like", "Examples of evidence", "Basis", "Source"],
-          [[DIM[r["dim_id"]]["name"], KIND_NAME[r["scale_kind"]], int(r["level"]),
-            level_text(r["dim_id"], r["scale_kind"], int(r["level"])), r["description"], r["evidence"], r["basis"], r["source"]]
-           for r in dimension_levels])
+    sheet("Kinds", ["Kind", "What it is", "Example"], [[k["name"], k["definition"], k["example"]] for k in kinds])
+    sheet("Input mapping", ["Source", "Section", "Item", "Part", "Class", "Where it lands", "Scope"],
+          [[r["source"], r["section"], r["item"], r["part"], r["class"], r["lands_in"], r["scope"]] for r in input_map])
+    sheet("Work cycle", ["Area", "Phase", "Phase in this area", "Also covers", "Output"],
+          [[AREA[p["area_id"]]["name"], PHASE[p["phase_id"]]["name"], p["name_in_area"],
+            PHASE[p["merges"]]["name"] if p["merges"] else "", p["output"]] for a in AREA_IDS for p in AREA_PHASES[a]])
+    sheet("Skills", ["ID", "Area", "Phase", "Skill", "Part", "Applies from reach", "Skills index IDs"] + role_names() + ["Note"],
+          [[s["skill_id"], AREA[s["area_id"]]["name"], PHASE[s["phase_id"]]["name"], s["name"], s["part"],
+            f"R{s['from_reach']}" if s["from_reach"] else "any", s["index_ids"]] + [SL.get((s["skill_id"], r), "") for r in ROLE_IDS] + [s["note"]]
+           for s in skills])
+    sheet("Levels", ["Level", "Name", "Owns", "How the person works"], [[int(r["level"]), r["name"], r["owns"], r["how_the_person_works"]] for r in levels])
+    sheet("Level statements", ["Area", "Level", "Skill: can", "Behaviour: does", "Outcome: achieves", "Examples of evidence", "Basis", "Source"],
+          [[AREA[r["area_id"]]["name"], level_text(int(r["level"])), r["skill"], r["behaviour"], r["outcome"], r["evidence"], r["basis"], r["source"]]
+           for r in area_levels])
+    sheet("Reach", ["Area", "Reach", "What it means here", "Lowest level that can sustain it", "Basis", "Source"],
+          [[AREA[r["area_id"]]["name"], reach_text(int(r["reach"])), r["meaning"], int(r["min_level"]), r["basis"], r["source"]] for r in area_reach])
+    sheet("Pillars", ["Pillar", "Level", "Description", "Basis"],
+          [[PILLAR[r["pillar_id"]]["name"], f"P{r['level']}", r["description"], r["basis"]] for r in pillar_levels])
     rows = []
-    for s in skills:
-        if s["part"] == "reach":
-            rows.append([s["skill_id"], DIM[s["dim_id"]]["name"], s["name"], "reach evidence"] + [""] * len(ROLE_IDS) + [s["note"]])
-        else:
-            rows.append([s["skill_id"], DIM[s["dim_id"]]["name"], s["name"], s["part"]] + [SL[(s["skill_id"], r)] for r in ROLE_IDS] + [s["note"]])
-    sheet("Skills", ["ID", "Dimension", "Skill", "Part"] + [ROLE[r]["name"] for r in ROLE_IDS] + ["Note"], rows)
-    rows = []
-    for d in dimensions:
-        for kind in dim_kinds(d["dim_id"]):
-            rows.append([FAM[d["family_id"]]["name"], d["name"], KIND_NAME[kind]] + [RL[(r, d["dim_id"], kind)] for r in ROLE_IDS] +
-                        [level_text(d["dim_id"], kind, RL[(r, d["dim_id"], kind)]) for r in ROLE_IDS])
-        if d["dim_id"] in CAP_DIMS:
-            rows.append([FAM[d["family_id"]]["name"], d["name"], "Emphasis"] + [""] * len(ROLE_IDS) + [EMPH[(r, d["dim_id"])] for r in ROLE_IDS])
-    sheet("Role profiles", ["Family", "Dimension", "Scale"] + [f"{r} level" for r in ROLE_IDS] + [ROLE[r]["name"] for r in ROLE_IDS], rows)
-    sheet("Profile basis", ["Role", "Dimension", "Scale", "Level", "Emphasis", "Basis", "Note"],
-          [[ROLE[r["role_id"]]["name"], DIM[r["dim_id"]]["name"], KIND_NAME[r["scale_kind"]],
-            level_text(r["dim_id"], r["scale_kind"], int(r["level"])), r["emphasis"], r["basis"], r["note"]] for r in role_levels])
+    for a in AREA_IDS:
+        rows.append([AREA[a]["name"], "Entry level"] + [level_text(entry(r, a)) for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "Emphasis"] + [PROFILE[(r, a)]["emphasis"] for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "Reach to confirm at"] + [reach_text(creach(r, a)) for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "Own outputs"] + [OUTC[(r, a)]["own_output"] for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "Results in the teams"] + [OUTC[(r, a)]["team_result"] for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "Confirmed within"] + [OUTC[(r, a)]["period"] for r in ROLE_IDS])
+    rows.append(["Second pillar", "Requirement"] + [pillar_text(r) for r in ROLE_IDS])
+    rows.append(["Methods", "Requirement"] + [methods_text(r) for r in ROLE_IDS])
+    sheet("Role profiles", ["Area", "Item"] + role_names(), rows)
     rows = []
     for s in steps:
         for c in s["changes"]:
-            emph = c["kind"] == "emphasis"
-            rows.append([s["n"], ROLE[s["from"]]["name"], ROLE[s["to"]]["name"], DIM[c["dim"]]["name"], KIND_NAME[c["kind"]],
-                         c["old"] if emph else level_text(c["dim"], c["kind"], c["old"]),
-                         c["new"] if emph else level_text(c["dim"], c["kind"], c["new"]),
-                         c["delta"], "" if emph else ("yes" if c["on_board"] else "no"), c["basis"], c["note"]])
-    sheet("Steps", ["Step", "From role", "To role", "Dimension", "What changes", "From", "To", "Levels", "On the board", "Basis", "Note"], rows)
+            rows.append([s["n"], ROLE[s["from"]]["name"], ROLE[s["to"]]["name"], c["text"], c["delta"],
+                         "" if c.get("info") else ("yes" if c["on_board"] else "no"), c["basis"], c["note"]])
+    sheet("Steps", ["Step", "From role", "To role", "What changes", "Size", "On the board", "Basis", "Note"], rows)
     sheet("Board", ["Step", "On the board", "Status", "Maps to", "Note"],
           [[int(r["step"]), r["item"], "Matched" if r["status"] == "mapped" else "Outside the pilot", r["maps_to"], r["note"]] for r in board])
     sheet("Decisions", ["ID", "Decision", "Source", "The model has", "Result"],
-          [[a["assert_id"], a["description"], a["source"], ASSERT_RESULT[a["assert_id"]][1], "Holds"] for a in assertions])
-    sheet("Balance", ["Step", "Depth", "Reach", "Count", "Total", "Flag"],
-          [[f"Step {s['n']}: to {ROLE[s['to']]['name']}", s["by_kind"].get("depth", 0), s["by_kind"].get("reach", 0),
-            s["by_kind"].get("count", 0), s["size"], "Light" if s["light"] else ""] for s in steps])
-    sheet("Market", ["Dimension", "Asked for", "Paid for", "Evidence", "Limits"],
-          [[DIM[r["dim_id"]]["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market])
-    sheet("CLD variables", ["ID", "Variable", "Kind", "Definition", "Can be acted on"],
-          [[v["var_id"], v["name"], v["kind"], v["definition"], v["actionable"]] for v in cld_vars])
-    sheet("CLD links", ["From", "To", "Sign", "Strength low", "Strength high", "Delay", "Basis", "Reason"],
-          [[VAR[l["from_id"]]["name"], VAR[l["to_id"]]["name"], l["sign"], float(l["low"]), float(l["high"]), l["delay"], l["basis"], l["note"]]
-           for l in cld_links])
-    sheet("CLD loops", ["Loop", "Name", "Type", "Gain low", "Gain high", "Mark", "Longest delay", "Path", "Story"],
-          [[lp["id"], lp["name"], "Reinforcing" if lp["kind"] == "R" else "Balancing", round(lp["low"], 3), round(lp["high"], 3),
-            lp["mark"], lp["delay"], loop_path(lp), lp["story"]] for lp in loops])
-    sheet("Leverage", ["Variable", "Reinforcing loops", "Score", "Can be acted on"],
-          [[x["name"], x["r_count"], round(x["score"], 2), "yes" if x["actionable"] else "no"] for x in leverage])
+          [[a["assert_id"], a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions])
+    sheet("Market", ["Element", "Asked for", "Paid for", "Evidence", "Limits"],
+          [[r["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market])
+    sheet("Map variables", ["ID", "Variable", "Kind", "Definition", "Builds up over time", "Can be acted on"],
+          [[v["var_id"], v["name"], KIND[v["kind"]]["name"], v["definition"], v["accumulates"], v["actionable"]] for v in map_vars])
+    sheet("Map links", ["From", "To", "Type", "Sign", "Strength", "Long delay", "Reason"],
+          [[VAR[l["from_id"]]["name"], VAR[l["to_id"]]["name"], l["type"], l["sign"], l["strength"], l["delay"] or "no", l["reason"]] for l in map_links])
+    sheet("Map loops", ["Loop", "Name", "Type", "Mark", "Has a long delay", "Path", "What it says"],
+          [[lp["id"], lp["name"], "Reinforcing" if lp["kind"] == "R" else "Balancing", lp["mark"], "yes" if lp["delay"] else "no",
+            loop_path(lp), lp["story"]] for lp in loops])
+    sheet("Leverage", ["Variable", "Why", "Who can act", "How", "Reinforcing loops"],
+          [[VAR[r["var_id"]]["name"], r["why"], r["who"], r["how"], R_COUNT[r["var_id"]]] for r in map_leverage])
     wb.save(VIEWS / "meta-model.xlsx")
 
 
 # ----------------------------------------------------------------------------
-# Views 3 to 5: HTML pages
+# Views 4 to 6: HTML pages
 # ----------------------------------------------------------------------------
 E = html.escape
 
@@ -744,7 +907,7 @@ h2 { font-size: 9.6pt; margin: 0 0 1mm; }
 footer { margin-top: 2.5mm; font-size: 7pt; color: #5b6470; display: flex; justify-content: space-between; gap: 6mm; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: top; padding: 1.2mm 1.6mm; }
-.chip { display: inline-block; border-radius: 1mm; padding: 0 1.2mm; font-size: 7pt; font-weight: 600; line-height: 1.5; }
+.chip { display: inline-block; border-radius: 1mm; padding: 0 1.2mm; font-size: 7pt; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .chip.up { background: #166534; color: #fff; }
 .chip.em { background: #e5e7eb; color: #374151; font-weight: 500; }
 .chip.warn { background: #fde68a; color: #78350f; }
@@ -763,129 +926,142 @@ def page(title, sub, legend, body, foot, zoom, extra_css=""):
             f"</div></body></html>\n")
 
 
+def up(now, before):
+    return f' <span class="chip up">+{now - before}</span>' if before is not None and now > before else ""
+
+
 def build_map():
     css = """
-.map th.role { color: #fff; font-size: 9.6pt; padding: 1.6mm 2mm; border-left: 1mm solid #fff; }
-.map th.role small { display: block; font-weight: 400; font-size: 7.2pt; opacity: .95; }
-.map td { border-top: .3mm solid #d5d9df; }
-.map td.dim { width: 15%; background: #f5f6f8; }
-.map td.dim b { display: block; font-size: 9.4pt; }
-.map td.dim .fam { font-size: 6.8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; }
-.map td.kind { width: 6%; font-weight: 600; color: #374151; }
-.map td.cell { width: 19.75%; border-left: 1mm solid #fff; }
-.bar { display: flex; gap: .7mm; margin-bottom: 1mm; }
-.bar i { height: 2.6mm; flex: 1; border-radius: .6mm; background: #e5e7eb; }
-.lvl { font-weight: 700; font-size: 8.6pt; }
-.desc { color: #374151; font-size: 7.5pt; margin-top: .6mm; }
-.below { display: grid; grid-template-columns: 1.15fr 1fr 1.5fr; gap: 5mm; margin-top: 3.5mm; }
-.below table td, .below table th { border-top: .25mm solid #d5d9df; padding: .8mm 1.2mm; font-size: 7.6pt; }
-.below th { font-size: 7.2pt; color: #5b6470; font-weight: 600; }
-.below p { margin: 0 0 1mm; font-size: 7.6pt; }
+.map th.role { color: #fff; font-size: 9.4pt; padding: 1.4mm 1.8mm; border-left: 1mm solid #fff; width: 20.75%; }
+.map th.role small { display: block; font-weight: 400; font-size: 7pt; opacity: .95; }
+.map td { border-top: .3mm solid #d5d9df; font-size: 7.5pt; }
+.map td.area { width: 10%; background: #f5f6f8; }
+.map td.area b { display: block; font-size: 9pt; }
+.map td.kind { width: 7%; font-weight: 600; color: #374151; }
+.map td.kind small { display: block; font-weight: 400; color: #5b6470; font-size: 6.8pt; }
+.map td.cell { border-left: 1mm solid #fff; }
+.l5band { margin-top: 2.5mm; border-radius: 1.6mm; overflow: hidden; border: .3mm solid #111827; }
+.l5head { background: #111827; color: #fff; padding: 1.2mm 2mm; font-size: 8pt; }
+.l5head b { font-size: 9.4pt; margin-right: 3mm; }
+.l5body { display: grid; grid-template-columns: 1.25fr repeat(5, 1fr); gap: 3mm; padding: 1.6mm 2mm; font-size: 7.3pt; background: #f3f4f6; }
+.lvl { font-weight: 700; font-size: 8.2pt; }
+.gate { background: #f8fafc; }
+.gate td { font-weight: 700; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .04em; color: #334155; padding: .8mm 1.6mm; }
+.add { color: #166534; font-weight: 600; }
 """
-    legend = ('<span><i class="chip up">+2</i>Levels gained over the role before</span>'
-              '<span><i class="chip em">core</i>How much of the role the capability takes</span>')
+    legend = ('<span><i class="chip up">+1</i>Gained over the role before</span>'
+              '<span><i class="chip em">core</i>How much of the role the area takes</span>'
+              '<span><b class="add">+ skill</b>&nbsp;A skill that exists only from this reach upward</span>')
+    cols = len(ROLE_IDS) + 2
     h = ['<table class="map"><thead><tr><th></th><th></th>']
     for rid in ROLE_IDS:
         h.append(f'<th class="role" style="background:{ROLE[rid]["colour"]}">{E(ROLE[rid]["name"])}<small>{E(ROLE[rid]["summary"])}</small></th>')
-    h.append("</tr></thead><tbody>")
-    for d in dimensions:
-        did = d["dim_id"]
-        kinds = dim_kinds(did)
-        for i, kind in enumerate(kinds):
-            scale = DIM_SCALE[(did, kind)]
+    h.append('</tr></thead><tbody>')
+
+    h.append(f'<tr class="gate"><td colspan="{cols}">Entry gate: what the person can do</td></tr>')
+    for i, a in enumerate(AREA_IDS):
+        h.append(f'<tr><td class="area"><b>{E(AREA[a]["name"])}</b></td><td class="kind">Can<small>skill</small></td>')
+        prev = None
+        for rid in ROLE_IDS:
+            lvl = entry(rid, a)
+            new = [s["name"] for s in skills if s["area_id"] == a and applies(s["skill_id"], rid)
+                   and (prev is None and False or (prev is not None and not applies(s["skill_id"], prev)))]
+            added = "".join(f'<div class="add">+ {E(n)}</div>' for n in new)
+            h.append(f'<td class="cell"><span class="lvl">{E(level_text(lvl))}</span>{up(lvl, entry(prev, a) if prev else None)}'
+                     f' <span class="chip em">{E(PROFILE[(rid, a)]["emphasis"])}</span><div>{E(AL[(a, lvl)]["skill"])}</div>{added}</td>')
+            prev = rid
+        h.append("</tr>")
+    h.append('<tr><td class="area"><b>Second pillar</b></td><td class="kind">Has<small>standing</small></td>')
+    prev = None
+    for rid in ROLE_IDS:
+        c = CHOICE[(rid, "PILLAR")]
+        detail = ""
+        if c["restricted_to"]:
+            detail = PL[(c["restricted_to"], int(c["level"]))]["description"]
+        elif int(c["k"]):
+            detail = "One of: " + ", ".join(p["name"].lower() for p in pillars) + "."
+        h.append(f'<td class="cell"><span class="lvl">{E(pillar_text(rid))}</span>'
+                 f'{up(int(c["level"]), int(CHOICE[(prev, "PILLAR")]["level"]) if prev else None)}<div>{E(detail)}</div></td>')
+        prev = rid
+    h.append("</tr>")
+    h.append('<tr><td class="area"><b>Methods</b></td><td class="kind">Holds<small>at level 3 or above</small></td>')
+    prev = None
+    for rid in ROLE_IDS:
+        c = CHOICE[(rid, "METHODS")]
+        h.append(f'<td class="cell"><span class="lvl">{E(methods_text(rid))}</span>'
+                 f'{up(int(c["k"]), int(CHOICE[(prev, "METHODS")]["k"]) if prev else None)}</td>')
+        prev = rid
+    h.append("</tr>")
+
+    h.append(f'<tr class="gate"><td colspan="{cols}">Confirmation gate: what the person is seen doing, and what it achieves</td></tr>')
+    for i, a in enumerate(AREA_IDS):
+        for j, (label, small) in enumerate((("Does", "behaviour, at a reach"), ("Achieves", "outcome"))):
             h.append("<tr>")
-            if i == 0:
-                h.append(f'<td class="dim" rowspan="{len(kinds)}"><span class="fam">{E(FAM[d["family_id"]]["name"])}</span>'
-                         f'<b>{E(d["name"])}</b><span class="muted">{E(d["definition"])}</span></td>')
-            h.append(f'<td class="kind">{KIND_NAME[kind]}</td>')
+            if j == 0:
+                h.append(f'<td class="area" rowspan="2"><b>{E(AREA[a]["name"])}</b></td>')
+            h.append(f'<td class="kind">{label}<small>{small}</small></td>')
             prev = None
             for rid in ROLE_IDS:
-                lvl = RL[(rid, did, kind)]
-                colour = ROLE[rid]["colour"]
-                segs = "".join(f'<i style="background:{colour}"></i>' if n <= lvl else "<i></i>" for n in range(1, SCALE_LEN[scale] + 1))
-                chips = ""
-                if prev is not None and lvl > prev:
-                    chips += f' <span class="chip up">+{lvl - prev}</span>'
-                if kind == "depth":
-                    chips += f' <span class="chip em">{E(EMPH[(rid, did)])}</span>'
-                desc = DIM_LEVEL[(did, kind, lvl)]["description"]
-                h.append(f'<td class="cell"><div class="bar">{segs}</div><span class="lvl">{E(level_text(did, kind, lvl))}</span>{chips}'
-                         f'<div class="desc">{E(desc)}</div></td>')
-                prev = lvl
+                if j == 0:
+                    r = creach(rid, a)
+                    h.append(f'<td class="cell"><span class="lvl">{E(reach_text(r))}</span>{up(r, creach(prev, a) if prev else None)}'
+                             f'<div>{E(AL[(a, entry(rid, a))]["behaviour"])}</div><div class="muted">{E(AR[(a, r)]["meaning"])}</div></td>')
+                else:
+                    o = OUTC[(rid, a)]
+                    h.append(f'<td class="cell"><div><b>Own outputs:</b> {E(o["own_output"])}</div>'
+                             f'<div><b>In the teams:</b> {E(o["team_result"])}</div><div class="muted">Within {E(o["period"])}</div></td>')
+                prev = rid
             h.append("</tr>")
     h.append("</tbody></table>")
-
-    h.append('<div class="below"><div><h2>Size of each step</h2><table><tr><th>Step</th><th>Depth</th><th>Reach</th><th>Count</th><th>Total</th><th></th></tr>')
-    for s in steps:
-        flag = '<span class="chip warn">light</span>' if s["light"] else ""
-        h.append(f'<tr><td>Step {s["n"]}: to {E(ROLE[s["to"]]["name"])}</td><td>{s["by_kind"].get("depth", 0)}</td>'
-                 f'<td>{s["by_kind"].get("reach", 0)}</td><td>{s["by_kind"].get("count", 0)}</td><td><b>{s["size"]}</b></td><td>{flag}</td></tr>')
-    h.append('</table><p class="muted" style="margin-top:1mm">Sum of level increases. A step under half the largest is flagged as light.</p></div>')
-
-    h.append('<div><h2>What the job market asks for</h2><table><tr><th>Dimension</th><th>Asked for</th><th>Paid for</th></tr>')
-    for r in market:
-        h.append(f'<tr><td>{E(DIM[r["dim_id"]]["name"])}</td><td>{E(r["asked_for"])}</td><td>{E(r["paid_for"])}</td></tr>')
-    h.append('</table><p class="muted" style="margin-top:1mm">From tens of UK job adverts per title. Indications only.</p></div>')
-
-    h.append('<div><h2>How to read the map</h2>'
-             '<p>Each row is one scale of one dimension. Depth says how well; reach says for how large a situation. '
-             'The two are kept apart, so a role can deepen without widening, or widen without deepening.</p>'
-             '<p>Each cell shows the minimum a role needs. No level falls from left to right: a role is the role before it plus a step.</p>'
-             f'<p class="muted">The pilot covers {len(dimensions)} of about 25 dimensions, so the map shows the method, not yet the full roles.</p></div></div>')
-
-    out = page("Role-to-space map", "Which parts of the space each role covers, and where it grows from one role to the next.",
-               legend, "".join(h), "Pilot", 0.9, css)
+    h.append(f'<div class="l5band"><div class="l5head"><b>Level 5</b><span>A distinction above the ladder, not a role. No role requires it.</span></div>'
+             f'<div class="l5body"><div><b>The craft at level {CRAFT_TOP}, plus one second pillar at P{PILLAR_TOP}.</b> '
+             'It describes the whole person and cannot be reached through coaching practice alone.</div>'
+             + "".join(f'<div><b>{E(p["name"])}</b><br>{E(PL[(p["pillar_id"], PILLAR_TOP)]["description"])}</div>' for p in pillars)
+             + '</div></div>')
+    out = page("Role-to-space map", "What each role needs to enter, and what confirms it. A role is the role before it plus a step.",
+               legend, "".join(h), f"Pilot: {len(AREA_IDS)} capability areas, the second pillar and methods", 0.74, css)
     (VIEWS / "role-space-map.html").write_text(out, encoding="utf-8")
 
 
 def build_ladder():
     css = """
-.ladder { display: grid; grid-template-columns: 1fr 1.32fr 1fr 1.32fr 1fr 1.32fr 1fr; gap: 2mm; align-items: stretch; }
-.role { border-radius: 1.6mm; color: #fff; padding: 2.2mm 2.4mm; }
-.role h2 { font-size: 10.4pt; color: #fff; margin-bottom: .6mm; }
-.role .sum { font-size: 7.4pt; opacity: .95; margin-bottom: 2mm; }
-.role dl { margin: 0; background: rgba(255,255,255,.14); border-radius: 1.2mm; padding: 1.4mm 1.6mm; }
-.role dt { font-size: 7pt; opacity: .9; margin-top: 1.2mm; }
+.ladder { display: grid; grid-template-columns: 1fr 1.42fr 1fr 1.42fr 1fr 1.42fr 1fr .95fr; gap: 1.8mm; align-items: stretch; }
+.role { border-radius: 1.6mm; color: #fff; padding: 2mm 2.2mm; }
+.role h2 { font-size: 10pt; color: #fff; margin-bottom: .6mm; }
+.role .sum { font-size: 7.2pt; opacity: .95; margin-bottom: 1.8mm; }
+.role dl { margin: 0; background: rgba(255,255,255,.14); border-radius: 1.2mm; padding: 1.3mm 1.5mm; }
+.role dt { font-size: 6.8pt; opacity: .9; margin-top: 1.1mm; }
 .role dt:first-child { margin-top: 0; }
-.role dd { margin: 0; font-size: 7.8pt; font-weight: 600; }
-.step { border: .35mm dashed #94a3b8; border-radius: 1.6mm; padding: 1.8mm 2mm; background: #fafbfc; position: relative; }
+.role dd { margin: 0; font-size: 7.4pt; font-weight: 600; }
+.step { border: .35mm dashed #94a3b8; border-radius: 1.6mm; padding: 1.6mm 1.8mm; background: #fafbfc; }
 .step .plus { font-size: 15pt; font-weight: 700; color: #334155; line-height: 1; float: left; margin-right: 1.5mm; }
-.step h2 { font-size: 9.4pt; }
-.step h3 { font-size: 7pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; margin: 2mm 0 .8mm; clear: both; }
+.step h2 { font-size: 9.2pt; }
+.step h3 { font-size: 6.8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; margin: 1.8mm 0 .7mm; clear: both; }
 .step ul { list-style: none; margin: 0; padding: 0; }
-.step li { font-size: 7.6pt; padding: .7mm 0; border-top: .2mm solid #e2e8f0; }
+.step li { font-size: 7.3pt; padding: .6mm 0; border-top: .2mm solid #e2e8f0; }
 .step li:first-child { border-top: 0; }
 .step li.out { color: #64748b; }
-.step .size { margin-top: 2mm; font-size: 7.4pt; color: #334155; }
-.eq { margin: 0 0 3mm; font-size: 9pt; }
-.eq b { font-weight: 700; }
+.step .size { margin-top: 1.8mm; font-size: 7.2pt; color: #334155; }
+.l5 { background: #111827; }
+.eq { margin: 0 0 3mm; font-size: 8.6pt; }
 """
     legend = ('<span><i class="chip ok">matched</i>Board item found in the model</span>'
-              '<span><i class="chip off">outside the pilot</i>Belongs to a dimension not yet modelled</span>'
+              '<span><i class="chip off">outside the pilot</i>Belongs to a part not yet modelled</span>'
               '<span><i class="chip warn">not on the board</i>The model adds it; the board is silent</span>')
-    h = ['<p class="eq">' + " &nbsp;&nbsp; ".join(
-        f'<b>{E(ROLE[s["from"]]["name"])}</b> + step {s["n"]} = <b>{E(ROLE[s["to"]]["name"])}</b>' for s in steps) + "</p>",
-        '<div class="ladder">']
-
-    def role_card(rid):
-        c = [f'<div class="role" style="background:{ROLE[rid]["colour"]}"><h2>{E(ROLE[rid]["name"])}</h2>'
-             f'<div class="sum">{E(ROLE[rid]["summary"])}</div><dl>']
-        for d in dimensions:
-            vals = ", ".join(level_text(d["dim_id"], k, RL[(rid, d["dim_id"], k)]) for k in dim_kinds(d["dim_id"]))
-            c.append(f'<dt>{E(d["name"])}</dt><dd>{E(vals)}</dd>')
-        c.append("</dl></div>")
-        return "".join(c)
-
+    eq = " &nbsp;&nbsp; ".join(f'<b>{E(ROLE[s["from"]]["name"])}</b> + step {s["n"]} = <b>{E(ROLE[s["to"]]["name"])}</b>' for s in steps)
+    h = [f'<p class="eq">{eq}</p><div class="ladder">']
     for i, rid in enumerate(ROLE_IDS):
-        h.append(role_card(rid))
+        c = [f'<div class="role" style="background:{ROLE[rid]["colour"]}"><h2>{E(ROLE[rid]["name"])}</h2><div class="sum">{E(ROLE[rid]["summary"])}</div><dl>']
+        for a in AREA_IDS:
+            c.append(f'<dt>{E(AREA[a]["name"])}</dt><dd>Level {entry(rid, a)}, shown at {E(reach_text(creach(rid, a)))}</dd>')
+        c.append(f'<dt>Second pillar</dt><dd>{E(pillar_text(rid))}</dd><dt>Methods</dt><dd>{E(methods_text(rid))}</dd></dl></div>')
+        h.append("".join(c))
         if i < len(steps):
             s = steps[i]
             h.append(f'<div class="step"><span class="plus">+</span><h2>Step {s["n"]}</h2><h3>In the model</h3><ul>')
-            for c in s["changes"]:
-                tag = ""
-                if c["kind"] != "emphasis" and not c["on_board"]:
-                    tag = ' <span class="chip warn">not on the board</span>'
-                h.append(f'<li>{E(change_text(c))}{tag}</li>')
+            for ch in s["changes"]:
+                tag = "" if ch.get("info") or ch["on_board"] else ' <span class="chip warn">not on the board</span>'
+                h.append(f'<li>{E(ch["text"])}{tag}</li>')
             h.append("</ul><h3>On the workshop board</h3><ul>")
             for r in [r for r in board if int(r["step"]) == s["n"]]:
                 if r["status"] == "mapped":
@@ -893,10 +1069,13 @@ def build_ladder():
                 else:
                     h.append(f'<li class="out">{E(r["item"])} <span class="chip off">outside the pilot</span></li>')
             flag = ' <span class="chip warn">light</span>' if s["light"] else ""
-            h.append(f'</ul><div class="size">Size of the step in the pilot: <b>{s["size"]}</b> level increases{flag}</div></div>')
+            h.append(f'</ul><div class="size">Size of the step in the pilot: <b>{s["size"]}</b>{flag}</div></div>')
+    h.append(f'<div class="role l5"><h2>Level 5</h2><div class="sum">A distinction above the ladder, not a role</div><dl>'
+             f'<dt>Craft</dt><dd>Level {CRAFT_TOP}</dd><dt>Plus a second pillar</dt><dd>Any one, at P{PILLAR_TOP}</dd>'
+             f'<dt>Reached by</dt><dd>Leadership, a domain, an organisation, science or technology. Not by coaching alone</dd></dl></div>')
     h.append("</div>")
-    out = page("The ladder as steps", "Each role is the role before it plus a step. The steps are calculated from the role profiles and compared with the workshop board.",
-               legend, "".join(h), "Pilot: three dimensions", 0.9, css)
+    out = page("The ladder as steps", "Each role is the role before it plus a step. A step is made in two moves: acquire the skills, then show them at the larger reach.",
+               legend, "".join(h), f"Pilot: {len(AREA_IDS)} capability areas, the second pillar and methods", 0.78, css)
     (VIEWS / "role-ladder.html").write_text(out, encoding="utf-8")
 
 
@@ -913,44 +1092,50 @@ def wrap(text, width):
     return lines
 
 
-def build_cld():
-    W, H = 1090, 575
-    top3 = {x["var"] for x in LEVERAGE_TOP[:3]}
+KIND_STYLE = {"ROLE": ("#e0e7ff", "#3730a3"), "PERSON": ("#fdf0d9", "#b45309"), "SITUATION": ("#e5e7eb", "#475569"),
+              "PERFORMANCE": ("#ffffff", "#475569"), "OUTCOME": ("#dcfce7", "#166534"), "CAPABILITY": ("#ffffff", "#475569")}
+LINK_WIDTH = {"strong": 2.4, "moderate": 1.5, "weak": 0.9}
+MARK_COLOUR = {"Self-amplifying": "#b45309", "Amplifying": "#b45309", "Mild": "#b45309", "Brake": "#1d4ed8"}
+
+
+def build_system_map():
+    W, H = 1140, 650
+    lever_order = {r["var_id"]: int(r["order"]) for r in map_leverage}
     geo = {}
-    for v in cld_vars:
+    for v in map_vars:
         lines = wrap(v["name"], 17)
         geo[v["var_id"]] = {"x": float(v["x"]), "y": float(v["y"]), "lines": lines,
-                            "w": max(len(s) for s in lines) * 6.4 + 24, "h": len(lines) * 14 + 14}
+                            "w": max(len(s) for s in lines) * 6.4 + 26, "h": len(lines) * 14 + 14}
 
     def inside(p, g, pad):
         return abs(p[0] - g["x"]) <= g["w"] / 2 + pad and abs(p[1] - g["y"]) <= g["h"] / 2 + pad
 
-    svg = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Causal loop diagram">',
-           '<defs>'
-           '<marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>'
-           '<marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>'
-           '</defs>']
-    for l in cld_links:
+    svg = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System map">', "<defs>"]
+    for mid, colour in (("ap", "#334155"), ("am", "#b91c1c"), ("ae", "#0f766e")):
+        svg.append(f'<marker id="{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
+                   f'<path d="M0,0 L10,5 L0,10 z" fill="{colour}"/></marker>')
+    svg.append("</defs>")
+    for l in map_links:
         a, b = geo[l["from_id"]], geo[l["to_id"]]
         x0, y0, x1, y1 = a["x"], a["y"], b["x"], b["y"]
-        dx, dy = x1 - x0, y1 - y0
-        dist = math.hypot(dx, dy) or 1.0
-        nx_, ny_ = -dy / dist, dx / dist
+        dist = math.hypot(x1 - x0, y1 - y0) or 1.0
+        nx_, ny_ = -(y1 - y0) / dist, (x1 - x0) / dist
         curv = float(l["curve"]) if l["curve"] else 0.14
         cx, cy = (x0 + x1) / 2 + nx_ * curv * dist, (y0 + y1) / 2 + ny_ * curv * dist
         pts = []
         for i in range(121):
             t = i / 120
-            pts.append(((1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1,
-                        (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1))
+            pts.append(((1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1))
         outside = [i for i, p in enumerate(pts) if not inside(p, a, 2) and not inside(p, b, 6)]
         if len(outside) < 3:
             continue
         seg = pts[outside[0]:outside[-1] + 1]
-        minus = l["sign"] == "-"
-        colour = "#b91c1c" if minus else "#334155"
+        enables, minus = l["type"] == "enables", l["sign"] == "-"
+        colour = "#0f766e" if enables else ("#b91c1c" if minus else "#334155")
+        marker = "ae" if enables else ("am" if minus else "ap")
+        dash = ' stroke-dasharray="3 3"' if l["strength"] == "weak" else ""
         d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in seg)
-        svg.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="1.5" marker-end="url(#{"am" if minus else "ap"})"/>')
+        svg.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{LINK_WIDTH[l["strength"]]}"{dash} marker-end="url(#{marker})"/>')
 
         def at(frac):
             i = min(max(int(len(seg) * frac), 1), len(seg) - 2)
@@ -958,79 +1143,78 @@ def build_cld():
             tl = math.hypot(xb - xa, yb - ya) or 1.0
             return seg[i], ((xb - xa) / tl, (yb - ya) / tl)
 
-        (sx, sy), (tx, ty) = at(0.8)
-        sign_char = MINUS if minus else "+"
-        svg.append(f'<text x="{sx - ty * 10:.1f}" y="{sy + tx * 10 + 4:.1f}" text-anchor="middle" font-size="14" font-weight="700" fill="{colour}">{sign_char}</text>')
-        if l["delay"] == "long":
+        (sx, sy), (tx, ty) = at(0.5 if enables else 0.8)
+        label = "enables" if enables else (MINUS if minus else "+")
+        size, weight = (9.5, 600) if enables else (14, 700)
+        style = ' font-style="italic"' if enables else ""
+        svg.append(f'<text x="{sx - ty * 11:.1f}" y="{sy + tx * 11 + 4:.1f}" text-anchor="middle" font-size="{size}" font-weight="{weight}"{style} fill="{colour}">{label}</text>')
+        if l["delay"]:
             (mx, my), (tx, ty) = at(0.45)
             for off in (-2.5, 2.5):
                 px, py = mx + tx * off, my + ty * off
                 svg.append(f'<line x1="{px - ty * 6:.1f}" y1="{py + tx * 6:.1f}" x2="{px + ty * 6:.1f}" y2="{py - tx * 6:.1f}" stroke="{colour}" stroke-width="1.3"/>')
 
-    for r in cld_names:
+    for r in map_loops:
         lp = next(x for x in loops if x["sig"] == canonical(r["path"].split(">")))
-        colour = "#b45309" if lp["kind"] == "R" else "#1d4ed8"
-        hot = lp["mark"] != "Below 1"
+        colour = MARK_COLOUR[lp["mark"]]
+        filled = lp["mark"] == "Self-amplifying"
+        fill_c, text_c = (colour, WHITE) if filled else (WHITE, colour)
+        width = 3 if lp["mark"] in ("Self-amplifying", "Amplifying") else 1.4
         x, y = float(r["label_x"]), float(r["label_y"])
-        fill_c = colour if hot else WHITE
-        text_c = WHITE if hot else colour
-        svg.append(f'<circle cx="{x}" cy="{y}" r="13" fill="{fill_c}" stroke="{colour}" stroke-width="2"/>')
+        svg.append(f'<circle cx="{x}" cy="{y}" r="13" fill="{fill_c}" stroke="{colour}" stroke-width="{width}"/>')
         svg.append(f'<text x="{x}" y="{y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="{text_c}">{lp["id"]}</text>')
         svg.append(f'<text x="{x}" y="{y + 25}" text-anchor="middle" font-size="9.5" font-style="italic" fill="{colour}">{E(lp["name"])}</text>')
 
-    styles = {"dimension": ("#fdf0d9", "#b45309", ""), "outcome": ("#ffffff", "#475569", ""),
-              "condition": ("#eef2f7", "#475569", ' stroke-dasharray="5 3"')}
-    for v in cld_vars:
+    for v in map_vars:
         g = geo[v["var_id"]]
-        fill, stroke, dash = styles[v["kind"]]
-        lever = v["var_id"] in top3
-        stroke_c = LEVER_GREEN if lever else stroke
-        stroke_w = 3 if lever else 1.4
-        dash_s = "" if lever else dash
-        svg.append(f'<rect x="{g["x"] - g["w"] / 2:.1f}" y="{g["y"] - g["h"] / 2:.1f}" width="{g["w"]:.1f}" height="{g["h"]:.1f}" rx="7" '
-                   f'fill="{fill}" stroke="{stroke_c}" stroke-width="{stroke_w}"{dash_s}/>')
-        y = g["y"] - (len(g["lines"]) - 1) * 7 + 4
+        fill, stroke = KIND_STYLE[v["kind"]]
+        x, y, w, h = g["x"] - g["w"] / 2, g["y"] - g["h"] / 2, g["w"], g["h"]
+        svg.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="7" fill="{fill}" stroke="{stroke}" stroke-width="1.4"/>')
+        if v["accumulates"] == "yes":
+            svg.append(f'<rect x="{x + 3:.1f}" y="{y + 3:.1f}" width="{w - 6:.1f}" height="{h - 6:.1f}" rx="5" fill="none" stroke="{stroke}" stroke-width="0.8"/>')
+        ty_ = g["y"] - (len(g["lines"]) - 1) * 7 + 4
         for line in g["lines"]:
-            svg.append(f'<text x="{g["x"]:.1f}" y="{y:.1f}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1f24">{E(line)}</text>')
-            y += 14
+            svg.append(f'<text x="{g["x"]:.1f}" y="{ty_:.1f}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c1f24">{E(line)}</text>')
+            ty_ += 14
+        if v["var_id"] in lever_order:
+            svg.append(f'<circle cx="{x + w - 2:.1f}" cy="{y + 2:.1f}" r="8.5" fill="#111827"/>')
+            svg.append(f'<text x="{x + w - 2:.1f}" y="{y + 5.5:.1f}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">{lever_order[v["var_id"]]}</text>')
     svg.append("</svg>")
 
     css = """
 svg { width: 100%; height: auto; display: block; font-family: "Segoe UI", system-ui, Arial, sans-serif; }
-@media print { svg { width: 78%; margin: 0 auto; } }
-.below { display: grid; grid-template-columns: 2.1fr 1fr; gap: 5mm; margin-top: 1.5mm; }
-.below td, .below th { border-top: .25mm solid #d5d9df; padding: .7mm 1.2mm; font-size: 7.5pt; }
-.below th { font-size: 7.1pt; color: #5b6470; font-weight: 600; }
-.below p { margin: 0 0 1mm; font-size: 7.5pt; }
+@media print { svg { width: 64%; margin: 0 auto; } }
+.below { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5mm; margin-top: 1mm; }
+.below td, .below th { border-top: .25mm solid #d5d9df; padding: .6mm 1.1mm; font-size: 7.2pt; }
+.below th { font-size: 6.9pt; color: #5b6470; font-weight: 600; }
+.below p { margin: 1mm 0 0; font-size: 7.1pt; }
 .k { display: inline-block; width: 3.6mm; height: 2.8mm; border-radius: .8mm; vertical-align: -0.4mm; }
-.rb { display: inline-block; min-width: 5.4mm; text-align: center; border-radius: 3mm; padding: 0 1mm; font-weight: 700; font-size: 7.2pt; }
+.rb { display: inline-block; min-width: 5.4mm; text-align: center; border-radius: 3mm; padding: 0 1mm; font-weight: 700; font-size: 7pt; }
+.n { display: inline-block; width: 3.6mm; height: 3.6mm; border-radius: 50%; background: #111827; color: #fff; font-weight: 700; font-size: 6.6pt; text-align: center; line-height: 3.6mm; }
 """
-    legend = ('<span><b style="color:#334155">+</b>&nbsp;moves the same way</span>'
-              '<span><b style="color:#b91c1c">\u2212</b>&nbsp;moves the opposite way</span>'
-              '<span><b>||</b>&nbsp;long delay</span>'
-              '<span><i class="k" style="background:#fdf0d9;border:.4mm solid #b45309"></i>Model dimension</span>'
-              '<span><i class="k" style="background:#fff;border:.4mm solid #475569"></i>Outcome</span>'
-              '<span><i class="k" style="background:#eef2f7;border:.4mm dashed #475569"></i>Condition</span>'
-              '<span><i class="k" style="background:#fff;border:.7mm solid #166534"></i>Leverage point</span>')
+    used_kinds = [k for k in kinds if any(v["kind"] == k["kind_id"] for v in map_vars)]
+    legend = "".join(f'<span><i class="k" style="background:{KIND_STYLE[k["kind_id"]][0]};border:.4mm solid {KIND_STYLE[k["kind_id"]][1]}"></i>{E(k["name"])}</span>'
+                     for k in used_kinds)
+    legend += ('<span><b style="color:#0f766e">enables</b></span><span><b style="color:#334155">+</b>&nbsp;same way</span>'
+               f'<span><b style="color:#b91c1c">{MINUS}</b>&nbsp;opposite way</span><span><b>||</b>&nbsp;long delay</span>'
+               '<span>Thicker line = stronger</span><span>Double border = builds up over time</span><span><i class="n">1</i>Leverage point</span>')
     named = [lp for lp in loops if lp["name"]]
-    t = ['<div class="below"><div><h2>Named loops</h2><table><tr><th></th><th>Loop</th><th>What it says</th><th>Gain</th><th>Mark</th></tr>']
+    t = ['<div class="below"><div><h2>Loops that matter most</h2><table><tr><th></th><th>Loop</th><th>What it says</th><th>Mark</th></tr>']
     for lp in named:
-        colour = "#b45309" if lp["kind"] == "R" else "#1d4ed8"
-        hot = lp["mark"] != "Below 1"
-        fill_c = colour if hot else WHITE
-        text_c = WHITE if hot else colour
-        badge = f'<span class="rb" style="background:{fill_c};color:{text_c};border:.4mm solid {colour}">{lp["id"]}</span>'
-        t.append(f'<tr><td>{badge}</td><td><b>{E(lp["name"])}</b></td><td>{E(lp["story"])}</td><td style="white-space:nowrap">{gain_text(lp)}</td><td style="white-space:nowrap">{E(lp["mark"])}</td></tr>')
-    t.append("</table></div><div><h2>Leverage points</h2><table><tr><th>Variable that can be acted on</th><th>Reinforcing loops</th></tr>")
-    for x in LEVERAGE_TOP:
-        t.append(f'<tr><td>{E(x["name"])}</td><td>{x["r_count"]}</td></tr>')
-    r_n = sum(1 for lp in loops if lp["kind"] == "R")
-    t.append(f'</table><p class="muted" style="margin-top:1.2mm">R loops reinforce, B loops balance. The link table holds {len(loops)} loops '
-             f'({r_n} reinforcing); the unnamed ones are in the model document. A filled badge means the gain may exceed 1, '
-             'so the loop can amplify itself. Strengths are estimates, not measurements.</p></div></div>')
-    out = page("How the elements drive each other", "Causal loop diagram for the pilot: what makes the role succeed or fail in practice.",
-               legend, "".join(svg) + "".join(t), "Pilot", 0.88, css)
-    (VIEWS / "causal-loop-diagram.html").write_text(out, encoding="utf-8")
+        colour = MARK_COLOUR[lp["mark"]]
+        filled = lp["mark"] == "Self-amplifying"
+        fill_c, text_c = (colour, WHITE) if filled else (WHITE, colour)
+        t.append(f'<tr><td><span class="rb" style="background:{fill_c};color:{text_c};border:.4mm solid {colour}">{lp["id"]}</span></td>'
+                 f'<td><b>{E(lp["name"])}</b></td><td>{E(lp["story"])}</td><td style="white-space:nowrap">{E(lp["mark"])}</td></tr>')
+    t.append('</table><p class="muted">Self-amplifying: every link in the loop is strong, so it can feed itself in either direction. '
+             'Amplifying: no weak link. A brake is a balancing loop.</p></div>')
+    t.append('<div><h2>Leverage points</h2><table><tr><th></th><th>Where</th><th>Who can act</th><th>How</th></tr>')
+    for r in map_leverage:
+        t.append(f'<tr><td><span class="n">{r["order"]}</span></td><td><b>{E(VAR[r["var_id"]]["name"])}</b></td><td>{E(r["who"])}</td><td>{E(r["how"])}</td></tr>')
+    t.append('</table><p class="muted">A thinking aid. Directions and strengths rest on common sense and widely shared views, not on measurement.</p></div></div>')
+    out = page("How the elements play together", "A conceptual system map of the whole model: what makes the role succeed or fail in practice.",
+               legend, "".join(svg) + "".join(t), "Concept level", 0.8, css)
+    (VIEWS / "system-map.html").write_text(out, encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------
@@ -1073,19 +1257,22 @@ def export_pdfs(names):
 
 
 build_markdown()
+build_input_mapping()
 build_xlsx()
 build_map()
 build_ladder()
-build_cld()
+build_system_map()
 
 print("All checks passed:")
 for c in CHECKS:
     print("  -", c)
-print(f"Dimensions: {len(dimensions)}. Skills: {len(skills)}. Roles: {len(roles)}. Steps: {len(steps)}.")
+print(f"Input items: {len(input_map)}. Areas: {len(areas)}. Skills: {len(skills)}. Roles: {len(roles)}. Steps: {len(steps)}.")
 print("Step sizes: " + ", ".join(f"step {s['n']} = {s['size']}" for s in steps))
-print(f"Loops: {len(loops)} ({sum(1 for lp in loops if lp['kind'] == 'R')} reinforcing, "
-      f"{sum(1 for lp in loops if lp['mark'] != 'Below 1')} with a gain that may exceed 1).")
+marks = defaultdict(int)
+for lp in loops:
+    marks[lp["mark"]] += 1
+print(f"Loops: {len(loops)} (" + ", ".join(f"{marks[m]} {m.lower()}" for m in MARK_RANK if marks[m]) + ").")
 print("Views written to", VIEWS)
 if "--no-pdf" not in sys.argv:
-    for name, n in export_pdfs(["role-space-map", "role-ladder", "causal-loop-diagram"]).items():
+    for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map"]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))

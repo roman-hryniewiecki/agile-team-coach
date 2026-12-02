@@ -1,10 +1,16 @@
-skill_id,dim_id,name,part,reach_level,note
-FAC-01,CAP-FAC,Designing and guiding group processes,core,,
-FAC-02,CAP-FAC,Designing and running team events and retrospectives,core,,
-FAC-03,CAP-FAC,Participatory facilitation techniques,supporting,,
-FAC-04,CAP-FAC,Facilitating multi-team planning events,reach,3,Facilitation applied to several teams. Shows reach R3 and above.
-FAC-05,CAP-FAC,Large-group and executive facilitation,reach,5,Facilitation applied to large groups. Shows reach R5 and above.
-ORG-01,CAP-TRN,Systems thinking,supporting,,
-ORG-02,CAP-TRN,Structured change management models,supporting,,
-ORG-03,CAP-TRN,Feedback-driven change,core,,
-ORG-04,CAP-TRN,Transformation strategy and roadmap,core,,
+skill_id,area_id,phase_id,name,part,from_reach,index_ids,note
+FAC-DEF-1,FAC,DEFINE,Agreeing the session's goal with the client,core,,FAC-01,
+FAC-DES-1,FAC,DESIGN,Designing a session,core,,FAC-01;FAC-02,
+FAC-DES-2,FAC,DESIGN,Designing multi-team and multi-session events,core,3,FAC-04,Has no meaning below a group of teams.
+FAC-DES-3,FAC,DESIGN,"Large-group methods, such as Open Space and World Cafe",supporting,5,FAC-05,Needed once groups reach several hundred people.
+FAC-LEAD-1,FAC,LEAD,Guiding a group to its outcome,core,,FAC-01;FAC-02,
+FAC-LEAD-2,FAC,LEAD,Participatory techniques,supporting,,FAC-03,
+FAC-LEAD-3,FAC,LEAD,Leading a crew of facilitators,core,4,FAC-04;FAC-05,Needed once an event is too large for one or two facilitators.
+TRN-SEE-1,TRN,SEE,Seeing the problem in the system,core,,ORG-01,
+TRN-DEF-1,TRN,DEFINE,Defining the purpose of a change with its owners,core,,ORG-04,
+TRN-DES-1,TRN,DESIGN,Designing the approach and roadmap of a change,core,,ORG-04,
+TRN-DES-2,TRN,DESIGN,Change approaches and models,supporting,,ORG-02,
+TRN-DES-3,TRN,DESIGN,Designing a target operating model,core,5,ORG-05,Needed once a whole business unit is being changed.
+TRN-LEAD-1,TRN,LEAD,Leading the people who carry out a change,core,,,No matching skill in the Skills index.
+TRN-LEAD-2,TRN,LEAD,Working with senior leaders as sponsors of a change,core,5,ORG-08;COA-05,Needed once the change is owned by senior leaders.
+TRN-IMP-1,TRN,IMPLEMENT,Implementing through experiments and making the change last,core,,ORG-03,

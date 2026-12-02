@@ -1,4 +1,0 @@
-dim_id,family_id,order,name,definition,depth_scale,reach_scale,count_scale,reach_meaning,index_areas,basis
-CAP-FAC,CAP,1,Facilitation,Designing and guiding group processes so that a group reaches a useful outcome.,DEPTH,REACH,,The size of the group and of the event that is facilitated.,FAC,derived
-CAP-TRN,CAP,2,Change and transformation,"Contributing to, leading and designing changes to how an organisation works.",DEPTH,REACH,,The size of the organisation that is being changed.,ORG,derived
-BRE-MET,BRE,3,Agile methods mastered,The number of agile frameworks and methods the person holds at depth 3 or above. Scrum and its popular variants count as one.,,,COUNT-MET,,ALP,board

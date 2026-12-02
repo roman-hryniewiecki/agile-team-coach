@@ -88,6 +88,20 @@ Decided on 2 December 2026, before the methodology was written.
 | In what form is it kept? | Data files with generated views: documents, a spreadsheet, visual pages, a causal loop diagram, and a role-to-space map checked for balance and against the job market. |
 | What comes first? | The methodology and a pilot on three items, then a review. |
 
+The review of the first pilot changed the structure. These decisions were taken on 2 December 2026 and are built into version 0.2 of the methodology.
+
+| Question | Decision |
+|---|---|
+| How are the inputs treated? | The boards, notes and prompts are inputs and were not written to be free of overlap. The model's structure is designed to be so, and every input item is mapped to one class and one place. |
+| What defines a level? | Three linked statements: the skill a person can demonstrate, the behaviour observed at a reach, and the outcome achieved. Skill is the enabler. |
+| How are skill and reach linked? | Skill enables reach. Each reach step has a minimum skill level, and some skills exist only at larger reach. |
+| What does it take to hold a role? | Two gates: demonstrated skills to enter, and observed results at the role's reach to confirm, within an agreed period. |
+| Which results count? | The coach's own outputs show skill. Results in the teams show impact, with credit shared with the teams and their managers. |
+| What is level 5? | A distinction above the ladder, not a role requirement. Every role, including the Enterprise Agile Coach, can be held at level 4. Level 5 is an expert enterprise coach who also has a second deep pillar. |
+| What is a second pillar? | Standing from outside the coaching craft: leadership standing, domain or industry mastery, deep knowledge of one organisation, scholarship in organisation science, or technical mastery. One is enough, and it is needed in proportion at every rung. |
+| How is a capability structured inside? | Along a work cycle: see the problem, define the purpose with the client, design, lead, implement. A capability with a shorter cycle merges phases; facilitation has three. |
+| What is the system map for? | It is a thinking aid that covers the whole model at concept level. Directions, strengths and leverage points rest on common sense and widely shared views, not on measurement. |
+
 ## What is in this repository
 
 | File or folder | What it is |
@@ -105,7 +119,7 @@ Decided on 2 December 2026, before the methodology was written.
 | `meta-model/Methodology.md` | How the meta-model is built: building blocks, rules, scales, checks and uses. |
 | `meta-model/data/` | The model itself, held once as CSV files. Edit these to change the model. |
 | `meta-model/build/build.py` | Checks the data and generates every view. |
-| `meta-model/views/` | Generated views: the model document, a spreadsheet, the role-to-space map, the ladder of steps and the causal loop diagram. Do not edit by hand. |
+| `meta-model/views/` | Generated views: the model document, the input mapping, a spreadsheet, the role-to-space map, the ladder of steps and the system map. Do not edit by hand. |
 | `research_notes/Meta-model sources/` | Published level wording used to write the level descriptions. |
 
 ## Conventions used in the documents
@@ -113,7 +127,7 @@ Decided on 2 December 2026, before the methodology was written.
 - **"Agile Coach"** means the organisation-facing role as employers define it, not the team-level craft that certification bodies describe. The Enterprise Agile Coach is its upper end.
 - **"Agile Team Coach"** means a coach of several teams and their managers who is not tied to one framework. The term "team coach" has other meanings elsewhere, which the overview lists.
 - ***(proposed)*** marks anything the documents add beyond the brief and the decisions. Proposals still need confirming.
-- **Depth of skill** uses four levels in the role documents: awareness, working, practitioner, expert. The meta-model uses five levels and maps the four onto them; the documents move to five when they are regenerated from the model. Depth (how well) is kept apart from breadth (over what range).
+- **Depth of skill** uses four labels in the role documents: awareness, working, practitioner, expert. The meta-model uses levels 1 to 4 for skills, which line up with the four labels, and keeps level 5 as a distinction for the whole person. The documents move to the model's levels when they are regenerated from it.
 - **Skill IDs** such as `DEL-04` refer to the Skills index.
 
 ## Next steps

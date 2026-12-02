@@ -1,0 +1,7 @@
+rel_id,order,name,between,meaning
+PART,1,Is part of,Skill and area,The parts add up to the whole.
+ENABLES,2,Enables,Capability and performance,"Without the first, the second cannot be sustained."
+PRODUCES,3,Produces,Performance and outcome,The work leads to the result.
+REQUIRES,4,Requires,Role and profile,What a role asks of a person.
+STEP,5,Plus a step,Role and next role,A role is the role before it plus a step.
+INFLUENCES,6,Influences,Any two variables,One moves the other over time.
