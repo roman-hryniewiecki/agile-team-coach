@@ -1,0 +1,29 @@
+skill_id,role_id,level,basis,note
+FAC-01,SM,3,derived,Index baseline: practitioner.
+FAC-01,ATC,4,proposed,
+FAC-01,AC,4,derived,Index baseline: expert. Mapped to level 4; level 5 is not required to hold the role.
+FAC-01,EAC,4,derived,Index baseline: expert. Mapped to level 4; level 5 is not required to hold the role.
+FAC-02,SM,4,derived,Index baseline: expert. Mapped to level 4.
+FAC-02,ATC,4,proposed,
+FAC-02,AC,4,derived,Index baseline: expert. Mapped to level 4.
+FAC-02,EAC,4,derived,Index baseline: practitioner. Kept at 4 because levels never fall; emphasis is occasional.
+FAC-03,SM,3,derived,Index baseline: practitioner.
+FAC-03,ATC,4,proposed,A wider repertoire is needed for multi-team workshops.
+FAC-03,AC,4,derived,Index baseline: practitioner.
+FAC-03,EAC,4,derived,Index baseline: practitioner.
+ORG-01,SM,2,derived,Index baseline: working.
+ORG-01,ATC,3,proposed,
+ORG-01,AC,4,derived,Index baseline: practitioner.
+ORG-01,EAC,5,derived,Index baseline: expert.
+ORG-02,SM,1,derived,Index baseline: awareness.
+ORG-02,ATC,2,proposed,
+ORG-02,AC,3,derived,Index baseline: working to practitioner.
+ORG-02,EAC,4,derived,Index baseline: practitioner.
+ORG-03,SM,1,derived,Index baseline: awareness.
+ORG-03,ATC,3,proposed,Changes ways of working in its teams through small experiments.
+ORG-03,AC,4,derived,Index baseline: practitioner.
+ORG-03,EAC,5,derived,Index baseline: expert.
+ORG-04,SM,1,derived,Index baseline: awareness.
+ORG-04,ATC,2,decided,Does not lead or design transformations.
+ORG-04,AC,4,board,The board adds advanced transformations at step 2.
+ORG-04,EAC,5,derived,Index baseline: expert.

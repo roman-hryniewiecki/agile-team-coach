@@ -1,0 +1,17 @@
+scale_id,level,label,definition
+DEPTH,1,Novice,Follows given rules and procedures. Names and explains the concepts and carries out a procedure when told which one.
+DEPTH,2,Advanced beginner,Recognises common situations and applies standard techniques in them. Needs help when a situation departs from the standard.
+DEPTH,3,Competent,Plans the work and answers for the result. Chooses between known approaches and carries the work out independently in varied situations.
+DEPTH,4,Proficient,Reads the situation as a whole. Adapts and combines approaches to fit it and teaches and guides others.
+DEPTH,5,Expert,"Acts from deep experience, including in situations no one has met before. Creates new approaches, sets the standard others follow and develops other experts."
+REACH,1,One team,One team
+REACH,2,Two or three teams,Two or three teams
+REACH,3,Four to six teams,A group of four to six teams
+REACH,4,Team of teams,"7 to 20 teams, such as a programme, a release train, a tribe or a department"
+REACH,5,Dozens of teams,"Dozens of teams, such as a business unit"
+REACH,6,The enterprise,The whole organisation
+COUNT-MET,1,1 method,One method held at depth 3 or above
+COUNT-MET,2,2 methods,Two methods held at depth 3 or above
+COUNT-MET,3,3 to 4 methods,Three or four methods held at depth 3 or above
+COUNT-MET,4,5 to 7 methods,Five to seven methods held at depth 3 or above
+COUNT-MET,5,All in common use,"Eight or more methods held at depth 3 or above, covering every method in common use and at least two scaling frameworks"

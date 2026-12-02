@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The ladder as steps</title><style>
+@page { size: A4 landscape; margin: 8mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #eef0f3; color: #1c1f24;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 8.4pt; line-height: 1.3; }
+.page { width: 281mm; margin: 6mm auto; padding: 6mm 7mm 5mm; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+@media print { html, body { background: #fff; } .page { margin: 0; box-shadow: none; width: auto; padding: 0; zoom: 0.9; } }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin-bottom: 3mm; }
+h1 { font-size: 15pt; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 9.6pt; margin: 0 0 1mm; }
+.sub { color: #5b6470; font-size: 8.6pt; margin-top: .8mm; }
+.legend { display: flex; flex-wrap: wrap; gap: 3.5mm; font-size: 7.6pt; color: #5b6470; justify-content: flex-end; }
+.legend span { display: inline-flex; align-items: center; gap: 1.3mm; white-space: nowrap; }
+.muted { color: #5b6470; }
+footer { margin-top: 2.5mm; font-size: 7pt; color: #5b6470; display: flex; justify-content: space-between; gap: 6mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 1.2mm 1.6mm; }
+.chip { display: inline-block; border-radius: 1mm; padding: 0 1.2mm; font-size: 7pt; font-weight: 600; line-height: 1.5; }
+.chip.up { background: #166534; color: #fff; }
+.chip.em { background: #e5e7eb; color: #374151; font-weight: 500; }
+.chip.warn { background: #fde68a; color: #78350f; }
+.chip.ok { background: #dcfce7; color: #14532d; }
+.chip.off { background: #f1f5f9; color: #64748b; font-weight: 500; }
+
+.ladder { display: grid; grid-template-columns: 1fr 1.32fr 1fr 1.32fr 1fr 1.32fr 1fr; gap: 2mm; align-items: stretch; }
+.role { border-radius: 1.6mm; color: #fff; padding: 2.2mm 2.4mm; }
+.role h2 { font-size: 10.4pt; color: #fff; margin-bottom: .6mm; }
+.role .sum { font-size: 7.4pt; opacity: .95; margin-bottom: 2mm; }
+.role dl { margin: 0; background: rgba(255,255,255,.14); border-radius: 1.2mm; padding: 1.4mm 1.6mm; }
+.role dt { font-size: 7pt; opacity: .9; margin-top: 1.2mm; }
+.role dt:first-child { margin-top: 0; }
+.role dd { margin: 0; font-size: 7.8pt; font-weight: 600; }
+.step { border: .35mm dashed #94a3b8; border-radius: 1.6mm; padding: 1.8mm 2mm; background: #fafbfc; position: relative; }
+.step .plus { font-size: 15pt; font-weight: 700; color: #334155; line-height: 1; float: left; margin-right: 1.5mm; }
+.step h2 { font-size: 9.4pt; }
+.step h3 { font-size: 7pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; margin: 2mm 0 .8mm; clear: both; }
+.step ul { list-style: none; margin: 0; padding: 0; }
+.step li { font-size: 7.6pt; padding: .7mm 0; border-top: .2mm solid #e2e8f0; }
+.step li:first-child { border-top: 0; }
+.step li.out { color: #64748b; }
+.step .size { margin-top: 2mm; font-size: 7.4pt; color: #334155; }
+.eq { margin: 0 0 3mm; font-size: 9pt; }
+.eq b { font-weight: 700; }
+</style></head><body><div class="page"><header><div><h1>The ladder as steps</h1><div class="sub">Each role is the role before it plus a step. The steps are calculated from the role profiles and compared with the workshop board.</div></div><div class="legend"><span><i class="chip ok">matched</i>Board item found in the model</span><span><i class="chip off">outside the pilot</i>Belongs to a dimension not yet modelled</span><span><i class="chip warn">not on the board</i>The model adds it; the board is silent</span></div></header><p class="eq"><b>Scrum Master</b> + step 1 = <b>Agile Team Coach</b> &nbsp;&nbsp; <b>Agile Team Coach</b> + step 2 = <b>Agile Coach</b> &nbsp;&nbsp; <b>Agile Coach</b> + step 3 = <b>Enterprise Agile Coach</b></p><div class="ladder"><div class="role" style="background:#0f766e"><h2>Scrum Master</h2><div class="sum">Keeps one Scrum team effective</div><dl><dt>Facilitation</dt><dd>3 Competent, R1 One team</dd><dt>Change and transformation</dt><dd>1 Novice, R1 One team</dd><dt>Agile methods mastered</dt><dd>1 method</dd></dl></div><div class="step"><span class="plus">+</span><h2>Step 1</h2><h3>In the model</h3><ul><li>Facilitation, depth: 3 Competent → 4 Proficient</li><li>Facilitation, reach: R1 One team → R3 Four to six teams</li><li>Change and transformation, depth: 1 Novice → 2 Advanced beginner</li><li>Change and transformation, reach: R1 One team → R3 Four to six teams</li><li>Change and transformation: emphasis occasional → regular</li><li>Agile methods mastered, count: 1 method → 3 to 4 methods</li></ul><h3>On the workshop board</h3><ul><li class="out">Coaching skills <span class="chip off">outside the pilot</span></li><li>3+ agile frameworks <span class="chip ok">matched</span></li><li class="out">Agile project management <span class="chip off">outside the pilot</span></li><li>Agile transformations basics <span class="chip ok">matched</span></li><li class="out">Agile leadership basics <span class="chip off">outside the pilot</span></li><li>Multi-team Workshop design and Facilitation <span class="chip ok">matched</span></li><li>4+ teams <span class="chip ok">matched</span></li></ul><div class="size">Size of the step in the pilot: <b>8</b> level increases</div></div><div class="role" style="background:#b45309"><h2>Agile Team Coach</h2><div class="sum">Coaches five to six teams and their managers in any agile method</div><dl><dt>Facilitation</dt><dd>4 Proficient, R3 Four to six teams</dd><dt>Change and transformation</dt><dd>2 Advanced beginner, R3 Four to six teams</dd><dt>Agile methods mastered</dt><dd>3 to 4 methods</dd></dl></div><div class="step"><span class="plus">+</span><h2>Step 2</h2><h3>In the model</h3><ul><li>Facilitation, reach: R3 Four to six teams → R4 Team of teams <span class="chip warn">not on the board</span></li><li>Facilitation: emphasis core → regular</li><li>Change and transformation, depth: 2 Advanced beginner → 4 Proficient</li><li>Change and transformation, reach: R3 Four to six teams → R4 Team of teams</li><li>Change and transformation: emphasis regular → core</li><li>Agile methods mastered, count: 3 to 4 methods → 5 to 7 methods <span class="chip warn">not on the board</span></li></ul><h3>On the workshop board</h3><ul><li class="out">Agile management <span class="chip off">outside the pilot</span></li><li class="out">advanced coaching skills <span class="chip off">outside the pilot</span></li><li>Agile transformations advanced <span class="chip ok">matched</span></li><li class="out">Scrum Master Coach/Mentor <span class="chip off">outside the pilot</span></li></ul><div class="size">Size of the step in the pilot: <b>5</b> level increases</div></div><div class="role" style="background:#3730a3"><h2>Agile Coach</h2><div class="sum">Coaches a programme or department and develops other practitioners</div><dl><dt>Facilitation</dt><dd>4 Proficient, R4 Team of teams</dd><dt>Change and transformation</dt><dd>4 Proficient, R4 Team of teams</dd><dt>Agile methods mastered</dt><dd>5 to 7 methods</dd></dl></div><div class="step"><span class="plus">+</span><h2>Step 3</h2><h3>In the model</h3><ul><li>Facilitation, reach: R4 Team of teams → R5 Dozens of teams <span class="chip warn">not on the board</span></li><li>Facilitation: emphasis regular → occasional</li><li>Change and transformation, depth: 4 Proficient → 5 Expert</li><li>Change and transformation, reach: R4 Team of teams → R5 Dozens of teams</li><li>Agile methods mastered, count: 5 to 7 methods → All in common use</li></ul><h3>On the workshop board</h3><ul><li>Designing and leading Agile transformations advanced <span class="chip ok">matched</span></li><li>All popular agile methods <span class="chip ok">matched</span></li><li class="out">Advanced coaching skills <span class="chip off">outside the pilot</span></li><li class="out">Enterprise architecture <span class="chip off">outside the pilot</span></li><li class="out">management andleadership styles <span class="chip off">outside the pilot</span></li></ul><div class="size">Size of the step in the pilot: <b>4</b> level increases</div></div><div class="role" style="background:#9d174d"><h2>Enterprise Agile Coach</h2><div class="sum">Works with senior leaders to change how the organisation works</div><dl><dt>Facilitation</dt><dd>4 Proficient, R5 Dozens of teams</dd><dt>Change and transformation</dt><dd>5 Expert, R5 Dozens of teams</dd><dt>Agile methods mastered</dt><dd>All in common use</dd></dl></div></div><footer><span>Version 0.1 (Pilot), 2026-12-02. Generated from the data files in meta-model/data.</span><span>Pilot: three dimensions</span></footer></div></body></html>

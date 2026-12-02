@@ -1,0 +1,10 @@
+skill_id,dim_id,name,part,reach_level,note
+FAC-01,CAP-FAC,Designing and guiding group processes,core,,
+FAC-02,CAP-FAC,Designing and running team events and retrospectives,core,,
+FAC-03,CAP-FAC,Participatory facilitation techniques,supporting,,
+FAC-04,CAP-FAC,Facilitating multi-team planning events,reach,3,Facilitation applied to several teams. Shows reach R3 and above.
+FAC-05,CAP-FAC,Large-group and executive facilitation,reach,5,Facilitation applied to large groups. Shows reach R5 and above.
+ORG-01,CAP-TRN,Systems thinking,supporting,,
+ORG-02,CAP-TRN,Structured change management models,supporting,,
+ORG-03,CAP-TRN,Feedback-driven change,core,,
+ORG-04,CAP-TRN,Transformation strategy and roadmap,core,,

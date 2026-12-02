@@ -1,0 +1,17 @@
+step,order,item,maps_to,status,note
+1,1,Coaching skills,,outside pilot,Coaching dimension
+1,2,3+ agile frameworks,BRE-MET:count,mapped,
+1,3,Agile project management,,outside pilot,Delivery and project management dimension
+1,4,Agile transformations basics,CAP-TRN:depth,mapped,
+1,5,Agile leadership basics,,outside pilot,Leadership dimension
+1,6,Multi-team Workshop design and Facilitation,CAP-FAC:depth;CAP-FAC:reach,mapped,
+1,7,4+ teams,CAP-FAC:reach;CAP-TRN:reach,mapped,"Also the scope dimension for teams served, which is outside the pilot"
+2,1,Agile management,,outside pilot,Leadership and management dimension
+2,2,advanced coaching skills,,outside pilot,Coaching dimension
+2,3,Agile transformations advanced,CAP-TRN:depth;CAP-TRN:reach,mapped,
+2,4,Scrum Master Coach/Mentor,,outside pilot,Responsibility for other practitioners
+3,1,Designing and leading Agile transformations advanced,CAP-TRN:depth;CAP-TRN:reach,mapped,
+3,2,All popular agile methods,BRE-MET:count,mapped,
+3,3,Advanced coaching skills,,outside pilot,Coaching dimension
+3,4,Enterprise architecture,,outside pilot,Technical and architecture dimension
+3,5,management andleadership styles,,outside pilot,Leadership and management dimension

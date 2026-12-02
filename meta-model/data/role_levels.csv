@@ -1,0 +1,21 @@
+role_id,dim_id,scale_kind,level,emphasis,basis,note
+SM,CAP-FAC,depth,3,core,derived,Skills index baseline for general facilitation is practitioner.
+SM,CAP-FAC,reach,1,,board,The board adds multi-team facilitation only at step 1.
+ATC,CAP-FAC,depth,4,core,proposed,Takes the sessions that need a skilled facilitator and guides the team facilitators.
+ATC,CAP-FAC,reach,3,,decided,Serves five to six teams.
+AC,CAP-FAC,depth,4,regular,derived,Skills index baseline is expert. Level 5 is not required: the board adds no facilitation after step 1 and the Growth Wheel does not treat its top level as a target.
+AC,CAP-FAC,reach,4,,derived,"Research: the Agile Coach serves a programme, release train, tribe or business unit."
+EAC,CAP-FAC,depth,4,occasional,derived,Skills index baseline is expert. Level 5 is not required to hold the role.
+EAC,CAP-FAC,reach,5,,derived,Skills index baseline for large-group facilitation is expert.
+SM,CAP-TRN,depth,1,occasional,derived,Skills index baseline is awareness.
+SM,CAP-TRN,reach,1,,derived,Team-level adoption of Scrum.
+ATC,CAP-TRN,depth,2,regular,decided,Contributes to transformations and does not lead or design them. The board adds transformation basics at step 1.
+ATC,CAP-TRN,reach,3,,decided,Applies transformations in its five to six teams.
+AC,CAP-TRN,depth,4,core,board,The board adds advanced transformations at step 2.
+AC,CAP-TRN,reach,4,,derived,Research: the Agile Coach can lead the change for a programme or release train.
+EAC,CAP-TRN,depth,5,core,board,The board adds designing and leading transformations at step 3.
+EAC,CAP-TRN,reach,5,,derived,Research: a business unit of dozens of teams or the enterprise.
+SM,BRE-MET,count,1,,derived,The role is bound to Scrum by definition.
+ATC,BRE-MET,count,3,,decided,"Proven depth in Scrum, its popular variants and at least two other frameworks."
+AC,BRE-MET,count,4,,proposed,The board is silent. Research: the UK Government framework expects expert breadth in agile and lean practice from its senior agile coach.
+EAC,BRE-MET,count,5,,board,The board adds all popular agile methods at step 3.

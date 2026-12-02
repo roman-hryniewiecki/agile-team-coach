@@ -1,0 +1,8 @@
+path,name,story,label_x,label_y
+ENG>SELF>TIME,Self-sufficiency,"Coaching makes teams self-sufficient, which frees time for more coaching.",420,232
+SPAN>TIME>ENG>IMP>VALUE,Span spiral,"More teams per coach thins the coaching, impact fades, the role looks less valuable and the span is widened again. Run in reverse it is a virtuous circle.",380,115
+SPAN>ADMIN>TIME>ENG>IMP>VALUE,Administration spiral,The span spiral by way of meeting administration.,188,160
+TIME>ENG>SELF>SPAN,Success attracts teams,"As teams become self-sufficient the coach is given more teams, which uses up the time that was freed.",250,330
+IMP>CRED>BACK,Credibility,"Visible impact earns credibility, credibility earns backing, and backing produces more impact.",855,205
+ENG>EXPR>FACD>SELF>TIME,Craft,"Engagement builds experience, experience builds skill, and skill makes teams self-sufficient sooner.",360,430
+EXPR>TRNC>REACH,Scale,"Experience builds skill in change, which brings larger assignments, which add experience.",700,465

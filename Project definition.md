@@ -15,9 +15,24 @@ A Scrum Master mostly operates inside Scrum with one to three teams. An Agile Co
 3. Index the skills these roles need.
 4. Write an overview of how the Agile Team Coach relates to the Scrum Master and the Agile Coach, to surface the differences.
 5. Write the role definition: purpose, expected gains and impact on the organisation, and skills, including how they overlap with the two neighbouring roles in depth and breadth.
-6. Next: build a role meta-model covering skill depth, advancement or maturity, and breadth.
+6. Build a role meta-model: the dimensions, taxonomies and scales that describe the four roles on the ladder and the step from each role to the next.
 
-Objectives 1 to 5 have a first version in this repository. Objective 6 has not started.
+Objectives 1 to 5 have a first version in this repository. Objective 6 is under way: the methodology and a pilot are in the `meta-model` folder.
+
+## Scope of the role description
+
+The repository description names eight aspects the role description should cover: role, purpose, skills, functions, services, methods and tools, development and career progression, functioning and near environment. The table shows where each one stands.
+
+| Aspect | Covered today | Still to do |
+|---|---|---|
+| Role | Role definition and positioning overview | Nothing |
+| Purpose | Purpose section of the role definition | Nothing |
+| Skills | Skills comparison in the role definition; Skills index | A level for every skill, from the meta-model |
+| Functions | "What the role does" and "does not do" in the role definition | Arrange them as named functions |
+| Services | Not covered | List what teams and managers can ask the coach for |
+| Methods and tools | Minimum breadth of method in the role definition; catalogue of 52 frameworks in the Skills index | Describe the role's own toolkit |
+| Development and career progression | The career step is decided; development practices are indexed | A development path, built from the steps in the meta-model |
+| Functioning and near environment | Reporting line, partners and working conditions in the role definition | One section on how the role operates and who surrounds it |
 
 ## The role brief
 
@@ -57,6 +72,22 @@ Decided on 2 December 2026, after the first draft raised them as open points.
 | Where does the role sit in a career? | It is a step on the ladder: Scrum Master, then Agile Team Coach, then Agile Coach. |
 | Who does the coach report to? | The manager responsible for the business area its five to six teams belong to. |
 
+## Decisions on the meta-model
+
+Decided on 2 December 2026, before the methodology was written.
+
+| Question | Decision |
+|---|---|
+| What is the model for? | Four uses: define and compare roles, plan development, assess people, hiring and grading. |
+| Which roles does it cover? | The four on the ladder: Scrum Master, Agile Team Coach, Agile Coach, Enterprise Agile Coach. A role is the role before it plus a step. |
+| How is the workshop board used? | As input. The dimensions are derived from all sources and mapped back to the board's three axes and nine criteria. |
+| How do skills sum up to an area? | By a threshold rule, not a calculation. |
+| How long are the scales? | Depth has five levels, after the Dreyfus model and Bloom's taxonomy. Magnitude scales, such as number of teams, have as many steps as they naturally need. |
+| How fine is the model? | Areas get written level descriptions. The 95 skills get a level without their own text. |
+| Are experience thresholds included? | Yes, proposed from research and marked as sourced or proposed. |
+| In what form is it kept? | Data files with generated views: documents, a spreadsheet, visual pages, a causal loop diagram, and a role-to-space map checked for balance and against the job market. |
+| What comes first? | The methodology and a pilot on three items, then a review. |
+
 ## What is in this repository
 
 | File or folder | What it is |
@@ -71,17 +102,23 @@ Decided on 2 December 2026, after the first draft raised them as open points.
 | `research_notes/Agile coaching roles landscape/` | The six sets of source notes behind the report and the indexes, with links and dates for every finding. |
 | `research_notes/Role ladder workshop board/` | Index of the whiteboard concept map the project started from. The ladder is stated as additions — Scrum Master plus a named set of skills equals Agile Team Coach, and so on — alongside the problem statement behind it, three axes of development and nine criteria for a role description. Internal source, not industry research. |
 
+| `meta-model/Methodology.md` | How the meta-model is built: building blocks, rules, scales, checks and uses. |
+| `meta-model/data/` | The model itself, held once as CSV files. Edit these to change the model. |
+| `meta-model/build/build.py` | Checks the data and generates every view. |
+| `meta-model/views/` | Generated views: the model document, a spreadsheet, the role-to-space map, the ladder of steps and the causal loop diagram. Do not edit by hand. |
+| `research_notes/Meta-model sources/` | Published level wording used to write the level descriptions. |
+
 ## Conventions used in the documents
 
 - **"Agile Coach"** means the organisation-facing role as employers define it, not the team-level craft that certification bodies describe. The Enterprise Agile Coach is its upper end.
 - **"Agile Team Coach"** means a coach of several teams and their managers who is not tied to one framework. The term "team coach" has other meanings elsewhere, which the overview lists.
 - ***(proposed)*** marks anything the documents add beyond the brief and the decisions. Proposals still need confirming.
-- **Depth of skill** uses four levels: awareness, working, practitioner, expert. Depth (how well) is kept apart from breadth (over what range).
+- **Depth of skill** uses four levels in the role documents: awareness, working, practitioner, expert. The meta-model uses five levels and maps the four onto them; the documents move to five when they are regenerated from the model. Depth (how well) is kept apart from breadth (over what range).
 - **Skill IDs** such as `DEL-04` refer to the Skills index.
 
 ## Next steps
 
-1. **Role meta-model.** Define the three axes (skill depth, advancement or maturity, breadth) and set a level for each of the 95 skills, building on the Skills index.
+1. **Role meta-model.** Review the pilot, then build the full model: all dimensions, level descriptions for each area, a level for each of the 95 skills, four role profiles and the three steps between them. Then regenerate the role documents and the one-pager from the model.
 2. **Points still open**, listed in the positioning overview: the coach's independence when reporting to the area's manager, agreed measures of success, what current Scrum Masters move to, and a review of the five-to-six-team span after the first engagements.
 
 ## Limits of the evidence
