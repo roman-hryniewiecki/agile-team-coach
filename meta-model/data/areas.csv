@@ -2,7 +2,7 @@ area_id,order,name,definition,reach_meaning,index_areas,basis
 FAC,1,Facilitation,Designing and guiding group processes so that a group reaches a useful outcome.,The size of the group and of the event that is facilitated.,FAC,derived
 COA,2,Coaching,"Helping a person or a group find their own way forward, without giving them the answer.",The size of the system that the people being coached are responsible for.,COA,derived
 TDV,3,Team development,Helping a team become able to run and improve itself.,The number of teams whose development the person works on at one time.,SRV,derived
-TEA,4,Teaching and mentoring,Helping people learn: teaching what they need to know and passing on experience.,The number of people and teams the learning is for.,GLE,derived
+TEA,4,Mentoring and teaching,"Helping people learn: passing on experience by mentoring, and teaching a team what it needs to know. Teaching is needed at a basic to intermediate level only; deeper teaching is the work of professional trainers.",The number of people and teams who are mentored and taught.,GLE,derived
 ALP,5,Agile and lean practice,Knowing agile and lean methods and running them with teams as they are meant to work.,"The number of teams, and the kinds of work, the methods are run for.",ALP,derived
 WOW,6,Ways-of-working design,"Working out a way of working that fits a team's work and its surroundings, and changing it as it is learned what works.","The number of teams whose ways of working are designed, and how far they must fit together.",WOW,derived
 DEL,7,Delivery and project management,"Planning, forecasting and steering delivery, and connecting agile delivery with project management.",The number of teams whose delivery is planned and forecast together.,DEL,derived

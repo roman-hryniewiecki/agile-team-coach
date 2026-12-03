@@ -137,6 +137,8 @@ AL = {(r["area_id"], num(r["level"], "area_levels.csv")): r for r in area_levels
 AR = {(r["area_id"], num(r["reach"], "area_reach.csv")): r for r in area_reach}
 PL = {(r["pillar_id"], num(r["level"], "pillar_levels.csv")): r for r in pillar_levels}
 PROFILE = {(r["role_id"], r["area_id"]): r for r in role_profiles}
+REQ = {(r["role_id"], r["area_id"]): r.get("requirement", "") for r in role_profiles}
+RULES = {r["key"]: r["value"] for r in read("rules.csv")}
 SL = {(r["skill_id"], r["role_id"]): num(r["level"], "skill_levels.csv") for r in skill_levels}
 OUTC = {(r["role_id"], r["area_id"]): r for r in role_outcomes}
 CHOICE = {(r["role_id"], r["choice"]): r for r in role_choices}
@@ -180,7 +182,31 @@ def methods_text(role):
     if k == 0:
         return "Scrum and its variants only"
     text = f"Scrum and its variants, plus at least {k} of {c['n']} further methods"
-    return text + (f" ({c['includes'][0].lower()}{c['includes'][1:]})" if c["includes"] else "")
+    text += f" ({c['includes'][0].lower()}{c['includes'][1:]})" if c["includes"] else ""
+    return text + (f". {c['k_entry']} on entry" if int(c["k_entry"]) < k else "")
+
+
+def electives(role):
+    return [a for a in AREA_IDS if REQ.get((role, a)) == "elective"]
+
+
+def mandatory(role):
+    return [a for a in AREA_IDS if REQ.get((role, a)) == "mandatory"]
+
+
+def entry_electives(role):
+    """How many of a role's elective areas must be at the full profile on entry."""
+    n = len(electives(role))
+    if not n:
+        return 0
+    return max(int(RULES.get("elective_minimum", "1")), int(n * float(RULES.get("elective_share_on_entry", "0.5"))))
+
+
+def entry_rule_text(role):
+    if not electives(role):
+        return "Every area, in full."
+    return (f"All {len(mandatory(role))} mandatory areas in full, plus any {entry_electives(role)} of the {len(electives(role))} elective areas. "
+            "The other elective areas start at the level of the role before and are raised inside the role.")
 
 
 # ----------------------------------------------------------------------------
@@ -378,6 +404,24 @@ for rid in ROLE_IDS:
 for (skill, rid), lvl in SL.items():
     if lvl > CRAFT_TOP:
         err(f"{skill}: role {rid} requires level {lvl}; no role may require more than level {CRAFT_TOP}")
+    cap = SKILL[skill].get("cap", "") if skill in SKILL else ""
+    if cap and lvl > int(cap):
+        err(f"{skill}: role {rid} requires level {lvl}, above the cap of {cap} set for this skill")
+
+# mandatory and elective areas; what is needed on entry
+for r in role_profiles:
+    if r.get("requirement") not in ("mandatory", "elective"):
+        err(f"role_profiles.csv: {r['role_id']} {r['area_id']} must be mandatory or elective")
+if ROLE_IDS:
+    if electives(ROLE_IDS[0]):
+        err(f"{ROLE_IDS[0]}: the first role on the ladder has no role before it, so it cannot have elective areas")
+    for rid in ROLE_IDS[1:]:
+        if not mandatory(rid):
+            err(f"{rid}: has no mandatory area")
+for a, b in zip(ROLE_IDS, ROLE_IDS[1:]):
+    ca, cb = CHOICE.get((a, "METHODS")), CHOICE.get((b, "METHODS"))
+    if ca and cb and not int(ca["k"]) <= num(cb["k_entry"], "role_choices.csv") <= int(cb["k"]):
+        err(f"{b} METHODS: the number on entry must lie between the role before ({ca['k']}) and the role's own ({cb['k']})")
 
 # ----------------------------------------------------------------------------
 # Check 8: every choice requirement can be met
@@ -527,9 +571,11 @@ def actual_value(role, element):
             return int(p["confirm_reach"]), reach_text(int(p["confirm_reach"]))
         if field == "emphasis":
             return p["emphasis"], p["emphasis"]
+        if field == "requirement":
+            return p["requirement"], p["requirement"]
     if subject in ("PILLAR", "METHODS") and (role, subject) in CHOICE:
         c = CHOICE[(role, subject)]
-        if field in ("k", "level"):
+        if field in ("k", "level", "k_entry"):
             return int(c[field]), c[field]
         if field == "restricted_to":
             return c["restricted_to"], PILLAR[c["restricted_to"]]["name"] if c["restricted_to"] in PILLAR else "any pillar"
@@ -555,6 +601,21 @@ if not errors:
 largest = max((s["size"] for s in steps), default=0)
 for s in steps:
     s["light"] = largest > 0 and s["size"] < largest / 2
+    # the size needed to enter: mandatory areas, the pillar, the methods asked on entry,
+    # and the smallest (or largest) choice of electives
+    b = s["to"]
+    # reach is not part of the entry gate: it is confirmed in the role, so it is counted apart
+    area_size = {a: sum(c["delta"] for c in s["changes"] if c["key"].startswith(a + ":") and c["key"] != a + ":reach")
+                 for a in AREA_IDS}
+    s["reach_size"] = sum(c["delta"] for c in s["changes"] if c["key"].endswith(":reach"))
+    fixed = sum(area_size[a] for a in mandatory(b))
+    fixed += sum(c["delta"] for c in s["changes"] if c["key"] == "PILLAR")
+    fixed += int(CHOICE[(b, "METHODS")]["k_entry"]) - int(CHOICE[(s["from"], "METHODS")]["k"])
+    chosen = sorted(area_size[a] for a in electives(b))
+    k = entry_electives(b)
+    s["entry_min"] = fixed + sum(chosen[:k])
+    s["entry_max"] = fixed + sum(chosen[len(chosen) - k:]) if k else fixed
+    s["inside"] = s["size"] - s["reach_size"] - s["entry_min"]
 
 # ----------------------------------------------------------------------------
 # System map: loops and leverage
@@ -633,7 +694,8 @@ CHECKS = [
     "Every skill belongs to one area and one phase of that area",
     "Every level of every area has all three statements",
     "No role is given a reach that its skill level cannot sustain",
-    "No role requires level 5",
+    "No role requires level 5, and no capped skill is required above its cap",
+    "Every area of every role is mandatory or elective, and the first role has no electives",
     "Every role has both gates in every area",
     "Every choice requirement can be met, and the methods requirement matches the methods list",
     "No level, reach or pillar falls from left to right",
@@ -750,12 +812,17 @@ def build_markdown():
                  [[m["name"], "Scrum" if m["family"] == "scrum" else "A further method", m["scaling"], m["note"]] for m in methods]) + "\n")
 
     add("## 7. Role profiles\n")
-    add("A profile states the minimum needed to hold the role. Every role has two gates.\n")
-    add("### Entry gate: demonstrated skill\n")
-    rows = [[AREA[a]["name"]] + [f"{level_text(entry(r, a))} ({PROFILE[(r, a)]['emphasis']})" for r in ROLE_IDS] for a in AREA_IDS]
+    add("Every role has two gates, and two profiles: what is needed on entry, and the full profile reached inside the role.\n")
+    add("### What is needed on entry\n")
+    add("A role's areas are either mandatory or elective. Mandatory areas are needed in full on entry. "
+        "Of the elective areas, a share is needed in full on entry, chosen to fit the local need; the rest start at the level of the role before "
+        "and are raised inside the role. The second pillar is needed on entry.\n")
+    add(md_table(["Role", "On entry"], [[ROLE[r]["name"], entry_rule_text(r)] for r in ROLE_IDS]) + "\n")
+    add("### Full profile: demonstrated skill\n")
+    rows = [[AREA[a]["name"]] + [f"{level_text(entry(r, a))} ({REQ[(r, a)]}; {PROFILE[(r, a)]['emphasis']} emphasis)" for r in ROLE_IDS] for a in AREA_IDS]
     rows.append(["Second pillar"] + [pillar_text(r) for r in ROLE_IDS])
     rows.append(["Methods"] + [methods_text(r) for r in ROLE_IDS])
-    add(md_table(["Entry level, with emphasis"] + role_names(), rows) + "\n")
+    add(md_table(["Level in the full profile"] + role_names(), rows) + "\n")
     add("### Confirmation gate: observed behaviour and outcomes\n")
     add("Results in the teams are shared with the teams and their managers. They confirm impact; they are not the coach's alone.\n")
     for a in AREA_IDS:
@@ -818,8 +885,15 @@ def build_markdown():
     add("## 11. Balance\n")
     add("The size of a step is the sum of its level, reach, pillar and method increases plus the number of skills added. "
         f"The figures cover {BUILT} and will change as the rest is built.\n")
-    add(md_table(["Step", "Size", "Flag"],
-                 [[f"Step {s['n']}: to {ROLE[s['to']]['name']}", s["size"], "Light: less than half the largest step" if s["light"] else ""] for s in steps]) + "\n")
+    add("A step has three parts. The part needed to enter is skill: the level and skill increases in the mandatory areas and the chosen electives, "
+        "the second pillar and the methods asked on entry. It is a range, because it depends on which electives are chosen. "
+        "The reach is not asked before entry: it is confirmed in the role, within the confirmation period. "
+        "The rest, the remaining electives and methods, is raised inside the role.\n")
+    add(md_table(["Step", "Needed to enter (skill)", "Confirmed in the role (reach)", "Raised inside the role", "Full step", "Flag"],
+                 [[f"Step {s['n']}: to {ROLE[s['to']]['name']}",
+                   f"{s['entry_min']} to {s['entry_max']}" if s["entry_min"] != s["entry_max"] else s["entry_min"],
+                   s["reach_size"], f"up to {s['inside']}", s["size"],
+                   "Light: less than half the largest step" if s["light"] else ""] for s in steps]) + "\n")
 
     add("## 12. Where the skills of the Skills index land\n")
     kinds_of = defaultdict(int)
@@ -974,7 +1048,8 @@ def build_xlsx():
           [[PILLAR[r["pillar_id"]]["name"], f"P{r['level']}", r["description"], r["basis"]] for r in pillar_levels])
     rows = []
     for a in AREA_IDS:
-        rows.append([AREA[a]["name"], "Entry level"] + [level_text(entry(r, a)) for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "Level"] + [level_text(entry(r, a)) for r in ROLE_IDS])
+        rows.append([AREA[a]["name"], "On entry"] + [REQ[(r, a)] for r in ROLE_IDS])
         rows.append([AREA[a]["name"], "Emphasis"] + [PROFILE[(r, a)]["emphasis"] for r in ROLE_IDS])
         rows.append([AREA[a]["name"], "Reach to confirm at"] + [reach_text(creach(r, a)) for r in ROLE_IDS])
         rows.append([AREA[a]["name"], "Own outputs"] + [OUTC[(r, a)]["own_output"] for r in ROLE_IDS])
@@ -982,6 +1057,7 @@ def build_xlsx():
         rows.append([AREA[a]["name"], "Confirmed within"] + [OUTC[(r, a)]["period"] for r in ROLE_IDS])
     rows.append(["Second pillar", "Requirement"] + [pillar_text(r) for r in ROLE_IDS])
     rows.append(["Methods", "Requirement"] + [methods_text(r) for r in ROLE_IDS])
+    rows.append(["On entry", "Rule"] + [entry_rule_text(r) for r in ROLE_IDS])
     sheet("Role profiles", ["Area", "Item"] + role_names(), rows)
     rows = []
     for s in steps:
@@ -1074,6 +1150,8 @@ def build_map():
 .map td.area b { font-size: 8.4pt; }
 .map td.cell { border-left: 1mm solid #fff; }
 .lvl { font-weight: 700; font-size: 8pt; }
+.chip.mand { background: #111827; color: #fff; }
+.chip.elec { background: #fff; color: #374151; border: .25mm solid #9ca3af; font-weight: 500; }
 .gate td { font-weight: 700; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .04em; color: #334155; padding: .8mm 1.6mm; background: #f8fafc; }
 .add { color: #166534; font-weight: 600; white-space: nowrap; }
 .l5band { margin-top: 2.5mm; border-radius: 1.6mm; overflow: hidden; border: .3mm solid #111827; }
@@ -1081,9 +1159,10 @@ def build_map():
 .l5head b { font-size: 9.2pt; margin-right: 3mm; }
 .l5body { display: grid; grid-template-columns: 1.25fr repeat(5, 1fr); gap: 3mm; padding: 1.4mm 2mm; font-size: 7.2pt; background: #f3f4f6; }
 """
-    legend = ('<span><b>L</b>&nbsp;entry level, 1 to 4</span><span><b>R</b>&nbsp;reach to confirm at</span>'
+    legend = ('<span><b>L</b>&nbsp;level, 1 to 4</span><span><b>R</b>&nbsp;reach to confirm at</span>'
               '<span><i class="chip up">+1</i>Gained over the role before</span>'
-              '<span><i class="chip em">core</i>How much of the role the area takes</span>'
+              '<span><i class="chip mand">mandatory</i>Needed in full on entry</span>'
+              '<span><i class="chip elec">elective</i>A share needed on entry, the rest raised inside the role</span>'
               '<span><b class="add">+1 skill</b>&nbsp;A skill that exists only from this reach upward</span>')
     cols = len(ROLE_IDS) + 1
     h = ['<table class="map"><thead><tr><th></th>']
@@ -1094,7 +1173,8 @@ def build_map():
     for a in role_attrs:
         h.append(f'<tr><td class="area"><b>{E(a["name"])}</b></td>'
                  + "".join(f'<td class="cell">{E(SIDE[(rid, a["attr_id"])]["value"])}</td>' for rid in ROLE_IDS) + "</tr>")
-    h.append(f'<tr class="gate"><td colspan="{cols}">What the role requires: entry level and the reach it is confirmed at, by capability area</td></tr>')
+    h.append(f'<tr class="gate"><td colspan="{cols}">What the role requires: level and the reach it is confirmed at, by capability area</td></tr>')
+    h.append('<tr><td class="area"><b>On entry</b></td>' + "".join(f'<td class="cell">{E(entry_rule_text(rid))}</td>' for rid in ROLE_IDS) + "</tr>")
     for a in AREA_IDS:
         h.append(f'<tr><td class="area"><b>{E(AREA[a]["name"])}</b></td>')
         prev = None
@@ -1103,7 +1183,7 @@ def build_map():
             new = added_skills(rid, prev, a)
             plus = f' <span class="add">+{len(new)} skill{"s" if len(new) > 1 else ""}</span>' if new else ""
             h.append(f'<td class="cell"><span class="lvl">L{lvl}</span> {E(LEVEL[lvl]["name"])}{up(lvl, entry(prev, a) if prev else None)}'
-                     f' <span class="chip em">{E(PROFILE[(rid, a)]["emphasis"])}</span><br>'
+                     f' <span class="chip {REQ[(rid, a)][:4]}">{REQ[(rid, a)]}</span><br>'
                      f'<span class="lvl">R{r}</span> {E(REACH[r]["label"])}{up(r, creach(prev, a) if prev else None)}{plus}</td>')
             prev = rid
         h.append("</tr>")
@@ -1126,7 +1206,7 @@ def build_map():
              'It describes the whole person and cannot be reached through coaching practice alone.</div>'
              + "".join(f'<div><b>{E(p["name"])}</b><br>{E(PL[(p["pillar_id"], PILLAR_TOP)]["description"])}</div>' for p in pillars)
              + '</div></div>')
-    out = page("Role-to-space map", "What each role is, what it needs to enter, and the reach at which it is confirmed. The statements for every level are in the area pages.",
+    out = page("Role-to-space map", "What each role is, what it needs, and the reach at which it is confirmed. The cells show the full profile; the row On entry says how much of it is needed to start.",
                legend, "".join(h), f"So far: {BUILT}", 0.8, css)
     (VIEWS / "role-space-map.html").write_text(out, encoding="utf-8")
 
@@ -1162,7 +1242,8 @@ th.role { color: #fff; font-size: 8pt; }
         b.append('</table></div></div>')
         b.append('<h2 style="margin-top:3mm">The four roles in this area</h2><table><tr><th></th>'
                  + "".join(f'<th class="role" style="background:{ROLE[r]["colour"]}">{E(ROLE[r]["name"])}</th>' for r in ROLE_IDS) + "</tr>")
-        b.append("<tr><td><b>Entry level</b></td>" + "".join(f'<td><span class="lv">{E(level_text(entry(r, aid)))}</span> <span class="chip em">{E(PROFILE[(r, aid)]["emphasis"])}</span></td>' for r in ROLE_IDS) + "</tr>")
+        b.append("<tr><td><b>Level</b></td>" + "".join(f'<td><span class="lv">{E(level_text(entry(r, aid)))}</span> <span class="chip em">{E(PROFILE[(r, aid)]["emphasis"])} emphasis</span></td>' for r in ROLE_IDS) + "</tr>")
+        b.append("<tr><td><b>On entry</b></td>" + "".join(f'<td>{"Needed in full" if REQ[(r, aid)] == "mandatory" else "Elective: in full, or at the level of the role before"}</td>' for r in ROLE_IDS) + "</tr>")
         b.append("<tr><td><b>Confirmed at</b></td>" + "".join(f'<td><span class="lv">{E(reach_text(creach(r, aid)))}</span></td>' for r in ROLE_IDS) + "</tr>")
         b.append("<tr><td><b>Own outputs</b></td>" + "".join(f'<td>{E(OUTC[(r, aid)]["own_output"])}</td>' for r in ROLE_IDS) + "</tr>")
         b.append("<tr><td><b>Results in the teams</b></td>" + "".join(f'<td>{E(OUTC[(r, aid)]["team_result"])} <span class="muted">Within {E(OUTC[(r, aid)]["period"])}.</span></td>' for r in ROLE_IDS) + "</tr>")
@@ -1203,7 +1284,8 @@ def build_ladder():
 
     def step_lines(s):
         out = []
-        groups = [(AREA[a]["name"], [c for c in s["changes"] if c["key"].startswith(a + ":") and not c["key"].endswith(":emphasis")]) for a in AREA_IDS]
+        groups = [(AREA[a]["name"] + ("" if REQ[(s["to"], a)] == "mandatory" else " (elective)"),
+                   [c for c in s["changes"] if c["key"].startswith(a + ":") and not c["key"].endswith(":emphasis")]) for a in AREA_IDS]
         groups.append(("Second pillar", [c for c in s["changes"] if c["key"] == "PILLAR"]))
         groups.append(("Further methods", [c for c in s["changes"] if c["key"] == "METHODS"]))
         for name, cs in groups:
@@ -1233,7 +1315,10 @@ def build_ladder():
                 else:
                     h.append(f'<li class="out">{E(r["item"])} <span class="chip off">not built yet</span></li>')
             flag = ' <span class="chip warn">light</span>' if s["light"] else ""
-            h.append(f'</ul><div class="size">Size of the step so far: <b>{s["size"]}</b>{flag}</div></div>')
+            rng = f'{s["entry_min"]} to {s["entry_max"]}' if s["entry_min"] != s["entry_max"] else str(s["entry_min"])
+            h.append(f'</ul><div class="size">Needed to enter: <b>{rng}</b>. Reach, confirmed in the role: <b>{s["reach_size"]}</b>. '
+                     f'Raised inside the role: up to <b>{s["inside"]}</b>. Full step: <b>{s["size"]}</b>{flag}<br>'
+                     f'On entry: {E(entry_rule_text(s["to"]))}</div></div>')
     h.append(f'<div class="role l5"><h2>Level 5</h2><div class="sum">A distinction above the ladder, not a role</div><dl>'
              f'<dt>Craft</dt><dd>Level {CRAFT_TOP}</dd><dt>Plus a second pillar</dt><dd>Any one, at P{PILLAR_TOP}</dd>'
              f'<dt>Reached by</dt><dd>Leadership, a domain, an organisation, science or technology. Not by coaching alone</dd></dl></div>')

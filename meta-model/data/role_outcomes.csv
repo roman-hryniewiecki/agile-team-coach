@@ -15,10 +15,10 @@ SM,TDV,Obstacles the team raises are cleared or passed on within days.,The team 
 ATC,TDV,"Each of its teams has an agreed development goal, and conflicts between its teams are worked through.","Its teams reach the agreed level of self-sufficiency, and the coach moves its attention on.",6 months,proposed
 AC,TDV,The team coaches and Scrum Masters of the programme or department have development goals for their teams and help in reaching them.,Teams across the programme or department run and improve themselves.,12 months,proposed
 EAC,TDV,The business unit has an agreed way of developing its teams.,Team development carries on without the coach.,12 months,proposed
-SM,TEA,The team has been taught the practices it uses.,Team members can explain and apply the practices themselves.,6 months,proposed
-ATC,TEA,"Its teams have been taught the methods they use, and its team facilitators are mentored.",A community of practice across its teams meets and shares without the coach running it.,6 months,proposed
-AC,TEA,"The Scrum Masters and team coaches of the programme or department are mentored towards agreed goals, and a learning programme runs.",People it has mentored move up a role or take on a larger reach.,12 months,proposed
-EAC,TEA,The business unit has a learning programme for its agile roles and its leaders.,The programme is run by the organisation's own people.,12 months,proposed
+SM,TEA,Team members have been shown and taught the practices the team uses.,Team members can explain and apply the practices themselves.,6 months,proposed
+ATC,TEA,"Its team facilitators are mentored towards agreed goals, and its teams are taught the methods they use.",A community of practice across its teams meets and shares without the coach running it.,6 months,proposed
+AC,TEA,The Scrum Masters and team coaches of the programme or department are mentored towards agreed goals.,People it has mentored move up a role or take on a larger reach.,12 months,proposed
+EAC,TEA,The business unit has a mentoring programme for its agile roles and its leaders.,The programme is run by the organisation's own people.,12 months,proposed
 SM,ALP,"The team's Scrum roles, events and artefacts work as intended.",The team delivers a usable increment in every sprint and adapts its plan.,6 months,proposed
 ATC,ALP,Each of its teams has a method set up that suits its kind of work.,Its teams use their methods for their purpose and not as ritual.,6 months,proposed
 AC,ALP,Methods across the programme or department are set up to work together.,Scrum Masters and coaches it guides run their methods well.,12 months,proposed

@@ -11,3 +11,12 @@ A9,The Enterprise Agile Coach role can be held at level 4,EAC,TRN:level,le,4,Dec
 A10,"The Agile Team Coach answers for the predictability of its teams' delivery, so it enters delivery and project management at level 3 or above",ATC,DEL:level,ge,3,Decision of 2 December 2026
 A11,Delivery and project management is a core part of the Agile Team Coach role,ATC,DEL:emphasis,eq,core,Decision of 2 December 2026
 A12,"The Agile Team Coach designs custom ways of working for its teams, so it enters ways-of-working design at level 3 or above",ATC,WOW:level,ge,3,Role brief
+A13,"Facilitation is mandatory on entry to the Agile Team Coach role, at an advanced level",ATC,FAC:requirement,eq,mandatory,Decision of 3 December 2026
+A14,Facilitation for the Agile Team Coach is at an advanced level,ATC,FAC:level,ge,4,Decision of 3 December 2026
+A15,"Team development is mandatory on entry to the Agile Team Coach role, in full",ATC,TDV:requirement,eq,mandatory,Decision of 3 December 2026
+A16,"Delivery and project management is mandatory on entry to the Agile Team Coach role, in full",ATC,DEL:requirement,eq,mandatory,Decision of 3 December 2026
+A17,"Coaching is mandatory on entry to the Agile Team Coach role, at a medium level",ATC,COA:requirement,eq,mandatory,Decision of 3 December 2026
+A18,Coaching for the Agile Team Coach is at a medium level,ATC,COA:level,eq,3,Decision of 3 December 2026
+A19,"Mentoring is mandatory on entry to the Agile Team Coach role, at a medium level",ATC,TEA:requirement,eq,mandatory,Decision of 3 December 2026
+A20,Mentoring for the Agile Team Coach is at a medium level,ATC,TEA:level,eq,3,Decision of 3 December 2026
+A21,One further method is enough to enter the Agile Team Coach role; the second is added inside the role,ATC,METHODS:k_entry,eq,1,Decision of 3 December 2026

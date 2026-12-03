@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.2 of the method, 2 December 2026. The full model is being built on it in batches; the current state is in [views/Meta-model.md](views/Meta-model.md).
+Version 0.3 of the method, 3 December 2026. Version 0.3 adds the entry profile and the full profile of a role (section 8.3). The full model is being built on it in batches; the current state is in [views/Meta-model.md](views/Meta-model.md).
 
 ## 1. What this is
 
@@ -178,6 +178,8 @@ A requirement takes one of three forms.
 
 **Roll-up.** An area is at level L when every core skill is at L or above and every supporting skill is at L minus 1 or above. Only the skills that apply at the role's reach are counted. A threshold is used and not an average, because an average can hide a missing core skill behind strong supporting ones.
 
+**A skill can have a cap.** A capped skill is never required above its cap, and it does not hold its area back above the cap. Teaching is capped at level 3: a business setting needs basic to intermediate teaching, and more than that belongs to a professional trainer. Mentoring and coaching other practitioners are not capped.
+
 ## 8. Roles and steps
 
 ### 8.1 A role has two gates
@@ -195,9 +197,35 @@ For each capability area: the level required to enter, the reach at which it mus
 
 A role also has a role side, which is not about capability: its purpose, who it serves, what it answers for, the level of the organisation it operates at, and who it reports to.
 
-A profile states the minimum needed to hold the role. Each role has one profile; there are no grades inside a role.
+A profile states the minimum needed to hold the role.
 
-### 8.3 The ladder
+### 8.3 Entry profile and full profile
+
+A role is not entered in full. Each role has two profiles, and the way from the first to the second is the development inside the role.
+
+| Profile | What it holds |
+|---|---|
+| Entry profile | What a person needs to start in the role |
+| Full profile | What the role asks for once it is fully held |
+
+Each capability area is marked for each role as mandatory or elective.
+
+| Mark | On entry | Inside the role |
+|---|---|---|
+| Mandatory | Needed in full | Nothing left to raise |
+| Elective | A share of the elective areas is needed in full: half of them, rounded down, and at least one. The person and the organisation choose which, to fit the local situation | The other elective areas start at the level of the role before and are raised to the full profile |
+
+The same idea applies to methods: fewer further methods are asked on entry than the full profile holds. The second pillar is needed on entry.
+
+Three consequences follow.
+
+- The mandatory areas are what makes the role the same role everywhere. The core of agile coaching is always mandatory.
+- The choice of electives lets a role be fitted to the local need. Two people in the same role can start from different strengths.
+- A person in a role has a path to follow before the next step: from the entry profile to the full profile.
+
+A step to the next role is still calculated from full profile to full profile. The share and the rounding are set in `rules.csv`.
+
+### 8.4 The ladder
 
 **No level falls from left to right.** A person who moves up keeps what they could do. If a skill is used less in a higher role, its emphasis falls and its level stays.
 
@@ -229,7 +257,7 @@ A step is made in two moves: first acquire the skills, then show them at the lar
 
 **Map.** The map is a grid of areas against roles. For each role and area it shows what the person can do, what they are seen doing and at what reach, and what it achieves.
 
-**Balance.** The size of a step is the sum of its level, reach, pillar and choice increases plus the number of skills added. A step less than half the size of the largest is flagged. The flag is a rule of thumb and asks for a second look; it does not prove a fault.
+**Balance.** The size of a step is the sum of its level, reach, pillar and choice increases plus the number of skills added. It is shown in three parts: the skill needed to enter (the mandatory areas, the chosen electives, the second pillar and the methods asked on entry), the reach confirmed in the role, and what is raised inside the role (the remaining electives and methods). The first part is a range, because it depends on which electives are chosen. A step less than half the size of the largest is flagged. The flag is a rule of thumb and asks for a second look; it does not prove a fault.
 
 **Job market.** Each area is marked as asked for, paid for or not named, from the evidence collected: the skills named in job adverts for the matching titles, the tiers of credentials on offer, and the order of pay. The evidence so far is small (tens of UK adverts per title), so the marks are indications.
 
@@ -316,16 +344,17 @@ The pilot runs all ten stages on two capability areas (facilitation, change and 
 | `role_attributes.csv`, `role_side.csv` | The role side of each role |
 | `phases.csv` | The work cycle |
 | `areas.csv`, `area_phases.csv` | Capability areas and the phases each one has |
-| `skills.csv` | Skills, with area, phase, core or supporting, and the reach from which they apply |
+| `skills.csv` | Skills, with area, phase, core or supporting, the reach from which they apply, and a cap where there is one |
 | `levels.csv` | The general meaning of levels 1 to 5 |
 | `area_levels.csv` | The three statements for each level of each area |
 | `reach.csv`, `area_reach.csv` | The reach steps, what they mean in each area, and the minimum level for each |
 | `pillars.csv`, `pillar_levels.csv` | The second pillars and their levels |
 | `distinction.csv` | What level 5 requires |
 | `roles.csv` | The four roles in ladder order |
-| `role_profiles.csv`, `skill_levels.csv` | Each role's entry level, confirmation reach and emphasis per area; its level per skill |
+| `role_profiles.csv`, `skill_levels.csv` | Each role's full-profile level, confirmation reach and emphasis per area, and whether the area is mandatory or elective; its level per skill |
+| `rules.csv` | The share of elective areas needed on entry |
 | `role_outcomes.csv` | The outcomes that confirm each role in each area |
-| `role_choices.csv` | Each role's second pillar and other choice requirements |
+| `role_choices.csv` | Each role's second pillar and other choice requirements, with the number asked on entry |
 | `board_ladder.csv` | The workshop board's step items and what each maps to |
 | `assertions.csv` | Decisions written as checks |
 | `market.csv` | Market evidence per area |
@@ -346,13 +375,15 @@ The build stops with an error if any of these fails:
 5. Every skill belongs to one area and one phase of that area.
 6. Every level of every area has all three statements.
 7. No role is given a reach that its skill level cannot sustain.
-8. No role requires level 5.
+8. No role requires level 5, and no role requires a capped skill above its cap.
 9. Every role has both gates in every area.
 10. Every choice requirement can be met.
 11. No level, reach or pillar falls from left to right.
 12. Each area's level agrees with its skills under the roll-up rule.
 13. Every board item is matched to a change in the model or waits for a named area.
 14. Every decision check holds.
+15. Every area is marked mandatory or elective for every role; the first role has no electives; every later role has at least one mandatory area.
+16. The number of methods asked on entry is not above the full number and not below the number of the role before.
 
 ## 14. Basis tags and changes
 

@@ -102,6 +102,16 @@ The review of the first pilot changed the structure. These decisions were taken 
 | How is a capability structured inside? | Along a work cycle: see the problem, define the purpose with the client, design, lead, implement. A capability with a shorter cycle merges phases; facilitation has three. |
 | What is the system map for? | It is a thinking aid that covers the whole model at concept level. Directions, strengths and leverage points rest on common sense and widely shared views, not on measurement. |
 
+The review of batch 2 of the full model made the first step easier to take. These decisions were taken on 3 December 2026 and are built into version 0.3 of the methodology.
+
+| Question | Decision |
+|---|---|
+| Is a role entered in full? | No. Each role has an entry profile and a full profile. The way from the first to the second is the development inside the role. This applies to every step. |
+| What is fixed and what is chosen? | Each capability area is mandatory or elective for each role. On entry the mandatory areas are needed in full, plus half of the elective areas, chosen to fit the local situation. The other electives start at the level of the role before and are raised inside the role. |
+| What is mandatory for the Agile Team Coach? | Facilitation at an advanced level; team development and delivery in full; coaching, and mentoring of other practitioners, at a medium level. The other areas are elective. |
+| How much teaching? | Basic to intermediate. Teaching skills are capped at level 3 for every role; more belongs to a professional trainer. |
+| Second pillar and methods? | The second pillar is needed on entry. Of the further methods, one fewer is asked on entry than the full profile holds. |
+
 ## What is in this repository
 
 | File or folder | What it is |
