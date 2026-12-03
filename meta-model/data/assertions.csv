@@ -8,3 +8,6 @@ A6,A Scrum Master serves one to three teams,SM,FAC:reach,le,2,Research
 A7,The Scrum Master role is bound to Scrum,SM,METHODS:k,eq,0,Research
 A8,The Agile Team Coach's second pillar is depth in its own business area,ATC,PILLAR:restricted_to,eq,DOMAIN,Role brief
 A9,The Enterprise Agile Coach role can be held at level 4,EAC,TRN:level,le,4,Decision of 2 December 2026
+A10,"The Agile Team Coach answers for the predictability of its teams' delivery, so it enters delivery and project management at level 3 or above",ATC,DEL:level,ge,3,Decision of 2 December 2026
+A11,Delivery and project management is a core part of the Agile Team Coach role,ATC,DEL:emphasis,eq,core,Decision of 2 December 2026
+A12,"The Agile Team Coach designs custom ways of working for its teams, so it enters ways-of-working design at level 3 or above",ATC,WOW:level,ge,3,Role brief

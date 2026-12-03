@@ -19,3 +19,19 @@ SM,TEA,The team has been taught the practices it uses.,Team members can explain 
 ATC,TEA,"Its teams have been taught the methods they use, and its team facilitators are mentored.",A community of practice across its teams meets and shares without the coach running it.,6 months,proposed
 AC,TEA,"The Scrum Masters and team coaches of the programme or department are mentored towards agreed goals, and a learning programme runs.",People it has mentored move up a role or take on a larger reach.,12 months,proposed
 EAC,TEA,The business unit has a learning programme for its agile roles and its leaders.,The programme is run by the organisation's own people.,12 months,proposed
+SM,ALP,"The team's Scrum roles, events and artefacts work as intended.",The team delivers a usable increment in every sprint and adapts its plan.,6 months,proposed
+ATC,ALP,Each of its teams has a method set up that suits its kind of work.,Its teams use their methods for their purpose and not as ritual.,6 months,proposed
+AC,ALP,Methods across the programme or department are set up to work together.,Scrum Masters and coaches it guides run their methods well.,12 months,proposed
+EAC,ALP,The business unit's methods and its scaling approach are chosen and set up deliberately.,Teams and programmes across the business unit deliver in regular cycles.,12 months,proposed
+SM,WOW,The team's working agreements are written and current.,The team adjusts its practices when they get in the way.,6 months,proposed
+ATC,WOW,"Each of its teams has a way of working designed for its kind of work, and the ways fit together across the group.","Its teams plan and deliver together, and their measures improve after changes.",6 months,proposed
+AC,WOW,Ways of working across the programme or department fit together and fit the organisation's governance.,Ways of working designed by the people it guides hold up in use.,12 months,proposed
+EAC,WOW,The business unit has standards for ways of working that leave teams room to fit their work.,Teams across the business unit work in ways that fit their work and still plan together.,12 months,proposed
+SM,DEL,"The team has a plan for each cycle, and its risks and dependencies are written down with owners.",The team delivers what it planned in most cycles.,6 months,proposed
+ATC,DEL,"Each of its teams has a sound plan and a current forecast, and risks and dependencies across the teams are visible to their managers.","Its teams' forecasts hold, and late surprises are rare.",6 months,proposed
+AC,DEL,"Planning, forecasting and reporting across the programme or department work as one, designed with its managers.",Delivery and project managers it has coached plan and forecast soundly.,12 months,proposed
+EAC,DEL,Portfolio planning and funding in the business unit work with agile delivery.,The business unit's delivery is predictable enough for its leaders to plan on.,12 months,proposed
+SM,MEA,"The team's flow measures are visible, and its retrospectives produce actions.","The team completes most of its improvement actions, and its flow improves.",6 months,proposed
+ATC,MEA,"Its teams share a small set of measures, and each has an agreed improvement goal.","Measures improve across its teams, and their managers read them without ranking the teams.",6 months,proposed
+AC,MEA,Measurement across the programme or department shows where value is held up.,People it guides use measures to decide where to work.,12 months,proposed
+EAC,MEA,The business unit measures the flow of value across its teams.,Leaders decide on evidence of flow and value.,12 months,proposed

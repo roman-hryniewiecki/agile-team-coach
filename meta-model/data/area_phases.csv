@@ -19,3 +19,20 @@ TEA,DEFINE,Work out what people need to learn,SEE,Agreed learning goals
 TEA,DESIGN,Design the learning,,"A session or programme design, built on practice"
 TEA,LEAD,Teach and mentor,,Learning delivered and people mentored
 TEA,IMPLEMENT,Make the learning stick,,"People using what they learned, and a community that keeps the learning going"
+ALP,DESIGN,Set the method up,DEFINE,"A method set up for the team, with its roles, events and artefacts"
+ALP,LEAD,Run it with the team,,The method's practices carried out with the team
+ALP,IMPLEMENT,Keep it true to its purpose,,A method that is used for its purpose and not as ritual
+WOW,SEE,See how the work really flows,,A diagnosis of the team's work and its surroundings
+WOW,DEFINE,Agree what the way of working must achieve,,Agreed aims and limits for the way of working
+WOW,DESIGN,Compose the way of working,,A way of working assembled from known practices
+WOW,LEAD,Try it with the team,,"The way of working in use as an experiment, with its agreements written down"
+WOW,IMPLEMENT,Check that it works and keep it working,,"Evidence that it delivers, and a process kept simple"
+DEL,SEE,See what could stop delivery,,"Risks, issues and dependencies made visible, each with an owner"
+DEL,DEFINE,Agree what is to be delivered and how it is steered,,A chosen approach and a roadmap
+DEL,DESIGN,Plan and forecast,,"A plan that fits capacity, and a forecast with its confidence stated"
+DEL,LEAD,Steer delivery with the teams and their managers,,"Delivery steered, and governance kept informed"
+DEL,IMPLEMENT,See delivery through into use,,The result in live use
+MEA,SEE,See how the work flows and what it achieves,,"Measures of flow, delivery, value and team health"
+MEA,DEFINE,Agree what to improve,,An improvement goal and the measure that will show it
+MEA,LEAD,Improve with the team,DESIGN,Improvement actions carried out
+MEA,IMPLEMENT,Check that the improvement held,,"Evidence of what changed, including what the coaching changed"

@@ -107,6 +107,7 @@ market = read("market.csv")
 role_attrs = by_order(read("role_attributes.csv"))
 role_side = read("role_side.csv")
 index_skills = read("index_skills.csv")
+methods = read("methods.csv")
 map_vars = read("map_variables.csv")
 map_links = read("map_links.csv")
 map_loops = read("map_loops.csv")
@@ -266,7 +267,7 @@ for iid in INDEX_IDS:
 for r in index_skills:
     if r["index_id"] not in INDEX_IDS:
         err(f"index_skills.csv: {r['index_id']} is not a skill of the Skills index")
-    if r["lands_as"] not in ("area", "reach", "pillar", "later"):
+    if r["lands_as"] not in ("area", "reach", "pillar", "derived", "later"):
         err(f"index_skills.csv: {r['index_id']} has unknown placement '{r['lands_as']}'")
     if r["lands_as"] in ("area", "reach") and r["target"] not in AREA:
         err(f"index_skills.csv: {r['index_id']} points to unknown area {r['target']}")
@@ -285,6 +286,21 @@ for sk in skills:
 for r in index_skills:
     if r["lands_as"] == "area" and r["index_id"] not in USED_INDEX:
         err(f"index_skills.csv: {r['index_id']} is placed in {r['target']} but no skill there cites it")
+
+# the methods list: the requirement is a count over it
+unique(methods, ["method_id"], "methods.csv")
+FURTHER = [m for m in methods if m["family"] == "further"]
+SCALING = [m for m in FURTHER if m["scaling"] == "yes"]
+for m in methods:
+    if m["family"] not in ("scrum", "further"):
+        err(f"methods.csv: {m['method_id']} has unknown family {m['family']}")
+for r in role_choices:
+    if r["choice"] == "METHODS":
+        if num(r["n"], "role_choices.csv") != len(FURTHER):
+            err(f"{r['role_id']} METHODS: says {r['n']} further methods to choose from, but methods.csv lists {len(FURTHER)}")
+        ms = num(r["min_scaling"] or "0", "role_choices.csv")
+        if ms > len(SCALING) or ms > num(r["k"], "role_choices.csv"):
+            err(f"{r['role_id']} METHODS: asks for {ms} scaling frameworks, which cannot be met")
 
 # ----------------------------------------------------------------------------
 # Check 2c: the role side is complete
@@ -619,7 +635,7 @@ CHECKS = [
     "No role is given a reach that its skill level cannot sustain",
     "No role requires level 5",
     "Every role has both gates in every area",
-    "Every choice requirement can be met",
+    "Every choice requirement can be met, and the methods requirement matches the methods list",
     "No level, reach or pillar falls from left to right",
     "Each area's level agrees with its skills under the roll-up rule",
     "Every board item is matched to a change in the model or waits for a named area",
@@ -727,6 +743,12 @@ def build_markdown():
     rows = [[p["name"]] + [PL[(p["pillar_id"], n)]["description"] for n in range(1, PILLAR_TOP + 1)] for p in pillars]
     add(md_table(["Pillar"] + [f"P{n}" for n in range(1, PILLAR_TOP + 1)], rows) + "\n")
 
+    add("### Methods\n")
+    add("Methods mastered is a count: the methods a person holds at level 3 or above. Scrum and its popular variants count as one. "
+        f"A role asks for a number of the {len(FURTHER)} further methods, of the coach's own choice.\n")
+    add(md_table(["Method", "Counts as", "Scaling framework", "Note"],
+                 [[m["name"], "Scrum" if m["family"] == "scrum" else "A further method", m["scaling"], m["note"]] for m in methods]) + "\n")
+
     add("## 7. Role profiles\n")
     add("A profile states the minimum needed to hold the role. Every role has two gates.\n")
     add("### Entry gate: demonstrated skill\n")
@@ -804,9 +826,17 @@ def build_markdown():
     for r in index_skills:
         kinds_of[r["lands_as"]] += 1
     add(f"Of the {len(index_skills)} skills in the Skills index, {kinds_of['area']} are placed in a capability area, {kinds_of['reach']} "
-        f"became a reach step, {kinds_of['pillar']} moved to the second pillar, and {kinds_of['later']} wait for areas that are not built yet.\n")
-    rows = [[r["index_id"], "Reach step of " + AREA[r["target"]]["name"] if r["lands_as"] == "reach" else "Second pillar: " + PILLAR[r["target"]]["name"], r["note"]]
-            for r in index_skills if r["lands_as"] in ("reach", "pillar")]
+        f"became a reach step, {kinds_of['pillar']} moved to the second pillar, {kinds_of['derived']} became a count, "
+        f"and {kinds_of['later']} wait for areas that are not built yet.\n")
+
+    def where(r):
+        if r["lands_as"] == "reach":
+            return "Reach step of " + AREA[r["target"]]["name"]
+        if r["lands_as"] == "pillar":
+            return "Second pillar: " + PILLAR[r["target"]]["name"]
+        return "The methods count"
+
+    rows = [[r["index_id"], where(r), r["note"]] for r in index_skills if r["lands_as"] in ("reach", "pillar", "derived")]
     add(md_table(["Index skill", "Where it lands", "Note"], rows) + "\n")
     waiting = defaultdict(list)
     for r in index_skills:
@@ -925,6 +955,8 @@ def build_xlsx():
     sheet("Index skills", ["Index skill", "Lands as", "Target", "Note"],
           [[r["index_id"], r["lands_as"], AREA[r["target"]]["name"] if r["target"] in AREA else (PILLAR[r["target"]]["name"] if r["target"] in PILLAR else r["target"]), r["note"]]
            for r in index_skills])
+    sheet("Methods", ["Method", "Counts as", "Scaling framework", "Note"],
+          [[m["name"], "Scrum" if m["family"] == "scrum" else "A further method", m["scaling"], m["note"]] for m in methods])
     sheet("Work cycle", ["Area", "Phase", "Phase in this area", "Also covers", "Output"],
           [[AREA[p["area_id"]]["name"], PHASE[p["phase_id"]]["name"], p["name_in_area"],
             PHASE[p["merges"]]["name"] if p["merges"] else "", p["output"]] for a in AREA_IDS for p in AREA_PHASES[a]])
@@ -1138,7 +1170,7 @@ th.role { color: #fff; font-size: 8pt; }
             b.append(f'<tr><td>{E(s["name"])}</td>' + "".join(f'<td class="c">{SL.get((s["skill_id"], r), "&ndash;")}</td>' for r in ROLE_IDS) + "</tr>")
         b.append("</table>" + foot("A dash means the skill does not yet apply at the role's reach") + "</div>")
         parts.append("".join(b))
-    (VIEWS / "area-pages.html").write_text(document("Capability areas", css, "".join(parts), 0.7), encoding="utf-8")
+    (VIEWS / "area-pages.html").write_text(document("Capability areas", css, "".join(parts), 0.65), encoding="utf-8")
 
 
 def build_ladder():

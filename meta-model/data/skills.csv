@@ -29,6 +29,43 @@ TEA-LEAD-2,TEA,LEAD,Mentoring a person,core,,GLE-01,
 TEA-LEAD-3,TEA,LEAD,Teaching where AI fits the work,supporting,,AIX-07,
 TEA-IMP-1,TEA,IMPLEMENT,Following up so that what was learned is used,supporting,,GLE-02,
 TEA-IMP-2,TEA,IMPLEMENT,Building a community of practice,core,3,GLE-03,Has no meaning for a single team.
+ALP-DES-1,ALP,DESIGN,Setting a method up for a team,core,,ALP-02;ALP-03,
+ALP-DES-2,ALP,DESIGN,Lean thinking: seeing waste and flow,supporting,,ALP-01,
+ALP-LEAD-1,ALP,LEAD,Running a method's practices with a team,core,,ALP-02;ALP-03,
+ALP-LEAD-2,ALP,LEAD,"Using work-management tools, including their AI features",supporting,,ALP-06;AIX-02,
+ALP-LEAD-3,ALP,LEAD,Working inside a scaling framework,supporting,3,ALP-05,Has no meaning for a single team.
+ALP-IMP-1,ALP,IMPLEMENT,Keeping a method true to its purpose,core,,ALP-02,
+WOW-SEE-1,WOW,SEE,Diagnosing the context of a team's work,core,,WOW-01,
+WOW-SEE-2,WOW,SEE,Recognising ways of working that do not work,supporting,,WOW-06,
+WOW-DEF-1,WOW,DEFINE,Agreeing what the way of working must achieve,core,,,No matching skill in the Skills index.
+WOW-DES-1,WOW,DESIGN,Composing a way of working from known practices,core,,WOW-02,
+WOW-DES-2,WOW,DESIGN,Applying a framework's own tailoring rules,supporting,,WOW-03,
+WOW-DES-3,WOW,DESIGN,Fitting ways of working together across teams,core,3,,Has no meaning for a single team. No matching skill in the Skills index.
+WOW-DES-4,WOW,DESIGN,Setting standards for ways of working,core,5,,Needed once a whole business unit is covered. No matching skill in the Skills index.
+WOW-LEAD-1,WOW,LEAD,Introducing a change as an experiment,core,,WOW-04,
+WOW-LEAD-2,WOW,LEAD,Writing down policies and working agreements,supporting,,WOW-05,
+WOW-IMP-1,WOW,IMPLEMENT,Checking that the way of working delivers,core,,WOW-07,
+WOW-IMP-2,WOW,IMPLEMENT,Keeping a process simple and working,supporting,,WOW-08,
+DEL-SEE-1,DEL,SEE,Managing risks and issues,core,,DEL-04,
+DEL-SEE-2,DEL,SEE,Managing dependencies,core,,DEL-05,
+DEL-DEF-1,DEL,DEFINE,"Choosing a predictive, agile or hybrid approach",core,,DEL-01,
+DEL-DEF-2,DEL,DEFINE,Roadmapping,supporting,,DEL-06,
+DEL-DEF-3,DEL,DEFINE,Speaking the language of project management standards,supporting,,DEL-02;DEL-03,
+DEL-DES-1,DEL,DESIGN,Release and capacity planning,core,,DEL-08,
+DEL-DES-2,DEL,DESIGN,Forecasting with probabilities,core,,DEL-07,
+DEL-LEAD-1,DEL,LEAD,Reporting to governance,core,,DEL-10,
+DEL-LEAD-2,DEL,LEAD,Tracking budget and cost,supporting,4,DEL-09,Needed once delivery is steered for a programme or department.
+DEL-LEAD-3,DEL,LEAD,Portfolio planning and funding,core,5,DEL-12,Needed once a business unit's work is planned as a whole.
+DEL-IMP-1,DEL,IMPLEMENT,Seeing delivery through into live use,supporting,,DEL-11,
+MEA-SEE-1,MEA,SEE,Measuring flow,core,,MEA-02,
+MEA-SEE-2,MEA,SEE,Measuring software delivery performance,supporting,,MEA-03;AIX-04,
+MEA-SEE-3,MEA,SEE,Measuring value,supporting,,MEA-04,
+MEA-SEE-4,MEA,SEE,Assessing team health,supporting,,MEA-06,
+MEA-SEE-5,MEA,SEE,Mapping a value stream across teams,core,4,MEA-05,Has no meaning below a team of teams.
+MEA-SEE-6,MEA,SEE,Analysing delivery data with AI,supporting,,AIX-06,
+MEA-DEF-1,MEA,DEFINE,Agreeing what to improve and how it will be measured,core,,MEA-01,
+MEA-LEAD-1,MEA,LEAD,Leading continuous improvement,core,,MEA-01,
+MEA-IMP-1,MEA,IMPLEMENT,Showing what the coaching changed,supporting,,MEA-07,
 TRN-SEE-1,TRN,SEE,Seeing the problem in the system,core,,ORG-01,
 TRN-DEF-1,TRN,DEFINE,Defining the purpose of a change with its owners,core,,ORG-04,
 TRN-DES-1,TRN,DESIGN,Designing the approach and roadmap of a change,core,,ORG-04,

@@ -1,0 +1,13 @@
+method_id,name,family,scaling,note
+SCRUM,Scrum and its popular variants,scrum,no,Includes Scrumban and Nexus. Counts as one.
+KANBAN,Kanban,further,no,The Kanban Method and the Kanban Guide count as one.
+XP,Extreme Programming,further,no,
+LEAN,Lean software development,further,no,
+SAFE,SAFe,further,yes,
+LESS,LeSS,further,yes,
+SAS,Scrum@Scale,further,yes,
+FL,Flight Levels,further,yes,A coordination model across teams.
+DA,Disciplined Agile,further,no,
+SHAPEUP,Shape Up,further,no,
+FAST,FAST Agile,further,no,
+AGILEPM,DSDM and AgilePM,further,no,

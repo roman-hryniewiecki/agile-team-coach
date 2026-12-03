@@ -3,4 +3,8 @@ FAC,1,Facilitation,Designing and guiding group processes so that a group reaches
 COA,2,Coaching,"Helping a person or a group find their own way forward, without giving them the answer.",The size of the system that the people being coached are responsible for.,COA,derived
 TDV,3,Team development,Helping a team become able to run and improve itself.,The number of teams whose development the person works on at one time.,SRV,derived
 TEA,4,Teaching and mentoring,Helping people learn: teaching what they need to know and passing on experience.,The number of people and teams the learning is for.,GLE,derived
+ALP,5,Agile and lean practice,Knowing agile and lean methods and running them with teams as they are meant to work.,"The number of teams, and the kinds of work, the methods are run for.",ALP,derived
+WOW,6,Ways-of-working design,"Working out a way of working that fits a team's work and its surroundings, and changing it as it is learned what works.","The number of teams whose ways of working are designed, and how far they must fit together.",WOW,derived
+DEL,7,Delivery and project management,"Planning, forecasting and steering delivery, and connecting agile delivery with project management.",The number of teams whose delivery is planned and forecast together.,DEL,derived
+MEA,8,Measurement and improvement,"Measuring how work flows and what it achieves, and using the measures to improve.",The number of teams whose work is measured and improved together.,MEA,derived
 TRN,9,Change and transformation,"Contributing to, leading and designing changes to how an organisation works.",The size of the organisation that is being changed.,ORG,derived

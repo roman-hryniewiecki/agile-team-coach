@@ -19,3 +19,19 @@ SM,TEA,2,1,regular,derived,Skills index baselines are working in teaching and pr
 ATC,TEA,3,3,regular,proposed,Teaches its teams the methods they use and mentors the team facilitators.
 AC,TEA,4,4,core,board,The board adds Scrum Master coach and mentor at step 2.
 EAC,TEA,4,5,regular,derived,Skills index baselines are expert in mentoring and practitioner in designing learning programmes.
+SM,ALP,3,1,core,derived,Skills index baseline is expert in Scrum. The role is bound to one method; breadth is counted separately under methods.
+ATC,ALP,4,3,core,board,"The board adds three or more agile frameworks at step 1. The role brief: any agile framework, method or tool."
+AC,ALP,4,4,regular,derived,Skills index baseline is expert.
+EAC,ALP,4,5,regular,derived,Skills index baseline is expert.
+SM,WOW,2,1,regular,derived,Skills index baseline is working: adapts practice inside Scrum.
+ATC,WOW,3,3,core,decided,Role brief: able to create custom ways of working for its teams that work for the wider business.
+AC,WOW,4,4,core,derived,Skills index baseline is practitioner to expert.
+EAC,WOW,4,5,regular,derived,Skills index baseline is expert.
+SM,DEL,2,1,regular,derived,Skills index baseline is working. The Scrum Master is explicitly not a project manager.
+ATC,DEL,3,3,core,decided,"Bridges agile and project management, and answers for the predictability of its teams' delivery. The board adds agile project management at step 1."
+AC,DEL,4,4,regular,derived,Has no delivery accountability; coaches the people who plan and forecast.
+EAC,DEL,4,5,regular,derived,Skills index baseline is practitioner to expert at portfolio level.
+SM,MEA,3,1,core,derived,Skills index baselines are practitioner in continuous improvement and flow measures.
+ATC,MEA,4,3,core,proposed,Measures across five to six teams and has to show its own contribution.
+AC,MEA,4,4,regular,derived,Skills index baseline is expert in continuous improvement and flow measures.
+EAC,MEA,4,5,regular,derived,Skills index baseline is practitioner to expert at value-stream level.
