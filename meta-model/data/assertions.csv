@@ -20,3 +20,5 @@ A18,Coaching for the Agile Team Coach is at a medium level,ATC,COA:level,eq,3,De
 A19,"Mentoring is mandatory on entry to the Agile Team Coach role, at a medium level",ATC,TEA:requirement,eq,mandatory,Decision of 3 December 2026
 A20,Mentoring for the Agile Team Coach is at a medium level,ATC,TEA:level,eq,3,Decision of 3 December 2026
 A21,One further method is enough to enter the Agile Team Coach role; the second is added inside the role,ATC,METHODS:k_entry,eq,1,Decision of 3 December 2026
+A22,"The Agile Team Coach partners with first-line and middle managers, not senior leadership, so its leadership work is confirmed at a group of four to six teams",ATC,LDR:reach,eq,3,Role brief
+A23,"The Agile Team Coach is not limited to product management as Scrum sees it, so it enters product and value at level 3 or above",ATC,PRD:level,ge,3,Role brief

@@ -74,3 +74,34 @@ TRN-DES-3,TRN,DESIGN,Designing a target operating model,core,5,,ORG-05,Needed on
 TRN-LEAD-1,TRN,LEAD,Leading the people who carry out a change,core,,,,No matching skill in the Skills index.
 TRN-LEAD-2,TRN,LEAD,Working with senior leaders as sponsors of a change,core,5,,,Needed once the change is owned by senior leaders. No matching skill in the Skills index.
 TRN-IMP-1,TRN,IMPLEMENT,Implementing through experiments and making the change last,core,,,ORG-03,
+LDR-SEE-1,LDR,SEE,Reading who has a stake and how decisions are made,core,,,SRV-06,
+LDR-SEE-2,LDR,SEE,Recognising management and leadership styles and what fits a situation,supporting,,,,"Workshop board, step 3: management and leadership styles. No matching skill in the Skills index."
+LDR-DEF-1,LDR,DEFINE,Agreeing with managers what they and the teams decide,core,,,ORG-07,
+LDR-DEF-2,LDR,DEFINE,Creating a shared purpose and direction,supporting,,,,"Agile Coaching Growth Wheel, Leading: Visionary. No matching skill in the Skills index."
+LDR-LEAD-1,LDR,LEAD,Influencing without authority,core,,,SRV-08,
+LDR-LEAD-2,LDR,LEAD,Leading by example,core,,,SRV-09,
+LDR-LEAD-3,LDR,LEAD,Managing relationships with stakeholders,supporting,,,SRV-06,
+LDR-LEAD-4,LDR,LEAD,Communicating between technical and non-technical people,supporting,,,SRV-07,
+LDR-LEAD-5,LDR,LEAD,Leading a team or chapter of practitioners,supporting,4,,,"Workshop board, axes of development: leading teams and chapters of agile practitioners. Applies once there are other practitioners to lead. No matching skill in the Skills index."
+LDR-IMP-1,LDR,IMPLEMENT,Helping managers change their role,core,,,ORG-07,
+LDR-IMP-2,LDR,IMPLEMENT,Developing leaders together with senior leaders and the people functions,supporting,4,,ORG-08,Applies once there is a management team to work with.
+ADV-SEE-1,ADV,SEE,Understanding the client's goals and constraints,core,,,ADV-01,
+ADV-SEE-2,ADV,SEE,"Entering an organisation: its sponsors, its stakeholders and its case for change",core,4,,ADV-02,Has no meaning below a programme or department.
+ADV-DEF-1,ADV,DEFINE,"Agreeing the goals, scope and limits of the advice",core,,,ADV-02,
+ADV-DES-1,ADV,DESIGN,Assessing the gap between the current state and the wanted state,core,,,ADV-02,
+ADV-DES-2,ADV,DESIGN,Setting out options with their reasons and assumptions,core,,,ADV-01,
+ADV-DES-3,ADV,DESIGN,Using published assessment instruments and maturity models,supporting,,,ADV-02,
+ADV-LEAD-1,ADV,LEAD,Giving advice from one's own experience and leaving the choice with the client,core,,,ADV-01,
+ADV-LEAD-2,ADV,LEAD,"Saying what must be said, with respect",supporting,,,,"Agile Coaching Growth Wheel, Advising: a truth teller who challenges false assumptions. No matching skill in the Skills index."
+ADV-LEAD-3,ADV,LEAD,Advising senior leaders in the terms of the business,core,5,,ADV-01,Needed once the clients are the leaders of a business unit.
+ADV-IMP-1,ADV,IMPLEMENT,Checking whether the advice helped,supporting,,,,No matching skill in the Skills index.
+PRD-SEE-1,PRD,SEE,Knowing how product work is organised,supporting,,,PRD-01,Covers product ownership as Scrum sees it and the wider product operating model.
+PRD-SEE-2,PRD,SEE,Testing value before building,supporting,,,PRD-02,
+PRD-DEF-1,PRD,DEFINE,Setting goals with measurable results,core,,,PRD-03,
+PRD-DEF-2,PRD,DEFINE,Aligning goals across teams,core,3,,PRD-03,Has no meaning below a group of teams.
+PRD-DEF-3,PRD,DEFINE,"Linking strategy, portfolio and team goals",core,5,,PRD-03,"Needed once a business unit's goals are set as a whole. Workshop board, axes of development: goal systems and other organisational frameworks beyond agile."
+PRD-DES-1,PRD,DESIGN,Backlog management and prioritisation,core,,,PRD-04,
+PRD-DES-2,PRD,DESIGN,Slicing work and story mapping,supporting,,,PRD-04,
+PRD-LEAD-1,PRD,LEAD,Helping Product Owners and product managers in their role,core,,,,"Workshop board, axes of development: coaching agile product management. No matching skill in the Skills index."
+TRN-DES-4,TRN,DESIGN,Designing team structures and how teams interact,supporting,3,,ORG-06,Has no meaning below a group of teams.
+TRN-DES-5,TRN,DESIGN,Knowing operating models for the adoption of AI,supporting,4,,AIX-08,Applies at the level of a programme or department and above.

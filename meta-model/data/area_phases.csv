@@ -36,3 +36,16 @@ MEA,SEE,See how the work flows and what it achieves,,"Measures of flow, delivery
 MEA,DEFINE,Agree what to improve,,An improvement goal and the measure that will show it
 MEA,LEAD,Improve with the team,DESIGN,Improvement actions carried out
 MEA,IMPLEMENT,Check that the improvement held,,"Evidence of what changed, including what the coaching changed"
+LDR,SEE,See who has a stake and how decisions are made,,"A picture of the stakeholders, what they need and who decides what"
+LDR,DEFINE,Agree a direction with the people who manage and lead,,"A shared purpose, and an agreement on what managers decide and what teams decide"
+LDR,LEAD,Lead without authority,DESIGN,People acting towards the shared direction without being told to
+LDR,IMPLEMENT,Grow leadership in others,,Managers and leaders who lead in the new way without the coach
+ADV,SEE,See who the client is and what they face,,"A named client, and an understanding of their goals and constraints"
+ADV,DEFINE,Agree what the advice is for,,"Agreed goals, scope and limits of the advice"
+ADV,DESIGN,Work out the advice,,"An assessment of the situation, and options with their reasons and assumptions"
+ADV,LEAD,Give the advice,,"Advice given clearly, with the choice left to the client"
+ADV,IMPLEMENT,Follow it through,,"The client acting on a decision of their own, and able to go on without the adviser"
+PRD,SEE,See what is valuable,,"An understanding of the users, of what is valuable and of how product work is organised"
+PRD,DEFINE,Set goals,,"Goals with measurable results, linked from strategy to teams"
+PRD,DESIGN,Shape and order the work,,"A backlog that is sliced, ordered and understood"
+PRD,LEAD,Work with the people who own the product,IMPLEMENT,Product Owners and product managers who decide well on their own

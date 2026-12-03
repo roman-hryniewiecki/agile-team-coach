@@ -5,10 +5,10 @@ Workshop board,Role ladder step 1,Coaching skills,,Capability,Coaching area,plac
 Workshop board,Role ladder step 1,3+ agile frameworks,,Capability,Methods requirement: at least two further methods,placed
 Workshop board,Role ladder step 1,Agile project management,,Capability,Delivery and project management area,placed
 Workshop board,Role ladder step 1,Agile transformations basics,,Capability,"Change and transformation, level 2",placed
-Workshop board,Role ladder step 1,Agile leadership basics,,Capability,Leadership area,later
+Workshop board,Role ladder step 1,Agile leadership basics,,Capability,"Leadership and management area, level 3",placed
 Workshop board,Role ladder step 1,Multi-team Workshop design and Facilitation,,Capability,Facilitation: the skill of designing multi-team and multi-session events,placed
 Workshop board,Role ladder step 1,4+ teams,,Situation,Reach R3: a group of four to six teams,placed
-Workshop board,Role ladder step 2,Agile management,,Capability,Leadership and management area,later
+Workshop board,Role ladder step 2,Agile management,,Capability,"Leadership and management area: the reach of a management team, with the skills of leading practitioners and developing leaders",placed
 Workshop board,Role ladder step 2,advanced coaching skills,,Capability,Coaching area,placed
 Workshop board,Role ladder step 2,Agile transformations advanced,,Capability,"Change and transformation, level 3",placed
 Workshop board,Role ladder step 2,Scrum Master Coach/Mentor,,Role,Role side: the Agile Coach answers for the growth of practitioners. Teaching and mentoring area,placed
@@ -16,7 +16,7 @@ Workshop board,Role ladder step 3,Designing and leading Agile transformations ad
 Workshop board,Role ladder step 3,All popular agile methods,,Capability,Methods requirement: at least six further methods,placed
 Workshop board,Role ladder step 3,Advanced coaching skills,,Capability,Coaching area,placed
 Workshop board,Role ladder step 3,Enterprise architecture,,Capability,Technical and architecture area,later
-Workshop board,Role ladder step 3,management andleadership styles,,Capability,Leadership and management area,later
+Workshop board,Role ladder step 3,management andleadership styles,,Capability,"Leadership and management area, level 4: the skill of recognising management and leadership styles",placed
 Workshop board,Adapt the organization or adapt the framework,Adapt the organization or adapt the framework,,Capability,Ways-of-working design area: diagnosing what to adapt,placed
 Workshop board,Adapt the organization or adapt the framework,Adapting organization,,Capability,Change and transformation,placed
 Workshop board,Adapt the organization or adapt the framework,Adapting the framework,,Capability,Ways-of-working design area,placed
@@ -31,11 +31,11 @@ Workshop board,Axes of development,More coaching skills,,Capability,Coaching are
 Workshop board,Axes of development,More and more transformations,,Performance,Track record: the record of past performance,placed
 Workshop board,Axes of development,more and more business acumen,,Person,Second pillar: domain or industry mastery,placed
 Workshop board,Axes of development,Also predictive project management and agile variants of it,,Capability,Delivery and project management area,placed
-Workshop board,Axes of development,Goals systems and other organizational frameworks beyond agile,,Capability,Product and goal-setting area,later
+Workshop board,Axes of development,Goals systems and other organizational frameworks beyond agile,,Capability,Product and value area: the skills of setting and linking goals,placed
 Workshop board,Axes of development,Mentoring other agile practiioners,,Role,Role side: the Agile Coach answers for the growth of practitioners. Teaching and mentoring area,placed
-Workshop board,Axes of development,Coaching agile product management,,Role,Who the role serves: product people,later
+Workshop board,Axes of development,Coaching agile product management,,Capability,Product and value area: the skill of helping Product Owners and product managers in their role,placed
 Workshop board,Axes of development,Working with non-agile teams and program and portofolio levels,,Situation,Kind of work and level of operation,later
-Workshop board,Axes of development,Leading teams and chapters of agile practitioners,,Role,What the role answers for: responsibility for other practitioners. It also builds leadership standing,later
+Workshop board,Axes of development,Leading teams and chapters of agile practitioners,,Capability,"Leadership and management area: the skill of leading a team or chapter of practitioners, from reach R4",placed
 Workshop board,Axes of development,Coaching higher and higher in ranks,,Situation,Coaching reach: who is coached,placed
 Workshop board,Axes of development,Bigger and more coplex orgs,,Situation,Reach,placed
 Workshop board,Axes of development,Developing organizational agile muscles,,Outcome,"Change and transformation, level 4 outcome: the organisation keeps the change without the coach",placed
@@ -56,7 +56,7 @@ Workshop board,Reference models,Agile Coaching Growth Wheel,,Method,Source for t
 Role brief,Works directly with teams,"Serves five to six teams, not one to three",,Situation,Reach R3,placed
 Role brief,Works directly with teams,"Is not limited to Scrum and its variants; is tasked with using any agile framework, method or tool",,Capability,Methods requirement,placed
 Role brief,Works directly with teams,Bridges agile techniques with project management techniques,,Capability,Delivery and project management area,placed
-Role brief,Works directly with teams,Is not limited to product management as Scrum sees it,,Capability,Product management area,later
+Role brief,Works directly with teams,Is not limited to product management as Scrum sees it,,Capability,Product and value area: the skill of knowing how product work is organised; decision check A23,placed
 Role brief,Works directly with teams,Is able to create custom agile frameworks for its teams that work for the wider business,,Capability,Ways-of-working design area,placed
 Role brief,Works directly with teams,Understands and focuses on a specific industry and business,a,Person,"Second pillar: domain or industry mastery, restricted to its own business area",placed
 Role brief,Works directly with teams,"Can adjust to it because of broad, expert agile knowledge",b,Capability,Methods requirement and the agile and lean practice area,placed

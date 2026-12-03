@@ -1207,7 +1207,7 @@ def build_map():
              + "".join(f'<div><b>{E(p["name"])}</b><br>{E(PL[(p["pillar_id"], PILLAR_TOP)]["description"])}</div>' for p in pillars)
              + '</div></div>')
     out = page("Role-to-space map", "What each role is, what it needs, and the reach at which it is confirmed. The cells show the full profile; the row On entry says how much of it is needed to start.",
-               legend, "".join(h), f"So far: {BUILT}", 0.8, css)
+               legend, "".join(h), f"So far: {BUILT}", 0.7, css)
     (VIEWS / "role-space-map.html").write_text(out, encoding="utf-8")
 
 

@@ -35,3 +35,15 @@ SM,MEA,"The team's flow measures are visible, and its retrospectives produce act
 ATC,MEA,"Its teams share a small set of measures, and each has an agreed improvement goal.","Measures improve across its teams, and their managers read them without ranking the teams.",6 months,proposed
 AC,MEA,Measurement across the programme or department shows where value is held up.,People it guides use measures to decide where to work.,12 months,proposed
 EAC,MEA,The business unit measures the flow of value across its teams.,Leaders decide on evidence of flow and value.,12 months,proposed
+SM,LDR,"The team's stakeholders and its manager know what to expect from the team, and agreements with them are kept.",The team gets the decisions and support it needs from the people around it.,6 months,proposed
+ATC,LDR,The managers of its teams have agreed with the teams who decides what.,"The managers act as owners of the way their teams work, and decisions are taken where the knowledge is.",6 months,proposed
+AC,LDR,"The management team of the programme or department has agreed how it leads agile teams, and the practitioners in it are led as one group.",Managers in the programme or department lead in the agreed way without reminders.,12 months,proposed
+EAC,LDR,"Senior leaders have a shared purpose for the change, and leadership development is set up with them.",Leaders in the business unit develop the leaders below them.,12 months,proposed
+SM,ADV,Questions about Scrum from the team and the people around it are answered correctly.,The team applies the basics correctly.,6 months,proposed
+ATC,ADV,"Its teams and their managers have been advised on choices of method and practice, with reasons.","The advice that is taken works in the teams, and the managers ask for advice again.",6 months,proposed
+AC,ADV,"The managers of the programme or department have an assessment of where it stands, and recommendations with their assumptions.",Decisions in the programme or department are taken on the assessment.,12 months,proposed
+EAC,ADV,Senior leaders have an assessment of the organisation and advice they have acted on.,"The organisation reaches the goals the advice served, and goes on without the adviser.",12 months,proposed
+SM,PRD,"The team's backlog is ordered and understood, and each cycle has a goal.",The team delivers towards its goal in most cycles.,6 months,proposed
+ATC,PRD,The goals of its teams are linked to each other and to the goals of the business area.,The Product Owners and product managers of its teams order work by value on their own.,6 months,proposed
+AC,PRD,The programme or department sets goals with measurable results on a regular rhythm.,"Product people in the programme or department decide on their own, and work that is not tied to a goal is questioned.",12 months,proposed
+EAC,PRD,"Strategy, portfolio and team goals in the business unit are linked.",Teams in the business unit can see what their work is for.,12 months,proposed

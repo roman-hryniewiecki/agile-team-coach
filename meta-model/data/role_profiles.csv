@@ -35,3 +35,15 @@ SM,MEA,3,1,core,mandatory,derived,Skills index baselines are practitioner in con
 ATC,MEA,3,3,core,elective,proposed,"Same depth as the Scrum Master, applied across four to six teams. Depth rises at the Agile Coach."
 AC,MEA,4,4,regular,elective,derived,Skills index baseline is expert in continuous improvement and flow measures.
 EAC,MEA,4,5,regular,elective,derived,Skills index baseline is practitioner to expert at value-stream level.
+SM,LDR,2,1,regular,mandatory,derived,"Skills index baselines are working for stakeholder management, influencing and leading by example."
+ATC,LDR,3,3,regular,elective,decided,"Role brief: partners with first-line and middle managers, not senior leadership. The board adds agile leadership basics at step 1."
+AC,LDR,3,4,core,elective,derived,Skills index baselines are practitioner. The board adds agile management at step 2: the role works with the management team of a programme and leads other practitioners.
+EAC,LDR,4,5,core,mandatory,board,The board adds management and leadership styles at step 3. Research: develops leadership with senior leaders as a peer.
+SM,ADV,1,1,occasional,mandatory,derived,Skills index baseline is awareness.
+ATC,ADV,2,3,regular,elective,proposed,"Advises its teams and their managers on known ground, from a broad knowledge of methods. Does not advise senior leaders."
+AC,ADV,3,4,regular,elective,proposed,"Advises the managers of a programme or department. The Skills index baseline is working, one level lower; it is raised here so that the step to the Enterprise Agile Coach is one level and not two."
+EAC,ADV,4,5,core,mandatory,derived,Skills index baseline is expert. Enters an organisation as a client and advises its senior leaders.
+SM,PRD,2,1,regular,mandatory,derived,Supports one Product Owner. Skills index baselines are practitioner for backlog management and working for goals.
+ATC,PRD,3,3,regular,elective,decided,Role brief: not limited to product management as Scrum sees it. Aligns goals across its teams.
+AC,PRD,3,4,regular,elective,derived,Skills index baselines are working to practitioner.
+EAC,PRD,3,5,occasional,elective,derived,"Skills index baselines are working to practitioner, and expert for goal alignment only. Deeper product skill belongs to product managers or to the domain pillar."
