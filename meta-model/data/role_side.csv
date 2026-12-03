@@ -1,0 +1,21 @@
+role_id,attr_id,value,basis,note
+SM,purpose,Make one team effective by establishing Scrum.,sourced,Scrum Guide 2020: accountable for establishing Scrum and for the Scrum Team's effectiveness.
+SM,serves,One team and its Product Owner.,sourced,Scrum Guide 2020. Frameworks stretch this to at most three teams.
+SM,answers_for,The team's effectiveness.,sourced,Scrum Guide 2020.
+SM,operates_at,The delivery of one team.,derived,Research: in practice the role works tactically at team level.
+SM,reports_to,Not defined by Scrum; it varies.,sourced,The Scrum Guide gives no reporting line.
+ATC,purpose,"Make a group of teams effective in their own business context, in a way that lasts without the coach.",proposed,From the role definition; not yet confirmed.
+ATC,serves,Five to six teams and their first-line and middle managers.,decided,Role brief.
+ATC,answers_for,"The predictability of its teams' delivery: sound plans, current forecasts, visible risks. Not scope, dates or budget.",decided,Decision of 2 December 2026.
+ATC,operates_at,Delivery and operations across its teams.,decided,Role brief: delivery and operations level and not governance level.
+ATC,reports_to,The manager of the business area its teams belong to.,decided,Decision of 2 December 2026.
+AC,purpose,"Make a programme or department effective, and grow the coaches and Scrum Masters in it.",proposed,The board adds Scrum Master coach and mentor at step 2.
+AC,serves,"The teams, practitioners and managers of a programme or department.",derived,"Research: the Agile Coach serves a programme, release train, tribe or business unit."
+AC,answers_for,The growth of the teams and practitioners in its programme or department. It has no delivery accountability.,derived,Research: coaching bodies give the Agile Coach no part in delivery management.
+AC,operates_at,A programme or department: its delivery and how it is organised.,derived,Research.
+AC,reports_to,It varies; often an agile practice or transformation office.,derived,Research: a central office often funds coaches assigned to business units.
+EAC,purpose,"Change how the organisation works, together with its senior leaders.",derived,Research: the organisation and its senior leaders are the client.
+EAC,serves,Senior leaders and the organisation as a whole.,derived,Research.
+EAC,answers_for,The design and progress of the change agreed with senior leaders.,derived,Research: co-designs the change strategy and guides it.
+EAC,operates_at,"Governance as well as delivery: portfolio, funding, structure, people policy.",derived,Research.
+EAC,reports_to,It varies; often a senior sponsor or a transformation office.,derived,Research.

@@ -17,7 +17,7 @@ A Scrum Master mostly operates inside Scrum with one to three teams. An Agile Co
 5. Write the role definition: purpose, expected gains and impact on the organisation, and skills, including how they overlap with the two neighbouring roles in depth and breadth.
 6. Build a role meta-model: the dimensions, taxonomies and scales that describe the four roles on the ladder and the step from each role to the next.
 
-Objectives 1 to 5 have a first version in this repository. Objective 6 is under way: the methodology and a pilot are in the `meta-model` folder.
+Objectives 1 to 5 have a first version in this repository. Objective 6 is under way: the methodology is in the `meta-model` folder and the full model is being built there in batches. Its current state is in `meta-model/views/Meta-model.md`.
 
 ## Scope of the role description
 
@@ -119,7 +119,7 @@ The review of the first pilot changed the structure. These decisions were taken 
 | `meta-model/Methodology.md` | How the meta-model is built: building blocks, rules, scales, checks and uses. |
 | `meta-model/data/` | The model itself, held once as CSV files. Edit these to change the model. |
 | `meta-model/build/build.py` | Checks the data and generates every view. |
-| `meta-model/views/` | Generated views: the model document, the input mapping, a spreadsheet, the role-to-space map, the ladder of steps and the system map. Do not edit by hand. |
+| `meta-model/views/` | Generated views: the model document, the input mapping, a spreadsheet, the role-to-space map, a page per capability area, the ladder of steps and the system map. Do not edit by hand. |
 | `research_notes/Meta-model sources/` | Published level wording used to write the level descriptions. |
 
 ## Conventions used in the documents

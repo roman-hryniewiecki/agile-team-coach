@@ -7,3 +7,15 @@ SM,TRN,The team knows what a current change asks of it.,The change is applied in
 ATC,TRN,"A given change is in use in its teams, and the people leading it have feedback from them.",Its teams keep the change without reminders.,6 months,proposed
 AC,TRN,A change for a programme or department reaches the goals agreed with its owners.,The programme or department keeps the change and measures it.,12 months,proposed
 EAC,TRN,"A change across a business unit is framed, designed and led to its agreed result.",The business unit works differently and keeps the change without the coach.,12 months,proposed
+SM,COA,Team members who are coached leave with next steps they chose themselves.,Team members raise and solve more of their own problems.,6 months,proposed
+ATC,COA,Coaching engagements with its teams and their managers reach the goals agreed at the start.,Its teams and their managers act on what they decide without the coach chasing.,6 months,proposed
+AC,COA,"Coaching engagements across a programme or department, including its middle managers, reach their agreed goals.",Coaches and Scrum Masters it has mentored coach to agreed goals themselves.,12 months,proposed
+EAC,COA,Coaching engagements with senior leaders and with a leadership team reach their agreed goals.,"Senior leaders change how they lead, and their people notice.",12 months,proposed
+SM,TDV,Obstacles the team raises are cleared or passed on within days.,The team improves how it works in every sprint without being pushed.,6 months,proposed
+ATC,TDV,"Each of its teams has an agreed development goal, and conflicts between its teams are worked through.","Its teams reach the agreed level of self-sufficiency, and the coach moves its attention on.",6 months,proposed
+AC,TDV,The team coaches and Scrum Masters of the programme or department have development goals for their teams and help in reaching them.,Teams across the programme or department run and improve themselves.,12 months,proposed
+EAC,TDV,The business unit has an agreed way of developing its teams.,Team development carries on without the coach.,12 months,proposed
+SM,TEA,The team has been taught the practices it uses.,Team members can explain and apply the practices themselves.,6 months,proposed
+ATC,TEA,"Its teams have been taught the methods they use, and its team facilitators are mentored.",A community of practice across its teams meets and shares without the coach running it.,6 months,proposed
+AC,TEA,"The Scrum Masters and team coaches of the programme or department are mentored towards agreed goals, and a learning programme runs.",People it has mentored move up a role or take on a larger reach.,12 months,proposed
+EAC,TEA,The business unit has a learning programme for its agile roles and its leaders.,The programme is run by the organisation's own people.,12 months,proposed

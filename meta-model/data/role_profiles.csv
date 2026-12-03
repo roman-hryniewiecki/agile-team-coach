@@ -7,3 +7,15 @@ SM,TRN,1,1,occasional,derived,Skills index baseline is awareness.
 ATC,TRN,2,3,regular,decided,Contributes to transformations in its five to six teams and does not lead or design them.
 AC,TRN,3,4,core,board,The board adds advanced transformations at step 2. Research: the Agile Coach can lead the change for a programme or release train.
 EAC,TRN,4,5,core,board,The board adds designing and leading transformations at step 3. Research: a business unit of dozens of teams or the enterprise.
+SM,COA,2,1,regular,derived,Skills index baseline is working.
+ATC,COA,3,3,core,board,The board adds coaching skills at step 1. The role brief: relies on coaching skills and partners with first-line and middle managers.
+AC,COA,4,4,core,board,The board adds advanced coaching skills at step 2.
+EAC,COA,4,5,core,board,The board adds advanced coaching skills again at step 3. In the model the level stays at 4 and the reach rises to senior leaders.
+SM,TDV,3,1,core,derived,"Accountable for the team's effectiveness. Skills index baselines are practitioner for conflict, safety and obstacles."
+ATC,TDV,4,3,core,decided,"Team catalyst work is, with facilitation, the most relevant part of the job. Serving five to six teams depends on teams that run themselves."
+AC,TDV,4,4,regular,derived,"Works mostly through the coaches, Scrum Masters and managers of the programme or department."
+EAC,TDV,4,5,occasional,derived,Every role can be held at level 4.
+SM,TEA,2,1,regular,derived,Skills index baselines are working in teaching and practitioner in mentoring.
+ATC,TEA,3,3,regular,proposed,Teaches its teams the methods they use and mentors the team facilitators.
+AC,TEA,4,4,core,board,The board adds Scrum Master coach and mentor at step 2.
+EAC,TEA,4,5,regular,derived,Skills index baselines are expert in mentoring and practitioner in designing learning programmes.

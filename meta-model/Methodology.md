@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.2 (pilot), 2 December 2026.
+Version 0.2 of the method, 2 December 2026. The full model is being built on it in batches; the current state is in [views/Meta-model.md](views/Meta-model.md).
 
 ## 1. What this is
 
@@ -193,6 +193,8 @@ A person who has passed the first gate and not yet the second is ready but not y
 
 For each capability area: the level required to enter, the reach at which it must be confirmed, the outcomes that confirm it, and the emphasis (core, regular or occasional). Besides the areas: the second pillar and any choice requirements, such as methods.
 
+A role also has a role side, which is not about capability: its purpose, who it serves, what it answers for, the level of the organisation it operates at, and who it reports to.
+
 A profile states the minimum needed to hold the role. Each role has one profile; there are no grades inside a role.
 
 ### 8.3 The ladder
@@ -310,6 +312,8 @@ The pilot runs all ten stages on two capability areas (facilitation, change and 
 |---|---|
 | `kinds.csv`, `relations.csv` | The six kinds and the six relations |
 | `input_mapping.csv` | Every input item with its kind and its place |
+| `index_skills.csv` | Where each of the 95 skills of the Skills index lands: in an area, as a reach step, or in a pillar |
+| `role_attributes.csv`, `role_side.csv` | The role side of each role |
 | `phases.csv` | The work cycle |
 | `areas.csv`, `area_phases.csv` | Capability areas and the phases each one has |
 | `skills.csv` | Skills, with area, phase, core or supporting, and the reach from which they apply |
@@ -337,16 +341,18 @@ The build stops with an error if any of these fails:
 
 1. Every ID is unique and every reference points to something that exists.
 2. Every input item has exactly one kind and a place in the model.
-3. Every skill belongs to one area and one phase of that area.
-4. Every level of every area has all three statements.
-5. No role is given a reach that its skill level cannot sustain.
-6. No role requires level 5.
-7. Every role has both gates in every area.
-8. Every choice requirement can be met.
-9. No level, reach or pillar falls from left to right.
-10. Each area's level agrees with its skills under the roll-up rule.
-11. Every board item is reconciled.
-12. Every decision check holds.
+3. Each of the 95 skills of the Skills index lands in exactly one place.
+4. The role side is complete for every role.
+5. Every skill belongs to one area and one phase of that area.
+6. Every level of every area has all three statements.
+7. No role is given a reach that its skill level cannot sustain.
+8. No role requires level 5.
+9. Every role has both gates in every area.
+10. Every choice requirement can be met.
+11. No level, reach or pillar falls from left to right.
+12. Each area's level agrees with its skills under the roll-up rule.
+13. Every board item is matched to a change in the model or waits for a named area.
+14. Every decision check holds.
 
 ## 14. Basis tags and changes
 
@@ -377,7 +383,7 @@ To change the model, edit the data files and run the build. The spreadsheet and 
 
 ## 16. What the version 0.2 pilot showed
 
-The pilot's results are in [views/Meta-model pilot.md](views/Meta-model%20pilot.md).
+The pilot's results are in [views/Meta-model.md](views/Meta-model.md).
 
 1. **The inputs sort cleanly.** The workshop board, the role brief and the repository description hold 83 items once compound items are split. Every one has a class and a place. 34 are capabilities, 15 describe roles, 11 describe situations, and only 2 describe performance and 6 outcomes. The inputs say much about what a person can do and little about what is observed and achieved, which is where the outcome statements had to be written new.
 2. **Most of the model is still ahead.** 45 items have a place in the pilot; 38 wait for areas that are not built yet, mainly coaching, leadership, delivery and project management, and ways-of-working design.

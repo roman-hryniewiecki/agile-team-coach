@@ -1,0 +1,6 @@
+attr_id,order,name,question
+purpose,1,Purpose,What is the role for?
+serves,2,Serves,Who does the role work for?
+answers_for,3,Answers for,What is the role answerable for?
+operates_at,4,Operates at,At what level of the organisation does the role work?
+reports_to,5,Reports to,Who does the role report to?

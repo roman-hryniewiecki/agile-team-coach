@@ -6,11 +6,34 @@ FAC-DES-3,FAC,DESIGN,"Large-group methods, such as Open Space and World Cafe",su
 FAC-LEAD-1,FAC,LEAD,Guiding a group to its outcome,core,,FAC-01;FAC-02,
 FAC-LEAD-2,FAC,LEAD,Participatory techniques,supporting,,FAC-03,
 FAC-LEAD-3,FAC,LEAD,Leading a crew of facilitators,core,4,FAC-04;FAC-05,Needed once an event is too large for one or two facilitators.
+COA-SEE-1,COA,SEE,"Choosing between coaching, teaching, mentoring and advising",core,,COA-03,
+COA-DEF-1,COA,DEFINE,Agreeing what the coaching is for,core,,COA-04,
+COA-LEAD-1,COA,LEAD,Coaching a person,core,,COA-01,
+COA-LEAD-2,COA,LEAD,Coaching a team as a whole,core,,COA-02,
+COA-LEAD-3,COA,LEAD,Coaching a group of teams as one system,supporting,4,COA-06,Has no meaning below a team of teams.
+COA-LEAD-4,COA,LEAD,Coaching a leadership team,core,5,COA-06,Needed once the clients are the leaders of a business unit.
+COA-IMP-1,COA,IMPLEMENT,Helping the client act and ending the coaching well,supporting,,COA-04,
+TDV-SEE-1,TDV,SEE,Reading how a team works together,core,,SRV-01,
+TDV-DEF-1,TDV,DEFINE,Agreeing with a team and its manager what to improve,core,,SRV-01,
+TDV-LEAD-1,TDV,LEAD,Working through conflict,core,,SRV-03,
+TDV-LEAD-2,TDV,LEAD,Building the conditions for people to speak up,supporting,,SRV-04,
+TDV-LEAD-3,TDV,LEAD,Getting obstacles removed,core,,SRV-05,
+TDV-LEAD-4,TDV,LEAD,Developing teams that work with AI agents,supporting,,AIX-03,
+TDV-LEAD-5,TDV,LEAD,Working on how several teams work together,core,3,,Has no meaning for a single team. No matching skill in the Skills index.
+TDV-IMP-1,TDV,IMPLEMENT,Handing a team its own running,core,,SRV-02,
+TEA-DEF-1,TEA,DEFINE,Working out what people need to learn,core,,GLE-02,
+TEA-DES-1,TEA,DESIGN,Designing a learning session,core,,GLE-02,
+TEA-DES-2,TEA,DESIGN,Designing a learning programme,supporting,4,GLE-04,Needed once the learning is for a programme or department.
+TEA-LEAD-1,TEA,LEAD,Teaching a group,core,,GLE-02,
+TEA-LEAD-2,TEA,LEAD,Mentoring a person,core,,GLE-01,
+TEA-LEAD-3,TEA,LEAD,Teaching where AI fits the work,supporting,,AIX-07,
+TEA-IMP-1,TEA,IMPLEMENT,Following up so that what was learned is used,supporting,,GLE-02,
+TEA-IMP-2,TEA,IMPLEMENT,Building a community of practice,core,3,GLE-03,Has no meaning for a single team.
 TRN-SEE-1,TRN,SEE,Seeing the problem in the system,core,,ORG-01,
 TRN-DEF-1,TRN,DEFINE,Defining the purpose of a change with its owners,core,,ORG-04,
 TRN-DES-1,TRN,DESIGN,Designing the approach and roadmap of a change,core,,ORG-04,
 TRN-DES-2,TRN,DESIGN,Change approaches and models,supporting,,ORG-02,
 TRN-DES-3,TRN,DESIGN,Designing a target operating model,core,5,ORG-05,Needed once a whole business unit is being changed.
 TRN-LEAD-1,TRN,LEAD,Leading the people who carry out a change,core,,,No matching skill in the Skills index.
-TRN-LEAD-2,TRN,LEAD,Working with senior leaders as sponsors of a change,core,5,ORG-08;COA-05,Needed once the change is owned by senior leaders.
+TRN-LEAD-2,TRN,LEAD,Working with senior leaders as sponsors of a change,core,5,,Needed once the change is owned by senior leaders. No matching skill in the Skills index.
 TRN-IMP-1,TRN,IMPLEMENT,Implementing through experiments and making the change last,core,,ORG-03,

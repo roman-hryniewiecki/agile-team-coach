@@ -7,3 +7,15 @@ TRN,DEFINE,Define the purpose with the owners of the change,,A purpose for the c
 TRN,DESIGN,Design the change,,An approach and a roadmap; at larger reach a target operating model
 TRN,LEAD,Lead the people who carry it out,,The change carried out with the people affected
 TRN,IMPLEMENT,Implement it and make it last,,"The change in use, and kept without the coach"
+COA,SEE,See that coaching is what is needed,,A deliberate choice of how to help
+COA,DEFINE,Agree what the coaching is for,,"A coaching agreement with the client and, where there is one, the sponsor"
+COA,LEAD,Coach,DESIGN,Coaching conversations held towards the agreed goal
+COA,IMPLEMENT,Help the client act and end the coaching well,,"The client acting on their own decisions, and the coaching closed as agreed"
+TDV,SEE,See how the team is working,,A shared picture of how the team works together
+TDV,DEFINE,Agree with the team and its manager what to improve,,An agreed development goal for the team
+TDV,LEAD,Work with the team on it,DESIGN,"Conflict worked through, obstacles removed, people able to speak up"
+TDV,IMPLEMENT,Hand the team its own running,,The team running its own events and improvement
+TEA,DEFINE,Work out what people need to learn,SEE,Agreed learning goals
+TEA,DESIGN,Design the learning,,"A session or programme design, built on practice"
+TEA,LEAD,Teach and mentor,,Learning delivered and people mentored
+TEA,IMPLEMENT,Make the learning stick,,"People using what they learned, and a community that keeps the learning going"

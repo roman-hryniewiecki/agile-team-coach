@@ -35,7 +35,7 @@ BASES = ("sourced", "board", "decided", "derived", "proposed")
 STRENGTHS = ("weak", "moderate", "strong")
 LINK_TYPES = ("enables", "influences")
 EXTRA_CLASSES = ("Relation", "Method")
-SCOPES = ("pilot", "later")
+SCOPES = ("placed", "later")
 ARROW = "\u2192"
 MINUS = "\u2212"
 WHITE = "#fff"
@@ -104,6 +104,9 @@ role_choices = read("role_choices.csv")
 board = sorted(read("board_ladder.csv"), key=lambda r: (int(r["step"]), int(r["order"])))
 assertions = read("assertions.csv")
 market = read("market.csv")
+role_attrs = by_order(read("role_attributes.csv"))
+role_side = read("role_side.csv")
+index_skills = read("index_skills.csv")
 map_vars = read("map_variables.csv")
 map_links = read("map_links.csv")
 map_loops = read("map_loops.csv")
@@ -136,6 +139,8 @@ PROFILE = {(r["role_id"], r["area_id"]): r for r in role_profiles}
 SL = {(r["skill_id"], r["role_id"]): num(r["level"], "skill_levels.csv") for r in skill_levels}
 OUTC = {(r["role_id"], r["area_id"]): r for r in role_outcomes}
 CHOICE = {(r["role_id"], r["choice"]): r for r in role_choices}
+SIDE = {(r["role_id"], r["attr_id"]): r for r in role_side}
+INDEX = {r["index_id"]: r for r in index_skills}
 
 
 def entry(role, area):
@@ -247,6 +252,56 @@ for r in input_map:
 for (source, item), parts in split_items.items():
     if len(parts) > 1 and "" in parts:
         err(f"input_mapping.csv: '{item}' appears both whole and in parts")
+
+# ----------------------------------------------------------------------------
+# Check 2b: each of the index skills lands in exactly one place
+# ----------------------------------------------------------------------------
+INDEX_COUNTS = (("ALP", 6), ("FAC", 5), ("COA", 6), ("GLE", 4), ("ADV", 2), ("SRV", 9), ("DEL", 12), ("WOW", 8),
+                ("PRD", 4), ("TEC", 10), ("BUS", 3), ("ORG", 8), ("MEA", 7), ("SLF", 3), ("AIX", 8))
+INDEX_IDS = [f"{prefix}-{i:02d}" for prefix, n in INDEX_COUNTS for i in range(1, n + 1)]
+unique(index_skills, ["index_id"], "index_skills.csv")
+for iid in INDEX_IDS:
+    if iid not in INDEX:
+        err(f"index_skills.csv: {iid} is not placed")
+for r in index_skills:
+    if r["index_id"] not in INDEX_IDS:
+        err(f"index_skills.csv: {r['index_id']} is not a skill of the Skills index")
+    if r["lands_as"] not in ("area", "reach", "pillar", "later"):
+        err(f"index_skills.csv: {r['index_id']} has unknown placement '{r['lands_as']}'")
+    if r["lands_as"] in ("area", "reach") and r["target"] not in AREA:
+        err(f"index_skills.csv: {r['index_id']} points to unknown area {r['target']}")
+    if r["lands_as"] == "pillar" and r["target"] not in PILLAR:
+        err(f"index_skills.csv: {r['index_id']} points to unknown pillar {r['target']}")
+    if r["lands_as"] == "later" and not r["target"]:
+        err(f"index_skills.csv: {r['index_id']} waits for an area that is not named")
+USED_INDEX = defaultdict(set)
+for sk in skills:
+    for iid in filter(None, sk["index_ids"].split(";")):
+        USED_INDEX[iid].add(sk["area_id"])
+        if iid not in INDEX:
+            err(f"skills.csv: {sk['skill_id']} cites unknown index skill {iid}")
+        elif INDEX[iid]["lands_as"] != "area" or INDEX[iid]["target"] != sk["area_id"]:
+            err(f"skills.csv: {sk['skill_id']} cites {iid}, which index_skills.csv places elsewhere")
+for r in index_skills:
+    if r["lands_as"] == "area" and r["index_id"] not in USED_INDEX:
+        err(f"index_skills.csv: {r['index_id']} is placed in {r['target']} but no skill there cites it")
+
+# ----------------------------------------------------------------------------
+# Check 2c: the role side is complete
+# ----------------------------------------------------------------------------
+unique(role_side, ["role_id", "attr_id"], "role_side.csv")
+ATTR_IDS = [a["attr_id"] for a in role_attrs]
+for r in role_side:
+    if r["role_id"] not in ROLE:
+        err(f"role_side.csv: unknown role {r['role_id']}")
+    if r["attr_id"] not in ATTR_IDS:
+        err(f"role_side.csv: unknown attribute {r['attr_id']}")
+    if r["basis"] not in BASES:
+        err(f"role_side.csv: unknown basis '{r['basis']}'")
+for rid in ROLE_IDS:
+    for a in ATTR_IDS:
+        if (rid, a) not in SIDE or not SIDE[(rid, a)]["value"]:
+            err(f"role side: {rid} has no {a}")
 
 # ----------------------------------------------------------------------------
 # Check 3: every skill belongs to one area and one phase of that area
@@ -389,28 +444,28 @@ if not errors:
             name = AREA[area]["name"]
             pb = PROFILE[(b, area)]
             if entry(b, area) > entry(a, area):
-                changes.append({"key": f"{area}:level", "delta": entry(b, area) - entry(a, area), "basis": pb["basis"], "note": pb["note"],
+                changes.append({"key": f"{area}:level", "short": f"level {entry(a, area)} {ARROW} {entry(b, area)}", "delta": entry(b, area) - entry(a, area), "basis": pb["basis"], "note": pb["note"],
                                 "text": f"{name}: entry level {level_text(entry(a, area))} {ARROW} {level_text(entry(b, area))}"})
             if creach(b, area) > creach(a, area):
-                changes.append({"key": f"{area}:reach", "delta": creach(b, area) - creach(a, area), "basis": pb["basis"], "note": pb["note"],
+                changes.append({"key": f"{area}:reach", "short": f"reach R{creach(a, area)} {ARROW} R{creach(b, area)}", "delta": creach(b, area) - creach(a, area), "basis": pb["basis"], "note": pb["note"],
                                 "text": f"{name}: reach {reach_text(creach(a, area))} {ARROW} {reach_text(creach(b, area))}"})
             added = [s for s in skills if s["area_id"] == area and applies(s["skill_id"], b) and not applies(s["skill_id"], a)]
             if added:
-                changes.append({"key": f"{area}:skills", "delta": len(added), "basis": "proposed",
+                changes.append({"key": f"{area}:skills", "short": f"+{len(added)} skill" + ("s" if len(added) > 1 else ""), "delta": len(added), "basis": "proposed",
                                 "note": "Skills that exist only from this reach upward.",
                                 "text": f"{name}: skills added: " + "; ".join(s["name"][0].lower() + s["name"][1:] for s in added)})
             ea, eb = PROFILE[(a, area)]["emphasis"], pb["emphasis"]
             if ea != eb:
-                changes.append({"key": f"{area}:emphasis", "delta": 0, "basis": pb["basis"], "note": "", "info": True,
+                changes.append({"key": f"{area}:emphasis", "short": f"emphasis {ea} {ARROW} {eb}", "delta": 0, "basis": pb["basis"], "note": "", "info": True,
                                 "text": f"{name}: emphasis {ea} {ARROW} {eb}"})
         pa, pb = CHOICE[(a, "PILLAR")], CHOICE[(b, "PILLAR")]
         if pillar_text(a) != pillar_text(b):
             delta = int(pb["level"]) - int(pa["level"])
-            changes.append({"key": "PILLAR", "delta": delta, "basis": pb["basis"], "note": pb["note"], "info": delta == 0,
+            changes.append({"key": "PILLAR", "short": f"{pillar_text(a)[0].lower()}{pillar_text(a)[1:]} {ARROW} {pillar_text(b)[0].lower()}{pillar_text(b)[1:]}", "delta": delta, "basis": pb["basis"], "note": pb["note"], "info": delta == 0,
                             "text": f"Second pillar: {pillar_text(a)[0].lower()}{pillar_text(a)[1:]} {ARROW} {pillar_text(b)[0].lower()}{pillar_text(b)[1:]}"})
         ma, mb = CHOICE[(a, "METHODS")], CHOICE[(b, "METHODS")]
         if int(mb["k"]) > int(ma["k"]):
-            changes.append({"key": "METHODS", "delta": int(mb["k"]) - int(ma["k"]), "basis": mb["basis"], "note": mb["note"],
+            changes.append({"key": "METHODS", "short": f"at least {ma['k']} {ARROW} at least {mb['k']} of {mb['n']}", "delta": int(mb["k"]) - int(ma["k"]), "basis": mb["basis"], "note": mb["note"],
                             "text": f"Further methods: at least {ma['k']} {ARROW} at least {mb['k']} of {mb['n']}"
                                     + (f" ({mb['includes'][0].lower()}{mb['includes'][1:]})" if mb["includes"] else "")})
         steps.append({"n": n, "from": a, "to": b, "changes": changes, "size": sum(c["delta"] for c in changes)})
@@ -422,12 +477,12 @@ BOARD_MAP = defaultdict(set)
 VALID_KEYS = {"PILLAR", "METHODS"} | {f"{a}:{k}" for a in AREA_IDS for k in ("level", "reach", "skills")}
 for r in board:
     n = num(r["step"], "board_ladder.csv")
-    if r["status"] not in ("mapped", "outside pilot"):
+    if r["status"] not in ("mapped", "later"):
         err(f"board_ladder.csv: '{r['item']}' has unknown status {r['status']}")
     if r["status"] == "mapped" and not r["maps_to"]:
         err(f"board_ladder.csv: '{r['item']}' is marked mapped but maps to nothing")
-    if r["status"] == "outside pilot" and not r["note"]:
-        err(f"board_ladder.csv: '{r['item']}' is outside the pilot but does not say where it belongs")
+    if r["status"] == "later" and not r["note"]:
+        err(f"board_ladder.csv: '{r['item']}' is not placed yet but does not say where it will go")
     for key in filter(None, r["maps_to"].split(";")):
         if key not in VALID_KEYS:
             err(f"board_ladder.csv: '{r['item']}' maps to unknown {key}")
@@ -557,6 +612,8 @@ for r in map_leverage:
 CHECKS = [
     "Every ID is unique and every reference points to something that exists",
     "Every input item has exactly one class and a place in the model",
+    "Each of the 95 skills of the Skills index lands in exactly one place",
+    "The role side is complete for every role",
     "Every skill belongs to one area and one phase of that area",
     "Every level of every area has all three statements",
     "No role is given a reach that its skill level cannot sustain",
@@ -565,7 +622,7 @@ CHECKS = [
     "Every choice requirement can be met",
     "No level, reach or pillar falls from left to right",
     "Each area's level agrees with its skills under the roll-up rule",
-    "Every board item is reconciled",
+    "Every board item is matched to a change in the model or waits for a named area",
     "Every decision check holds",
     "Every named loop exists in the link table and every leverage point can be acted on",
 ]
@@ -602,20 +659,29 @@ def role_names():
 # ----------------------------------------------------------------------------
 # View 1: the model document
 # ----------------------------------------------------------------------------
+BUILT = f"{len(areas)} of 14 capability areas"
+
+
 def build_markdown():
     L = []
     add = L.append
-    add("# Role meta-model: pilot\n")
+    add("# Role meta-model\n")
     add(f"{VERSION}. {GENERATED}\n")
-    add(f"The pilot covers: {model.get('scope', '').lower()}. It applies every stage of the "
-        "[methodology](../Methodology.md) to test the method before the full model is built. "
+    add(f"The model so far holds: {model.get('scope', '').lower()}. It follows the [methodology](../Methodology.md). "
         "Where every input item landed is in [Input mapping](Input%20mapping.md).\n")
 
     add("## 1. Kinds of thing and relations\n")
     add(md_table(["Kind", "What it is", "Example"], [[k["name"], k["definition"], k["example"]] for k in kinds]) + "\n")
     add(md_table(["Relation", "Between", "Meaning"], [[r["name"], r["between"], r["meaning"]] for r in relations]) + "\n")
 
-    add("## 2. The work cycle\n")
+    add("## 2. The role side\n")
+    add("What each role is for, who it serves, what it answers for, where it operates and who it reports to.\n")
+    add(md_table([""] + role_names(), [[a["name"]] + [SIDE[(r, a["attr_id"])]["value"] for r in ROLE_IDS] for a in role_attrs]) + "\n")
+    add("Basis of each value:\n")
+    add(md_table(["Role", "Item", "Basis", "Note"],
+                 [[ROLE[r["role_id"]]["name"], next(a["name"] for a in role_attrs if a["attr_id"] == r["attr_id"]), r["basis"], r["note"]] for r in role_side]) + "\n")
+
+    add("## 3. The work cycle and the capability areas\n")
     add(md_table(["Phase", "What happens", "What it leaves behind"], [[p["name"], p["what_happens"], p["leaves_behind"]] for p in phases]) + "\n")
     for a in areas:
         add(f"### {a['name']}\n")
@@ -628,53 +694,56 @@ def build_markdown():
             rows.append([p["name_in_area"], merged, p["output"], listed])
         add(md_table(["Phase in this area", "Merged phases", "Output", "Skills"], rows) + "\n")
 
-    add("## 3. Levels\n")
+    add("## 4. Levels\n")
     add(md_table(["Level", "Name", "How much of the cycle the person owns", "How the person works"],
                  [[r["level"], r["name"], r["owns"], r["how_the_person_works"]] for r in levels]) + "\n")
     add(f"**Level 5.** {distinction.get('definition', '')}\n")
     for a in areas:
+        aid = a["area_id"]
         add(f"### {a['name']}: three statements per level\n")
-        rows = [[level_text(n), AL[(a["area_id"], n)]["skill"], AL[(a["area_id"], n)]["behaviour"], AL[(a["area_id"], n)]["outcome"],
-                 AL[(a["area_id"], n)]["evidence"]] for n in range(1, CRAFT_TOP + 1)]
+        rows = [[level_text(n), AL[(aid, n)]["skill"], AL[(aid, n)]["behaviour"], AL[(aid, n)]["outcome"], AL[(aid, n)]["evidence"]]
+                for n in range(1, CRAFT_TOP + 1)]
         add(md_table(["Level", "Skill: can", "Behaviour: does", "Outcome: achieves", "Examples of evidence"], rows) + "\n")
-        add("Basis: " + AL[(a["area_id"], 1)]["source"].split(", level")[0] + ", levels 1 to 4. Behaviour and outcome statements are proposed.\n")
+        bases = sorted({AL[(aid, n)]["basis"] for n in range(1, CRAFT_TOP + 1)})
+        sources = sorted({AL[(aid, n)]["source"].split(", level")[0] for n in range(1, CRAFT_TOP + 1) if AL[(aid, n)]["source"]})
+        add("Basis: " + ", ".join(bases) + ("." if not sources else ". " + "; ".join(sources) + ".") + "\n")
 
-    add("## 4. Reach, and the skill it needs\n")
+    add("## 5. Reach, and the skill it needs\n")
     add("Each reach step states the lowest level that can sustain it. A role whose entry level is below the minimum for its reach is rejected by the build.\n")
     for a in areas:
+        aid = a["area_id"]
         add(f"### {a['name']}\n")
         add(a["reach_meaning"] + "\n")
         rows = []
         for n in sorted(REACH):
-            r = AR[(a["area_id"], n)]
-            starts = "; ".join(s["name"] for s in skills if s["area_id"] == a["area_id"] and s["from_reach"] == str(n))
+            r = AR[(aid, n)]
+            starts = "; ".join(s["name"] for s in skills if s["area_id"] == aid and s["from_reach"] == str(n))
             rows.append([reach_text(n), r["meaning"], level_text(int(r["min_level"])), starts, r["basis"] + (f": {r['source']}" if r["source"] else "")])
         add(md_table(["Reach", "What it means here", "Lowest level that can sustain it", "Skills that start here", "Basis"], rows) + "\n")
 
-    add("## 5. The second pillar\n")
+    add("## 6. The second pillar\n")
     add("One pillar is enough. The examples are the ones given when the pillar was defined.\n")
     add(md_table(["Pillar", "What it is", "Examples given"], [[p["name"], p["definition"], p["examples_given"]] for p in pillars]) + "\n")
     rows = [[p["name"]] + [PL[(p["pillar_id"], n)]["description"] for n in range(1, PILLAR_TOP + 1)] for p in pillars]
     add(md_table(["Pillar"] + [f"P{n}" for n in range(1, PILLAR_TOP + 1)], rows) + "\n")
 
-    add("## 6. Role profiles\n")
+    add("## 7. Role profiles\n")
     add("A profile states the minimum needed to hold the role. Every role has two gates.\n")
     add("### Entry gate: demonstrated skill\n")
-    rows = [[AREA[a]["name"] + ": entry level"] + [level_text(entry(r, a)) for r in ROLE_IDS] for a in AREA_IDS]
-    rows += [[AREA[a]["name"] + ": emphasis"] + [PROFILE[(r, a)]["emphasis"] for r in ROLE_IDS] for a in AREA_IDS]
+    rows = [[AREA[a]["name"]] + [f"{level_text(entry(r, a))} ({PROFILE[(r, a)]['emphasis']})" for r in ROLE_IDS] for a in AREA_IDS]
     rows.append(["Second pillar"] + [pillar_text(r) for r in ROLE_IDS])
     rows.append(["Methods"] + [methods_text(r) for r in ROLE_IDS])
-    add(md_table(["Requirement"] + role_names(), rows) + "\n")
+    add(md_table(["Entry level, with emphasis"] + role_names(), rows) + "\n")
     add("### Confirmation gate: observed behaviour and outcomes\n")
-    rows = []
-    for a in AREA_IDS:
-        rows.append([AREA[a]["name"] + ": reach"] + [reach_text(creach(r, a)) for r in ROLE_IDS])
-        rows.append([AREA[a]["name"] + ": behaviour seen"] + [AL[(a, entry(r, a))]["behaviour"] for r in ROLE_IDS])
-        rows.append([AREA[a]["name"] + ": own outputs"] + [OUTC[(r, a)]["own_output"] for r in ROLE_IDS])
-        rows.append([AREA[a]["name"] + ": results in the teams"] + [OUTC[(r, a)]["team_result"] for r in ROLE_IDS])
-        rows.append([AREA[a]["name"] + ": within"] + [OUTC[(r, a)]["period"] for r in ROLE_IDS])
-    add(md_table(["Confirmation"] + role_names(), rows) + "\n")
     add("Results in the teams are shared with the teams and their managers. They confirm impact; they are not the coach's alone.\n")
+    for a in AREA_IDS:
+        add(f"**{AREA[a]['name']}**\n")
+        rows = [["Reach"] + [reach_text(creach(r, a)) for r in ROLE_IDS],
+                ["Behaviour seen"] + [AL[(a, entry(r, a))]["behaviour"] for r in ROLE_IDS],
+                ["Own outputs"] + [OUTC[(r, a)]["own_output"] for r in ROLE_IDS],
+                ["Results in the teams"] + [OUTC[(r, a)]["team_result"] for r in ROLE_IDS],
+                ["Within"] + [OUTC[(r, a)]["period"] for r in ROLE_IDS]]
+        add(md_table([""] + role_names(), rows) + "\n")
     add("### Skills and roll-up\n")
     add("An area is at level L when every core skill is at L or above and every supporting skill is at L minus 1 or above. "
         "A dash means the skill does not yet apply at the role's reach.\n")
@@ -694,7 +763,7 @@ def build_markdown():
                  [[ROLE[c["role_id"]]["name"], "Second pillar" if c["choice"] == "PILLAR" else "Methods",
                    pillar_text(c["role_id"]) if c["choice"] == "PILLAR" else methods_text(c["role_id"]), c["basis"], c["note"]] for c in role_choices]) + "\n")
 
-    add("## 7. Steps\n")
+    add("## 8. Steps\n")
     add("```")
     for s in steps:
         add(f"{ROLE[s['from']]['name']} + step {s['n']} = {ROLE[s['to']]['name']}")
@@ -706,12 +775,12 @@ def build_markdown():
                      [[c["text"], f"+{c['delta']}" if c["delta"] else "", "" if c.get("info") else ("yes" if c["on_board"] else "no"), c["basis"]]
                       for c in s["changes"]]) + "\n")
 
-    add("## 8. Reconciliation with the workshop board\n")
+    add("## 9. Reconciliation with the workshop board\n")
     for s in steps:
         add(f"### Step {s['n']}\n")
         rows = []
         for r in [r for r in board if int(r["step"]) == s["n"]]:
-            rows.append([r["item"], "Matched" if r["status"] == "mapped" else "Outside the pilot", r["maps_to"].replace(";", ", ") or r["note"]])
+            rows.append([r["item"], "Matched" if r["status"] == "mapped" else "Not built yet", r["maps_to"].replace(";", ", ") or r["note"]])
         add(md_table(["On the board", "Status", "In the model"], rows) + "\n")
         extra = [c for c in s["changes"] if not c.get("info") and not c["on_board"]]
         if extra:
@@ -720,21 +789,37 @@ def build_markdown():
         else:
             add("The model has no change in this step that the board does not mention.\n")
 
-    add("## 9. Decision checks\n")
+    add("## 10. Decision checks\n")
     add(md_table(["Decision", "Source", "The model has", "Result"],
                  [[a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions]) + "\n")
 
-    add("## 10. Balance\n")
+    add("## 11. Balance\n")
     add("The size of a step is the sum of its level, reach, pillar and method increases plus the number of skills added. "
-        "With two areas these figures show how the measure works; they say little yet about the real ladder.\n")
+        f"The figures cover {BUILT} and will change as the rest is built.\n")
     add(md_table(["Step", "Size", "Flag"],
                  [[f"Step {s['n']}: to {ROLE[s['to']]['name']}", s["size"], "Light: less than half the largest step" if s["light"] else ""] for s in steps]) + "\n")
 
-    add("## 11. Job market\n")
+    add("## 12. Where the skills of the Skills index land\n")
+    kinds_of = defaultdict(int)
+    for r in index_skills:
+        kinds_of[r["lands_as"]] += 1
+    add(f"Of the {len(index_skills)} skills in the Skills index, {kinds_of['area']} are placed in a capability area, {kinds_of['reach']} "
+        f"became a reach step, {kinds_of['pillar']} moved to the second pillar, and {kinds_of['later']} wait for areas that are not built yet.\n")
+    rows = [[r["index_id"], "Reach step of " + AREA[r["target"]]["name"] if r["lands_as"] == "reach" else "Second pillar: " + PILLAR[r["target"]]["name"], r["note"]]
+            for r in index_skills if r["lands_as"] in ("reach", "pillar")]
+    add(md_table(["Index skill", "Where it lands", "Note"], rows) + "\n")
+    waiting = defaultdict(list)
+    for r in index_skills:
+        if r["lands_as"] == "later":
+            waiting[r["target"]].append(r["index_id"])
+    if waiting:
+        add(md_table(["Area not built yet", "Index skills waiting for it"], [[k, ", ".join(v)] for k, v in waiting.items()]) + "\n")
+
+    add("## 13. Job market\n")
     add(md_table(["Element", "Asked for", "Paid for", "Evidence", "Limits"],
                  [[r["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market]) + "\n")
 
-    add("## 12. System map\n")
+    add("## 14. System map\n")
     add("The map is in [system-map.html](system-map.html). It is a thinking aid. Directions and strengths rest on common sense "
         "and on views widely shared among practitioners, not on measurement.\n")
     add("### Variables\n")
@@ -758,11 +843,11 @@ def build_markdown():
     add(md_table(["Variable", "Why it is a leverage point", "Who can act", "How", "Reinforcing loops it sits on"],
                  [[VAR[r["var_id"]]["name"], r["why"], r["who"], r["how"], R_COUNT[r["var_id"]]] for r in map_leverage]) + "\n")
 
-    add("## 13. Checks run\n")
+    add("## 15. Checks run\n")
     for c in CHECKS:
         add(f"- {c}: passed")
     add("")
-    (VIEWS / "Meta-model pilot.md").write_text("\n".join(L), encoding="utf-8")
+    (VIEWS / "Meta-model.md").write_text("\n".join(L), encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------
@@ -775,13 +860,13 @@ def build_input_mapping():
     add(f"{VERSION}. {GENERATED}\n")
     add("Every item on the workshop board, in the role brief and in the repository description is given one class and one place "
         "in the model. The class is one of the six kinds, a relation, or method. An item that says two things at once is split into parts first. "
-        "\"Pilot\" means the place exists in the pilot; \"later\" means it belongs to a part of the model that is not built yet.\n")
+        "\"Placed\" means the place exists in the model; \"later\" means it belongs to a part that is not built yet.\n")
     counts = defaultdict(int)
     scope_counts = defaultdict(int)
     for r in input_map:
         counts[r["class"]] += 1
         scope_counts[r["scope"]] += 1
-    add(f"{len(input_map)} items: {scope_counts['pilot']} have a place in the pilot and {scope_counts['later']} wait for the full model.\n")
+    add(f"{len(input_map)} items: {scope_counts['placed']} are placed and {scope_counts['later']} wait for parts of the model that are not built yet.\n")
     add(md_table(["Class", "Items"], [[c, counts[c]] for c in KIND_NAMES + list(EXTRA_CLASSES) if counts[c]]) + "\n")
     seen = []
     for r in input_map:
@@ -795,7 +880,7 @@ def build_input_mapping():
         add(f"### {section}\n")
         rows = [[r["item"] + (f" (part {r['part']})" if r["part"] else ""), r["class"], r["lands_in"], r["scope"]]
                 for r in input_map if r["source"] == source and r["section"] == section]
-        add(md_table(["Item", "Class", "Where it lands", "Scope"], rows) + "\n")
+        add(md_table(["Item", "Class", "Where it lands", "Status"], rows) + "\n")
     (VIEWS / "Input mapping.md").write_text("\n".join(L), encoding="utf-8")
 
 
@@ -833,8 +918,13 @@ def build_xlsx():
         ["How to change it", "This workbook is generated. Edit the CSV files in meta-model/data and run meta-model/build/build.py."],
         ["Method", "See meta-model/Methodology.md"]], {1: 20, 2: 100})
     sheet("Kinds", ["Kind", "What it is", "Example"], [[k["name"], k["definition"], k["example"]] for k in kinds])
-    sheet("Input mapping", ["Source", "Section", "Item", "Part", "Class", "Where it lands", "Scope"],
+    sheet("Role side", ["Role", "Item", "Value", "Basis", "Note"],
+          [[ROLE[r["role_id"]]["name"], next(a["name"] for a in role_attrs if a["attr_id"] == r["attr_id"]), r["value"], r["basis"], r["note"]] for r in role_side])
+    sheet("Input mapping", ["Source", "Section", "Item", "Part", "Class", "Where it lands", "Status"],
           [[r["source"], r["section"], r["item"], r["part"], r["class"], r["lands_in"], r["scope"]] for r in input_map])
+    sheet("Index skills", ["Index skill", "Lands as", "Target", "Note"],
+          [[r["index_id"], r["lands_as"], AREA[r["target"]]["name"] if r["target"] in AREA else (PILLAR[r["target"]]["name"] if r["target"] in PILLAR else r["target"]), r["note"]]
+           for r in index_skills])
     sheet("Work cycle", ["Area", "Phase", "Phase in this area", "Also covers", "Output"],
           [[AREA[p["area_id"]]["name"], PHASE[p["phase_id"]]["name"], p["name_in_area"],
             PHASE[p["merges"]]["name"] if p["merges"] else "", p["output"]] for a in AREA_IDS for p in AREA_PHASES[a]])
@@ -868,7 +958,7 @@ def build_xlsx():
                          "" if c.get("info") else ("yes" if c["on_board"] else "no"), c["basis"], c["note"]])
     sheet("Steps", ["Step", "From role", "To role", "What changes", "Size", "On the board", "Basis", "Note"], rows)
     sheet("Board", ["Step", "On the board", "Status", "Maps to", "Note"],
-          [[int(r["step"]), r["item"], "Matched" if r["status"] == "mapped" else "Outside the pilot", r["maps_to"], r["note"]] for r in board])
+          [[int(r["step"]), r["item"], "Matched" if r["status"] == "mapped" else "Not built yet", r["maps_to"], r["note"]] for r in board])
     sheet("Decisions", ["ID", "Decision", "Source", "The model has", "Result"],
           [[a["assert_id"], a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions])
     sheet("Market", ["Element", "Asked for", "Paid for", "Evidence", "Limits"],
@@ -886,7 +976,7 @@ def build_xlsx():
 
 
 # ----------------------------------------------------------------------------
-# Views 4 to 6: HTML pages
+# Views 4 to 7: HTML pages
 # ----------------------------------------------------------------------------
 E = html.escape
 
@@ -916,166 +1006,208 @@ th, td { text-align: left; vertical-align: top; padding: 1.2mm 1.6mm; }
 """
 
 
-def page(title, sub, legend, body, foot, zoom, extra_css=""):
-    css = BASE_CSS.replace("ZOOM", str(zoom)) + extra_css
+def document(title, css, body, zoom):
+    css = BASE_CSS.replace("ZOOM", str(zoom)) + css
     return (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            f"<title>{E(title)}</title><style>{css}</style></head><body><div class=\"page\">"
-            f"<header><div><h1>{E(title)}</h1><div class=\"sub\">{E(sub)}</div></div><div class=\"legend\">{legend}</div></header>"
-            f"{body}<footer><span>{E(VERSION)}. Generated from the data files in meta-model/data.</span><span>{E(foot)}</span></footer>"
-            f"</div></body></html>\n")
+            f"<title>{E(title)}</title><style>{css}</style></head><body>{body}</body></html>\n")
+
+
+def foot(text):
+    return f"<footer><span>{E(VERSION)}. Generated from the data files in meta-model/data.</span><span>{E(text)}</span></footer>"
+
+
+def page(title, sub, legend, body, foot_text, zoom, extra_css=""):
+    inner = (f'<div class="page"><header><div><h1>{E(title)}</h1><div class="sub">{E(sub)}</div></div>'
+             f'<div class="legend">{legend}</div></header>{body}{foot(foot_text)}</div>')
+    return document(title, extra_css, inner, zoom)
 
 
 def up(now, before):
     return f' <span class="chip up">+{now - before}</span>' if before is not None and now > before else ""
 
 
+def added_skills(rid, prev, area):
+    if prev is None:
+        return []
+    return [s for s in skills if s["area_id"] == area and applies(s["skill_id"], rid) and not applies(s["skill_id"], prev)]
+
+
 def build_map():
     css = """
-.map th.role { color: #fff; font-size: 9.4pt; padding: 1.4mm 1.8mm; border-left: 1mm solid #fff; width: 20.75%; }
+.map th.role { color: #fff; font-size: 9.4pt; padding: 1.3mm 1.8mm; border-left: 1mm solid #fff; width: 21%; }
 .map th.role small { display: block; font-weight: 400; font-size: 7pt; opacity: .95; }
-.map td { border-top: .3mm solid #d5d9df; font-size: 7.5pt; }
-.map td.area { width: 10%; background: #f5f6f8; }
-.map td.area b { display: block; font-size: 9pt; }
-.map td.kind { width: 7%; font-weight: 600; color: #374151; }
-.map td.kind small { display: block; font-weight: 400; color: #5b6470; font-size: 6.8pt; }
+.map td { border-top: .3mm solid #d5d9df; font-size: 7.5pt; padding: .9mm 1.6mm; }
+.map td.area { width: 16%; background: #f5f6f8; }
+.map td.area b { font-size: 8.4pt; }
 .map td.cell { border-left: 1mm solid #fff; }
+.lvl { font-weight: 700; font-size: 8pt; }
+.gate td { font-weight: 700; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .04em; color: #334155; padding: .8mm 1.6mm; background: #f8fafc; }
+.add { color: #166534; font-weight: 600; white-space: nowrap; }
 .l5band { margin-top: 2.5mm; border-radius: 1.6mm; overflow: hidden; border: .3mm solid #111827; }
-.l5head { background: #111827; color: #fff; padding: 1.2mm 2mm; font-size: 8pt; }
-.l5head b { font-size: 9.4pt; margin-right: 3mm; }
-.l5body { display: grid; grid-template-columns: 1.25fr repeat(5, 1fr); gap: 3mm; padding: 1.6mm 2mm; font-size: 7.3pt; background: #f3f4f6; }
-.lvl { font-weight: 700; font-size: 8.2pt; }
-.gate { background: #f8fafc; }
-.gate td { font-weight: 700; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .04em; color: #334155; padding: .8mm 1.6mm; }
-.add { color: #166534; font-weight: 600; }
+.l5head { background: #111827; color: #fff; padding: 1mm 2mm; font-size: 8pt; }
+.l5head b { font-size: 9.2pt; margin-right: 3mm; }
+.l5body { display: grid; grid-template-columns: 1.25fr repeat(5, 1fr); gap: 3mm; padding: 1.4mm 2mm; font-size: 7.2pt; background: #f3f4f6; }
 """
-    legend = ('<span><i class="chip up">+1</i>Gained over the role before</span>'
+    legend = ('<span><b>L</b>&nbsp;entry level, 1 to 4</span><span><b>R</b>&nbsp;reach to confirm at</span>'
+              '<span><i class="chip up">+1</i>Gained over the role before</span>'
               '<span><i class="chip em">core</i>How much of the role the area takes</span>'
-              '<span><b class="add">+ skill</b>&nbsp;A skill that exists only from this reach upward</span>')
-    cols = len(ROLE_IDS) + 2
-    h = ['<table class="map"><thead><tr><th></th><th></th>']
+              '<span><b class="add">+1 skill</b>&nbsp;A skill that exists only from this reach upward</span>')
+    cols = len(ROLE_IDS) + 1
+    h = ['<table class="map"><thead><tr><th></th>']
     for rid in ROLE_IDS:
         h.append(f'<th class="role" style="background:{ROLE[rid]["colour"]}">{E(ROLE[rid]["name"])}<small>{E(ROLE[rid]["summary"])}</small></th>')
     h.append('</tr></thead><tbody>')
-
-    h.append(f'<tr class="gate"><td colspan="{cols}">Entry gate: what the person can do</td></tr>')
-    for i, a in enumerate(AREA_IDS):
-        h.append(f'<tr><td class="area"><b>{E(AREA[a]["name"])}</b></td><td class="kind">Can<small>skill</small></td>')
+    h.append(f'<tr class="gate"><td colspan="{cols}">The role</td></tr>')
+    for a in role_attrs:
+        h.append(f'<tr><td class="area"><b>{E(a["name"])}</b></td>'
+                 + "".join(f'<td class="cell">{E(SIDE[(rid, a["attr_id"])]["value"])}</td>' for rid in ROLE_IDS) + "</tr>")
+    h.append(f'<tr class="gate"><td colspan="{cols}">What the role requires: entry level and the reach it is confirmed at, by capability area</td></tr>')
+    for a in AREA_IDS:
+        h.append(f'<tr><td class="area"><b>{E(AREA[a]["name"])}</b></td>')
         prev = None
         for rid in ROLE_IDS:
-            lvl = entry(rid, a)
-            new = [s["name"] for s in skills if s["area_id"] == a and applies(s["skill_id"], rid)
-                   and (prev is None and False or (prev is not None and not applies(s["skill_id"], prev)))]
-            added = "".join(f'<div class="add">+ {E(n)}</div>' for n in new)
-            h.append(f'<td class="cell"><span class="lvl">{E(level_text(lvl))}</span>{up(lvl, entry(prev, a) if prev else None)}'
-                     f' <span class="chip em">{E(PROFILE[(rid, a)]["emphasis"])}</span><div>{E(AL[(a, lvl)]["skill"])}</div>{added}</td>')
+            lvl, r = entry(rid, a), creach(rid, a)
+            new = added_skills(rid, prev, a)
+            plus = f' <span class="add">+{len(new)} skill{"s" if len(new) > 1 else ""}</span>' if new else ""
+            h.append(f'<td class="cell"><span class="lvl">L{lvl}</span> {E(LEVEL[lvl]["name"])}{up(lvl, entry(prev, a) if prev else None)}'
+                     f' <span class="chip em">{E(PROFILE[(rid, a)]["emphasis"])}</span><br>'
+                     f'<span class="lvl">R{r}</span> {E(REACH[r]["label"])}{up(r, creach(prev, a) if prev else None)}{plus}</td>')
             prev = rid
         h.append("</tr>")
-    h.append('<tr><td class="area"><b>Second pillar</b></td><td class="kind">Has<small>standing</small></td>')
+    h.append('<tr><td class="area"><b>Second pillar</b></td>')
     prev = None
     for rid in ROLE_IDS:
         c = CHOICE[(rid, "PILLAR")]
-        detail = ""
-        if c["restricted_to"]:
-            detail = PL[(c["restricted_to"], int(c["level"]))]["description"]
-        elif int(c["k"]):
-            detail = "One of: " + ", ".join(p["name"].lower() for p in pillars) + "."
         h.append(f'<td class="cell"><span class="lvl">{E(pillar_text(rid))}</span>'
-                 f'{up(int(c["level"]), int(CHOICE[(prev, "PILLAR")]["level"]) if prev else None)}<div>{E(detail)}</div></td>')
+                 f'{up(int(c["level"]), int(CHOICE[(prev, "PILLAR")]["level"]) if prev else None)}</td>')
         prev = rid
-    h.append("</tr>")
-    h.append('<tr><td class="area"><b>Methods</b></td><td class="kind">Holds<small>at level 3 or above</small></td>')
+    h.append('</tr><tr><td class="area"><b>Methods</b></td>')
     prev = None
     for rid in ROLE_IDS:
         c = CHOICE[(rid, "METHODS")]
-        h.append(f'<td class="cell"><span class="lvl">{E(methods_text(rid))}</span>'
-                 f'{up(int(c["k"]), int(CHOICE[(prev, "METHODS")]["k"]) if prev else None)}</td>')
+        h.append(f'<td class="cell">{E(methods_text(rid))}{up(int(c["k"]), int(CHOICE[(prev, "METHODS")]["k"]) if prev else None)}</td>')
         prev = rid
-    h.append("</tr>")
-
-    h.append(f'<tr class="gate"><td colspan="{cols}">Confirmation gate: what the person is seen doing, and what it achieves</td></tr>')
-    for i, a in enumerate(AREA_IDS):
-        for j, (label, small) in enumerate((("Does", "behaviour, at a reach"), ("Achieves", "outcome"))):
-            h.append("<tr>")
-            if j == 0:
-                h.append(f'<td class="area" rowspan="2"><b>{E(AREA[a]["name"])}</b></td>')
-            h.append(f'<td class="kind">{label}<small>{small}</small></td>')
-            prev = None
-            for rid in ROLE_IDS:
-                if j == 0:
-                    r = creach(rid, a)
-                    h.append(f'<td class="cell"><span class="lvl">{E(reach_text(r))}</span>{up(r, creach(prev, a) if prev else None)}'
-                             f'<div>{E(AL[(a, entry(rid, a))]["behaviour"])}</div><div class="muted">{E(AR[(a, r)]["meaning"])}</div></td>')
-                else:
-                    o = OUTC[(rid, a)]
-                    h.append(f'<td class="cell"><div><b>Own outputs:</b> {E(o["own_output"])}</div>'
-                             f'<div><b>In the teams:</b> {E(o["team_result"])}</div><div class="muted">Within {E(o["period"])}</div></td>')
-                prev = rid
-            h.append("</tr>")
-    h.append("</tbody></table>")
+    h.append("</tr></tbody></table>")
     h.append(f'<div class="l5band"><div class="l5head"><b>Level 5</b><span>A distinction above the ladder, not a role. No role requires it.</span></div>'
              f'<div class="l5body"><div><b>The craft at level {CRAFT_TOP}, plus one second pillar at P{PILLAR_TOP}.</b> '
              'It describes the whole person and cannot be reached through coaching practice alone.</div>'
              + "".join(f'<div><b>{E(p["name"])}</b><br>{E(PL[(p["pillar_id"], PILLAR_TOP)]["description"])}</div>' for p in pillars)
              + '</div></div>')
-    out = page("Role-to-space map", "What each role needs to enter, and what confirms it. A role is the role before it plus a step.",
-               legend, "".join(h), f"Pilot: {len(AREA_IDS)} capability areas, the second pillar and methods", 0.74, css)
+    out = page("Role-to-space map", "What each role is, what it needs to enter, and the reach at which it is confirmed. The statements for every level are in the area pages.",
+               legend, "".join(h), f"So far: {BUILT}", 0.8, css)
     (VIEWS / "role-space-map.html").write_text(out, encoding="utf-8")
+
+
+def build_area_pages():
+    css = """
+.page { page-break-after: always; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 3mm; }
+td, th { border-top: .25mm solid #d5d9df; font-size: 7.4pt; padding: .9mm 1.3mm; }
+th { font-size: 7pt; color: #5b6470; font-weight: 600; }
+th.role { color: #fff; font-size: 8pt; }
+.lv { white-space: nowrap; font-weight: 700; }
+.c { text-align: center; }
+"""
+    parts = []
+    for i, a in enumerate(areas, start=1):
+        aid = a["area_id"]
+        b = [f'<div class="page"><header><div><h1>{E(a["name"])}</h1><div class="sub">{E(a["definition"])}</div></div>'
+             f'<div class="legend"><span>Area page {i} of {len(areas)}</span></div></header>']
+        b.append('<h2>Levels: what the person can do, is seen doing, and achieves</h2><table><tr><th>Level</th><th>Skill: can</th><th>Behaviour: does</th><th>Outcome: achieves</th><th>Examples of evidence</th></tr>')
+        for n in range(1, CRAFT_TOP + 1):
+            r = AL[(aid, n)]
+            b.append(f'<tr><td class="lv">{E(level_text(n))}</td><td>{E(r["skill"])}</td><td>{E(r["behaviour"])}</td><td>{E(r["outcome"])}</td><td class="muted">{E(r["evidence"])}</td></tr>')
+        b.append('</table><div class="cols"><div><h2>Work cycle and skills</h2><table><tr><th>Phase</th><th>Output</th><th>Skills</th></tr>')
+        for p in AREA_PHASES[aid]:
+            mine = [s for s in skills if s["area_id"] == aid and s["phase_id"] == p["phase_id"]]
+            listed = "<br>".join(E(s["name"]) + f' <span class="muted">({s["part"]}' + (f', from R{s["from_reach"]}' if s["from_reach"] else "") + ")</span>" for s in mine)
+            b.append(f'<tr><td><b>{E(p["name_in_area"])}</b></td><td>{E(p["output"])}</td><td>{listed}</td></tr>')
+        b.append(f'</table></div><div><h2>Reach: {E(a["reach_meaning"][0].lower() + a["reach_meaning"][1:])}</h2><table><tr><th>Reach</th><th>What it means here</th><th>Lowest level</th></tr>')
+        for n in sorted(REACH):
+            r = AR[(aid, n)]
+            b.append(f'<tr><td class="lv">R{n}</td><td>{E(r["meaning"])}</td><td class="c">{r["min_level"]}</td></tr>')
+        b.append('</table></div></div>')
+        b.append('<h2 style="margin-top:3mm">The four roles in this area</h2><table><tr><th></th>'
+                 + "".join(f'<th class="role" style="background:{ROLE[r]["colour"]}">{E(ROLE[r]["name"])}</th>' for r in ROLE_IDS) + "</tr>")
+        b.append("<tr><td><b>Entry level</b></td>" + "".join(f'<td><span class="lv">{E(level_text(entry(r, aid)))}</span> <span class="chip em">{E(PROFILE[(r, aid)]["emphasis"])}</span></td>' for r in ROLE_IDS) + "</tr>")
+        b.append("<tr><td><b>Confirmed at</b></td>" + "".join(f'<td><span class="lv">{E(reach_text(creach(r, aid)))}</span></td>' for r in ROLE_IDS) + "</tr>")
+        b.append("<tr><td><b>Own outputs</b></td>" + "".join(f'<td>{E(OUTC[(r, aid)]["own_output"])}</td>' for r in ROLE_IDS) + "</tr>")
+        b.append("<tr><td><b>Results in the teams</b></td>" + "".join(f'<td>{E(OUTC[(r, aid)]["team_result"])} <span class="muted">Within {E(OUTC[(r, aid)]["period"])}.</span></td>' for r in ROLE_IDS) + "</tr>")
+        for s in [s for s in skills if s["area_id"] == aid]:
+            b.append(f'<tr><td>{E(s["name"])}</td>' + "".join(f'<td class="c">{SL.get((s["skill_id"], r), "&ndash;")}</td>' for r in ROLE_IDS) + "</tr>")
+        b.append("</table>" + foot("A dash means the skill does not yet apply at the role's reach") + "</div>")
+        parts.append("".join(b))
+    (VIEWS / "area-pages.html").write_text(document("Capability areas", css, "".join(parts), 0.8), encoding="utf-8")
 
 
 def build_ladder():
     css = """
-.ladder { display: grid; grid-template-columns: 1fr 1.42fr 1fr 1.42fr 1fr 1.42fr 1fr .95fr; gap: 1.8mm; align-items: stretch; }
+.ladder { display: grid; grid-template-columns: 1fr 1.5fr 1fr 1.5fr 1fr 1.5fr 1fr .9fr; gap: 1.8mm; align-items: stretch; }
 .role { border-radius: 1.6mm; color: #fff; padding: 2mm 2.2mm; }
 .role h2 { font-size: 10pt; color: #fff; margin-bottom: .6mm; }
 .role .sum { font-size: 7.2pt; opacity: .95; margin-bottom: 1.8mm; }
 .role dl { margin: 0; background: rgba(255,255,255,.14); border-radius: 1.2mm; padding: 1.3mm 1.5mm; }
 .role dt { font-size: 6.8pt; opacity: .9; margin-top: 1.1mm; }
 .role dt:first-child { margin-top: 0; }
-.role dd { margin: 0; font-size: 7.4pt; font-weight: 600; }
+.role dd { margin: 0; font-size: 7.3pt; font-weight: 600; }
 .step { border: .35mm dashed #94a3b8; border-radius: 1.6mm; padding: 1.6mm 1.8mm; background: #fafbfc; }
 .step .plus { font-size: 15pt; font-weight: 700; color: #334155; line-height: 1; float: left; margin-right: 1.5mm; }
 .step h2 { font-size: 9.2pt; }
-.step h3 { font-size: 6.8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; margin: 1.8mm 0 .7mm; clear: both; }
+.step h3 { font-size: 6.8pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6470; margin: 1.6mm 0 .6mm; clear: both; }
 .step ul { list-style: none; margin: 0; padding: 0; }
-.step li { font-size: 7.3pt; padding: .6mm 0; border-top: .2mm solid #e2e8f0; }
+.step li { font-size: 7.2pt; padding: .5mm 0; border-top: .2mm solid #e2e8f0; }
 .step li:first-child { border-top: 0; }
 .step li.out { color: #64748b; }
-.step .size { margin-top: 1.8mm; font-size: 7.2pt; color: #334155; }
+.step .size { margin-top: 1.6mm; font-size: 7.2pt; color: #334155; }
 .l5 { background: #111827; }
 .eq { margin: 0 0 3mm; font-size: 8.6pt; }
 """
     legend = ('<span><i class="chip ok">matched</i>Board item found in the model</span>'
-              '<span><i class="chip off">outside the pilot</i>Belongs to a part not yet modelled</span>'
+              '<span><i class="chip off">not built yet</i>Waits for an area still to be built</span>'
               '<span><i class="chip warn">not on the board</i>The model adds it; the board is silent</span>')
     eq = " &nbsp;&nbsp; ".join(f'<b>{E(ROLE[s["from"]]["name"])}</b> + step {s["n"]} = <b>{E(ROLE[s["to"]]["name"])}</b>' for s in steps)
     h = [f'<p class="eq">{eq}</p><div class="ladder">']
+
+    def step_lines(s):
+        out = []
+        groups = [(AREA[a]["name"], [c for c in s["changes"] if c["key"].startswith(a + ":") and not c["key"].endswith(":emphasis")]) for a in AREA_IDS]
+        groups.append(("Second pillar", [c for c in s["changes"] if c["key"] == "PILLAR"]))
+        groups.append(("Further methods", [c for c in s["changes"] if c["key"] == "METHODS"]))
+        for name, cs in groups:
+            if not cs:
+                continue
+            silent = [c["key"].split(":")[-1].lower() for c in cs if not c.get("info") and not c["on_board"]]
+            tag = ""
+            if silent and len(silent) == len([c for c in cs if not c.get("info")]):
+                tag = ' <span class="chip warn">not on the board</span>'
+            elif silent:
+                tag = f' <span class="chip warn">not on the board: {E(", ".join(silent))}</span>'
+            out.append(f'<li><b>{E(name)}:</b> {E("; ".join(c["short"] for c in cs))}{tag}</li>')
+        return "".join(out)
+
     for i, rid in enumerate(ROLE_IDS):
-        c = [f'<div class="role" style="background:{ROLE[rid]["colour"]}"><h2>{E(ROLE[rid]["name"])}</h2><div class="sum">{E(ROLE[rid]["summary"])}</div><dl>']
-        for a in AREA_IDS:
-            c.append(f'<dt>{E(AREA[a]["name"])}</dt><dd>Level {entry(rid, a)}, shown at {E(reach_text(creach(rid, a)))}</dd>')
-        c.append(f'<dt>Second pillar</dt><dd>{E(pillar_text(rid))}</dd><dt>Methods</dt><dd>{E(methods_text(rid))}</dd></dl></div>')
-        h.append("".join(c))
+        h.append(f'<div class="role" style="background:{ROLE[rid]["colour"]}"><h2>{E(ROLE[rid]["name"])}</h2>'
+                 f'<div class="sum">{E(SIDE[(rid, "purpose")]["value"])}</div><dl>'
+                 f'<dt>Serves</dt><dd>{E(SIDE[(rid, "serves")]["value"])}</dd>'
+                 f'<dt>Second pillar</dt><dd>{E(pillar_text(rid))}</dd><dt>Methods</dt><dd>{E(methods_text(rid))}</dd></dl></div>')
         if i < len(steps):
             s = steps[i]
-            h.append(f'<div class="step"><span class="plus">+</span><h2>Step {s["n"]}</h2><h3>In the model</h3><ul>')
-            for ch in s["changes"]:
-                tag = "" if ch.get("info") or ch["on_board"] else ' <span class="chip warn">not on the board</span>'
-                h.append(f'<li>{E(ch["text"])}{tag}</li>')
-            h.append("</ul><h3>On the workshop board</h3><ul>")
+            h.append(f'<div class="step"><span class="plus">+</span><h2>Step {s["n"]}</h2><h3>In the model</h3><ul>{step_lines(s)}</ul>'
+                     '<h3>On the workshop board</h3><ul>')
             for r in [r for r in board if int(r["step"]) == s["n"]]:
                 if r["status"] == "mapped":
                     h.append(f'<li>{E(r["item"])} <span class="chip ok">matched</span></li>')
                 else:
-                    h.append(f'<li class="out">{E(r["item"])} <span class="chip off">outside the pilot</span></li>')
+                    h.append(f'<li class="out">{E(r["item"])} <span class="chip off">not built yet</span></li>')
             flag = ' <span class="chip warn">light</span>' if s["light"] else ""
-            h.append(f'</ul><div class="size">Size of the step in the pilot: <b>{s["size"]}</b>{flag}</div></div>')
+            h.append(f'</ul><div class="size">Size of the step so far: <b>{s["size"]}</b>{flag}</div></div>')
     h.append(f'<div class="role l5"><h2>Level 5</h2><div class="sum">A distinction above the ladder, not a role</div><dl>'
              f'<dt>Craft</dt><dd>Level {CRAFT_TOP}</dd><dt>Plus a second pillar</dt><dd>Any one, at P{PILLAR_TOP}</dd>'
              f'<dt>Reached by</dt><dd>Leadership, a domain, an organisation, science or technology. Not by coaching alone</dd></dl></div>')
     h.append("</div>")
     out = page("The ladder as steps", "Each role is the role before it plus a step. A step is made in two moves: acquire the skills, then show them at the larger reach.",
-               legend, "".join(h), f"Pilot: {len(AREA_IDS)} capability areas, the second pillar and methods", 0.78, css)
+               legend, "".join(h), f"So far: {BUILT}", 0.78, css)
     (VIEWS / "role-ladder.html").write_text(out, encoding="utf-8")
 
 
@@ -1256,10 +1388,14 @@ def export_pdfs(names):
     return pages
 
 
+for stale in ("Meta-model pilot.md",):
+    if (VIEWS / stale).exists():
+        (VIEWS / stale).unlink()
 build_markdown()
 build_input_mapping()
 build_xlsx()
 build_map()
+build_area_pages()
 build_ladder()
 build_system_map()
 
@@ -1274,5 +1410,5 @@ for lp in loops:
 print(f"Loops: {len(loops)} (" + ", ".join(f"{marks[m]} {m.lower()}" for m in MARK_RANK if marks[m]) + ").")
 print("Views written to", VIEWS)
 if "--no-pdf" not in sys.argv:
-    for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map"]).items():
+    for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages"]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))

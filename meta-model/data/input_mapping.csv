@@ -1,84 +1,84 @@
 source,section,item,part,class,lands_in,scope
-Workshop board,Role ladder,"Role headers: Scrum Master, Agile team Coach, Agile Coach, Enterprise Agile Coach",,Role,The four roles of the ladder,pilot
-Workshop board,Role ladder,The + sticky between two roles,,Relation,Plus a step: a role is the role before it plus a step,pilot
-Workshop board,Role ladder step 1,Coaching skills,,Capability,Coaching area,later
-Workshop board,Role ladder step 1,3+ agile frameworks,,Capability,Methods requirement: at least two further methods,pilot
+Workshop board,Role ladder,"Role headers: Scrum Master, Agile team Coach, Agile Coach, Enterprise Agile Coach",,Role,The four roles of the ladder,placed
+Workshop board,Role ladder,The + sticky between two roles,,Relation,Plus a step: a role is the role before it plus a step,placed
+Workshop board,Role ladder step 1,Coaching skills,,Capability,Coaching area,placed
+Workshop board,Role ladder step 1,3+ agile frameworks,,Capability,Methods requirement: at least two further methods,placed
 Workshop board,Role ladder step 1,Agile project management,,Capability,Delivery and project management area,later
-Workshop board,Role ladder step 1,Agile transformations basics,,Capability,"Change and transformation, level 2",pilot
+Workshop board,Role ladder step 1,Agile transformations basics,,Capability,"Change and transformation, level 2",placed
 Workshop board,Role ladder step 1,Agile leadership basics,,Capability,Leadership area,later
-Workshop board,Role ladder step 1,Multi-team Workshop design and Facilitation,,Capability,Facilitation: the skill of designing multi-team and multi-session events,pilot
-Workshop board,Role ladder step 1,4+ teams,,Situation,Reach R3: a group of four to six teams,pilot
+Workshop board,Role ladder step 1,Multi-team Workshop design and Facilitation,,Capability,Facilitation: the skill of designing multi-team and multi-session events,placed
+Workshop board,Role ladder step 1,4+ teams,,Situation,Reach R3: a group of four to six teams,placed
 Workshop board,Role ladder step 2,Agile management,,Capability,Leadership and management area,later
-Workshop board,Role ladder step 2,advanced coaching skills,,Capability,Coaching area,later
-Workshop board,Role ladder step 2,Agile transformations advanced,,Capability,"Change and transformation, level 3",pilot
-Workshop board,Role ladder step 2,Scrum Master Coach/Mentor,,Role,What the role answers for: developing other practitioners,later
-Workshop board,Role ladder step 3,Designing and leading Agile transformations advanced,,Capability,"Change and transformation, level 4, with the skills that apply from reach R5",pilot
-Workshop board,Role ladder step 3,All popular agile methods,,Capability,Methods requirement: at least six further methods,pilot
-Workshop board,Role ladder step 3,Advanced coaching skills,,Capability,Coaching area,later
+Workshop board,Role ladder step 2,advanced coaching skills,,Capability,Coaching area,placed
+Workshop board,Role ladder step 2,Agile transformations advanced,,Capability,"Change and transformation, level 3",placed
+Workshop board,Role ladder step 2,Scrum Master Coach/Mentor,,Role,Role side: the Agile Coach answers for the growth of practitioners. Teaching and mentoring area,placed
+Workshop board,Role ladder step 3,Designing and leading Agile transformations advanced,,Capability,"Change and transformation, level 4, with the skills that apply from reach R5",placed
+Workshop board,Role ladder step 3,All popular agile methods,,Capability,Methods requirement: at least six further methods,placed
+Workshop board,Role ladder step 3,Advanced coaching skills,,Capability,Coaching area,placed
 Workshop board,Role ladder step 3,Enterprise architecture,,Capability,Technical and architecture area,later
 Workshop board,Role ladder step 3,management andleadership styles,,Capability,Leadership and management area,later
 Workshop board,Adapt the organization or adapt the framework,Adapt the organization or adapt the framework,,Capability,Ways-of-working design area: diagnosing what to adapt,later
-Workshop board,Adapt the organization or adapt the framework,Adapting organization,,Capability,Change and transformation,pilot
+Workshop board,Adapt the organization or adapt the framework,Adapting organization,,Capability,Change and transformation,placed
 Workshop board,Adapt the organization or adapt the framework,Adapting the framework,,Capability,Ways-of-working design area,later
 Workshop board,Problem definition and context,Scrum is initial blueprint,,Situation,The starting point of the organisation the role works in,later
-Workshop board,Problem definition and context,"As soon as possible, the starting work framework should evolve to more effective and efficient local ways of working",,Outcome,System map: fit of ways of working to the work,pilot
-Workshop board,Problem definition and context,"A traditional Scrum Master role is a starting state, but as teams evolve, the role should also evolve",,Relation,Plus a step: the ladder starts from the Scrum Master,pilot
-Workshop board,Problem definition and context,"With time, less and less Scrum-Master-role-specific skills, tools and methods will fit the purpose, up to the level where it is more harmful than useful",,Relation,Influences: breadth of method enables the fit of ways of working,pilot
-Workshop board,Problem definition and context,"A broader, more generic, more flexible role is needed",,Role,The purpose of the Agile Team Coach role,later
+Workshop board,Problem definition and context,"As soon as possible, the starting work framework should evolve to more effective and efficient local ways of working",,Outcome,System map: fit of ways of working to the work,placed
+Workshop board,Problem definition and context,"A traditional Scrum Master role is a starting state, but as teams evolve, the role should also evolve",,Relation,Plus a step: the ladder starts from the Scrum Master,placed
+Workshop board,Problem definition and context,"With time, less and less Scrum-Master-role-specific skills, tools and methods will fit the purpose, up to the level where it is more harmful than useful",,Relation,Influences: breadth of method enables the fit of ways of working,placed
+Workshop board,Problem definition and context,"A broader, more generic, more flexible role is needed",,Role,Role side: the purpose of the Agile Team Coach,placed
 Workshop board,Problem definition and context,"How to measure communication, culture, understanding, missed opportunities, missed transformation and other costs",,Outcome,Outcome measures; still open,later
-Workshop board,Axes of development,More frameworks,,Capability,Methods requirement,pilot
-Workshop board,Axes of development,More coaching skills,,Capability,Coaching area,later
-Workshop board,Axes of development,More and more transformations,,Performance,Track record: the record of past performance,pilot
-Workshop board,Axes of development,more and more business acumen,,Person,Second pillar: domain or industry mastery,pilot
+Workshop board,Axes of development,More frameworks,,Capability,Methods requirement,placed
+Workshop board,Axes of development,More coaching skills,,Capability,Coaching area,placed
+Workshop board,Axes of development,More and more transformations,,Performance,Track record: the record of past performance,placed
+Workshop board,Axes of development,more and more business acumen,,Person,Second pillar: domain or industry mastery,placed
 Workshop board,Axes of development,Also predictive project management and agile variants of it,,Capability,Delivery and project management area,later
 Workshop board,Axes of development,Goals systems and other organizational frameworks beyond agile,,Capability,Product and goal-setting area,later
-Workshop board,Axes of development,Mentoring other agile practiioners,,Role,What the role answers for: developing other practitioners,later
+Workshop board,Axes of development,Mentoring other agile practiioners,,Role,Role side: the Agile Coach answers for the growth of practitioners. Teaching and mentoring area,placed
 Workshop board,Axes of development,Coaching agile product management,,Role,Who the role serves: product people,later
 Workshop board,Axes of development,Working with non-agile teams and program and portofolio levels,,Situation,Kind of work and level of operation,later
 Workshop board,Axes of development,Leading teams and chapters of agile practitioners,,Role,What the role answers for: responsibility for other practitioners. It also builds leadership standing,later
-Workshop board,Axes of development,Coaching higher and higher in ranks,,Situation,Seniority of the people served,later
-Workshop board,Axes of development,Bigger and more coplex orgs,,Situation,Reach,pilot
-Workshop board,Axes of development,Developing organizational agile muscles,,Outcome,"Change and transformation, level 4 outcome: the organisation keeps the change without the coach",pilot
+Workshop board,Axes of development,Coaching higher and higher in ranks,,Situation,Coaching reach: who is coached,placed
+Workshop board,Axes of development,Bigger and more coplex orgs,,Situation,Reach,placed
+Workshop board,Axes of development,Developing organizational agile muscles,,Outcome,"Change and transformation, level 4 outcome: the organisation keeps the change without the coach",placed
 Workshop board,Axes of development,Agility in multiple industries or business domains,,Person,Second pillar: domain or industry mastery across more than one domain,later
-Workshop board,Thinking and shaping rules,"Gradation, depths, complexity",,Method,Levels 1 to 4 and the reach scale,pilot
-Workshop board,Thinking and shaping rules,Skill set development dimensions,,Method,Capability areas and the work cycle,pilot
-Workshop board,Criteria of role description,Organizational awareness and knowledge and skills,,Person,Second pillar: deep knowledge of one organisation,pilot
-Workshop board,Criteria of role description,Industry knowledge and skills,,Person,Second pillar: domain or industry mastery,pilot
-Workshop board,Criteria of role description,Job knowledge and skills,,Capability,Capability areas with their skills and levels,pilot
-Workshop board,Criteria of role description,Depth of experience,,Performance,Track record: the record of past performance,pilot
-Workshop board,Criteria of role description,Delivered outcomes,,Outcome,Outcome statements and the confirmation gate,pilot
-Workshop board,Criteria of role description,Responsability for others,,Role,What the role answers for,later
-Workshop board,Criteria of role description,"Closeness, acumen, focus to business",,Person,Second pillar: domain or industry mastery,pilot
-Workshop board,Criteria of role description,Impact leverage potential,,Outcome,System map: visible impact and the leverage points,pilot
-Workshop board,Criteria of role description,Scope of control,,Role,The reach a role is given,pilot
-Workshop board,Reference models,Agile Coach Competency Framework (Adkins and Spayd),,Method,Source for the second pillars: its three mastery areas,pilot
-Workshop board,Reference models,Agile Coaching Growth Wheel,,Method,Source for the skill statements of each level,pilot
-Role brief,Works directly with teams,"Serves five to six teams, not one to three",,Situation,Reach R3,pilot
-Role brief,Works directly with teams,"Is not limited to Scrum and its variants; is tasked with using any agile framework, method or tool",,Capability,Methods requirement,pilot
+Workshop board,Thinking and shaping rules,"Gradation, depths, complexity",,Method,Levels 1 to 4 and the reach scale,placed
+Workshop board,Thinking and shaping rules,Skill set development dimensions,,Method,Capability areas and the work cycle,placed
+Workshop board,Criteria of role description,Organizational awareness and knowledge and skills,,Person,Second pillar: deep knowledge of one organisation,placed
+Workshop board,Criteria of role description,Industry knowledge and skills,,Person,Second pillar: domain or industry mastery,placed
+Workshop board,Criteria of role description,Job knowledge and skills,,Capability,Capability areas with their skills and levels,placed
+Workshop board,Criteria of role description,Depth of experience,,Performance,Track record: the record of past performance,placed
+Workshop board,Criteria of role description,Delivered outcomes,,Outcome,Outcome statements and the confirmation gate,placed
+Workshop board,Criteria of role description,Responsability for others,,Role,Role side: what the role answers for,placed
+Workshop board,Criteria of role description,"Closeness, acumen, focus to business",,Person,Second pillar: domain or industry mastery,placed
+Workshop board,Criteria of role description,Impact leverage potential,,Outcome,System map: visible impact and the leverage points,placed
+Workshop board,Criteria of role description,Scope of control,,Role,The reach a role is given,placed
+Workshop board,Reference models,Agile Coach Competency Framework (Adkins and Spayd),,Method,Source for the second pillars: its three mastery areas,placed
+Workshop board,Reference models,Agile Coaching Growth Wheel,,Method,Source for the skill statements of each level,placed
+Role brief,Works directly with teams,"Serves five to six teams, not one to three",,Situation,Reach R3,placed
+Role brief,Works directly with teams,"Is not limited to Scrum and its variants; is tasked with using any agile framework, method or tool",,Capability,Methods requirement,placed
 Role brief,Works directly with teams,Bridges agile techniques with project management techniques,,Capability,Delivery and project management area,later
 Role brief,Works directly with teams,Is not limited to product management as Scrum sees it,,Capability,Product management area,later
 Role brief,Works directly with teams,Is able to create custom agile frameworks for its teams that work for the wider business,,Capability,Ways-of-working design area,later
-Role brief,Works directly with teams,Understands and focuses on a specific industry and business,a,Person,"Second pillar: domain or industry mastery, restricted to its own business area",pilot
-Role brief,Works directly with teams,"Can adjust to it because of broad, expert agile knowledge",b,Capability,Methods requirement and the agile and lean practice area,pilot
-Role brief,Works like an Agile Coach,Relies on coaching skills,a,Capability,Coaching area,later
-Role brief,Works like an Agile Coach,"Partners with first-line and middle managers, not senior leadership",b,Situation,Seniority of the people served,later
+Role brief,Works directly with teams,Understands and focuses on a specific industry and business,a,Person,"Second pillar: domain or industry mastery, restricted to its own business area",placed
+Role brief,Works directly with teams,"Can adjust to it because of broad, expert agile knowledge",b,Capability,Methods requirement and the agile and lean practice area,placed
+Role brief,Works like an Agile Coach,Relies on coaching skills,a,Capability,Coaching area,placed
+Role brief,Works like an Agile Coach,"Partners with first-line and middle managers, not senior leadership",b,Situation,Role side: who the role serves. Coaching reach R3,placed
 Role brief,Works like an Agile Coach,Is aware of enterprise architectures,a,Capability,"Technical and architecture area, at a low level",later
 Role brief,Works like an Agile Coach,Does not influence enterprise architectures; takes them as input,b,Role,What the role does not answer for,later
-Role brief,Works like an Agile Coach,Can work with agile and other transformations and contribute to them,a,Capability,"Change and transformation, level 2",pilot
-Role brief,Works like an Agile Coach,Does not lead or design transformations,b,Role,What the role does not answer for; decision check A2,pilot
-Role brief,Works like an Agile Coach,Understands business and leadership in big organisations,a,Person,Second pillar: deep knowledge of one organisation,pilot
-Role brief,Works like an Agile Coach,Does not coach executives or directors,b,Situation,Seniority of the people served,later
-Role brief,Works like an Agile Coach,"Understands more than Scrum and its variants, but not all agile frameworks: Scrum, its popular variants and at least two other frameworks",,Capability,Methods requirement: at least two of eleven further methods,pilot
-Role brief,Works like an Agile Coach,Hands-on facilitation inside the team context is the most relevant part of the job,a,Role,Emphasis: facilitation is core,pilot
-Role brief,Works like an Agile Coach,Team catalyst work inside the team context,b,Capability,Serving and leading area,later
-Role brief,Works like an Agile Coach,"Works mostly at delivery and operations level, not governance level",,Situation,Level of operation,later
-Role brief,Works like an Agile Coach,"Understands and focuses on the business, but on a part of it, less than an Agile Coach",,Situation,Reach R3; the second pillar is restricted to its own business area,pilot
-Role brief,Works like an Agile Coach,"Has organisational and social impact and understanding, but not as broad or deep as an Agile Coach",,Outcome,Outcome statements at reach R3,pilot
-Repository description,Aspects of the role description,Role,,Role,The four roles of the ladder,pilot
-Repository description,Aspects of the role description,Purpose,,Role,The purpose of each role,later
-Repository description,Aspects of the role description,Skills,,Capability,Capability areas with their skills and levels,pilot
+Role brief,Works like an Agile Coach,Can work with agile and other transformations and contribute to them,a,Capability,"Change and transformation, level 2",placed
+Role brief,Works like an Agile Coach,Does not lead or design transformations,b,Role,What the role does not answer for; decision check A2,placed
+Role brief,Works like an Agile Coach,Understands business and leadership in big organisations,a,Person,Second pillar: deep knowledge of one organisation,placed
+Role brief,Works like an Agile Coach,Does not coach executives or directors,b,Situation,"Coaching reach: the Agile Team Coach is confirmed at R3, below senior leaders",placed
+Role brief,Works like an Agile Coach,"Understands more than Scrum and its variants, but not all agile frameworks: Scrum, its popular variants and at least two other frameworks",,Capability,Methods requirement: at least two of eleven further methods,placed
+Role brief,Works like an Agile Coach,Hands-on facilitation inside the team context is the most relevant part of the job,a,Role,Emphasis: facilitation is core,placed
+Role brief,Works like an Agile Coach,Team catalyst work inside the team context,b,Capability,Team development area,placed
+Role brief,Works like an Agile Coach,"Works mostly at delivery and operations level, not governance level",,Situation,Role side: where the role operates,placed
+Role brief,Works like an Agile Coach,"Understands and focuses on the business, but on a part of it, less than an Agile Coach",,Situation,Reach R3; the second pillar is restricted to its own business area,placed
+Role brief,Works like an Agile Coach,"Has organisational and social impact and understanding, but not as broad or deep as an Agile Coach",,Outcome,Outcome statements at reach R3,placed
+Repository description,Aspects of the role description,Role,,Role,The four roles of the ladder,placed
+Repository description,Aspects of the role description,Purpose,,Role,Role side: the purpose of each role,placed
+Repository description,Aspects of the role description,Skills,,Capability,Capability areas with their skills and levels,placed
 Repository description,Aspects of the role description,Functions,,Role,What the role does,later
 Repository description,Aspects of the role description,Services,,Role,What can be asked of the role,later
-Repository description,Aspects of the role description,Methods and tools,,Capability,Methods requirement and the catalogue in the Skills index,pilot
-Repository description,Aspects of the role description,Development and career progression,,Relation,Plus a step: the ladder and its steps,pilot
-Repository description,Aspects of the role description,Functioning and near environment,,Situation,"Reach, the people served and the reporting line",later
+Repository description,Aspects of the role description,Methods and tools,,Capability,Methods requirement and the catalogue in the Skills index,placed
+Repository description,Aspects of the role description,Development and career progression,,Relation,Plus a step: the ladder and its steps,placed
+Repository description,Aspects of the role description,Functioning and near environment,,Situation,"Role side: who the role serves, where it operates and who it reports to",placed
