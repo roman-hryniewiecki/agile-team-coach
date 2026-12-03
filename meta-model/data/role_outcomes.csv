@@ -47,3 +47,11 @@ SM,PRD,"The team's backlog is ordered and understood, and each cycle has a goal.
 ATC,PRD,The goals of its teams are linked to each other and to the goals of the business area.,The Product Owners and product managers of its teams order work by value on their own.,6 months,proposed
 AC,PRD,The programme or department sets goals with measurable results on a regular rhythm.,"Product people in the programme or department decide on their own, and work that is not tied to a goal is questioned.",12 months,proposed
 EAC,PRD,"Strategy, portfolio and team goals in the business unit are linked.",Teams in the business unit can see what their work is for.,12 months,proposed
+SM,TEC,The team's technical constraints and the waiting points in its pipeline are known and taken into account in its planning.,The team gets technical help when it needs it.,6 months,proposed
+ATC,TEC,"The technical constraints its teams share (platforms, operations, security, architecture) are taken into account in their plans and ways of working.",Its teams lose less time waiting on shared technical services.,6 months,proposed
+AC,TEC,"The ways of working of the programme or department take its platforms, operations and security rules into account.",Technical leads in the programme or department work with the coaches as partners.,12 months,proposed
+EAC,TEC,"Architecture, technology standards and the organisation of teams are discussed together with the architects.",Changes to how the business unit works fit its architecture and technology.,12 months,proposed
+SM,SLF,"Works under a stated code of ethics, and has a development plan in use.",The team trusts the Scrum Master with what it says.,6 months,proposed
+ATC,SLF,"Reflects regularly with a mentor, a supervisor or a peer group, and raises ethical concerns itself.",Its teams and their managers bring difficult matters to the coach.,6 months,proposed
+AC,SLF,Mentors or supervises other practitioners in their conduct and development.,Practitioners in the programme or department work under the code of ethics and reflect on their practice.,12 months,proposed
+EAC,SLF,"Holds its limits with senior leaders, and is asked by other practitioners for help with ethical questions.","Senior leaders trust the coach with confidential matters, and coaching in the business unit works under a shared code of ethics.",12 months,proposed

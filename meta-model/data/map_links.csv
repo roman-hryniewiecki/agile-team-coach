@@ -26,6 +26,7 @@ CRAFT,REACH,enables,+,strong,,A larger reach cannot be sustained without better 
 PILLAR,REACH,enables,+,strong,,Standing outside the craft opens the top of the reach scale.,
 PILLAR,CRED,influences,+,moderate,,Leaders listen to someone who has carried what they carry.,
 METH,FIT,enables,+,strong,,More methods let the coach fit the way of working to the team's work.,
+CRAFT,FIT,enables,+,strong,,Designing a way of working is a skill; breadth of method only gives it material.,0.12
 ENG,TRACK,influences,+,strong,yes,Engaged work builds the record of what the coach has done.,-0.1
 TRACK,CRAFT,influences,+,strong,yes,Skill grows from experience of real situations.,
 TRACK,METH,influences,+,moderate,yes,Working with different kinds of teams adds methods.,

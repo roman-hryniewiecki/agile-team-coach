@@ -49,3 +49,10 @@ PRD,SEE,See what is valuable,,"An understanding of the users, of what is valuabl
 PRD,DEFINE,Set goals,,"Goals with measurable results, linked from strategy to teams"
 PRD,DESIGN,Shape and order the work,,"A backlog that is sliced, ordered and understood"
 PRD,LEAD,Work with the people who own the product,IMPLEMENT,Product Owners and product managers who decide well on their own
+TEC,SEE,"See how the work is built, shipped and run",,"A picture of the path from idea to production, with its waiting points"
+TEC,DEFINE,Take the technical constraints into account,DESIGN,"Plans and ways of working that respect architecture, security and compliance"
+TEC,LEAD,Encourage sound technical practice,IMPLEMENT,"Teams that adopt sound engineering practices, with technical specialists brought in where needed"
+SLF,SEE,Know yourself and your effect on others,,"An honest picture of one's own strengths, limits and effect on others"
+SLF,DEFINE,Agree and keep boundaries,,"Clear agreements on confidentiality, conflicts of interest and the limits of the work"
+SLF,LEAD,Choose how to show up,DESIGN,"Steady and fair conduct, also under pressure"
+SLF,IMPLEMENT,Keep growing,,"A practice that is reflected on, supported by others and kept up to date"

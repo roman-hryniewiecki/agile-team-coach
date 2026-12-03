@@ -5,7 +5,7 @@ step,order,item,maps_to,status,note
 1,4,Agile transformations basics,TRN:level,mapped,
 1,5,Agile leadership basics,LDR:level;LDR:reach,mapped,
 1,6,Multi-team Workshop design and Facilitation,FAC:level;FAC:reach;FAC:skills,mapped,
-1,7,4+ teams,FAC:reach;TRN:reach;COA:reach;TDV:reach;TEA:reach;ALP:reach;WOW:reach;DEL:reach;MEA:reach;LDR:reach;ADV:reach;PRD:reach,mapped,
+1,7,4+ teams,FAC:reach;TRN:reach;COA:reach;TDV:reach;TEA:reach;ALP:reach;WOW:reach;DEL:reach;MEA:reach;LDR:reach;ADV:reach;PRD:reach;TEC:reach;SLF:reach,mapped,
 2,1,Agile management,LDR:reach;LDR:skills,mapped,
 2,2,advanced coaching skills,COA:level;COA:reach;COA:skills,mapped,
 2,3,Agile transformations advanced,TRN:level;TRN:reach,mapped,
@@ -13,5 +13,5 @@ step,order,item,maps_to,status,note
 3,1,Designing and leading Agile transformations advanced,TRN:level;TRN:reach;TRN:skills,mapped,
 3,2,All popular agile methods,METHODS,mapped,
 3,3,Advanced coaching skills,COA:reach;COA:skills,mapped,
-3,4,Enterprise architecture,,later,Technical and architecture area
+3,4,Enterprise architecture,TEC:reach;TEC:skills,mapped,
 3,5,management andleadership styles,LDR:level;LDR:reach,mapped,

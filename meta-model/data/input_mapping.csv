@@ -15,12 +15,12 @@ Workshop board,Role ladder step 2,Scrum Master Coach/Mentor,,Role,Role side: the
 Workshop board,Role ladder step 3,Designing and leading Agile transformations advanced,,Capability,"Change and transformation, level 4, with the skills that apply from reach R5",placed
 Workshop board,Role ladder step 3,All popular agile methods,,Capability,Methods requirement: at least six further methods,placed
 Workshop board,Role ladder step 3,Advanced coaching skills,,Capability,Coaching area,placed
-Workshop board,Role ladder step 3,Enterprise architecture,,Capability,Technical and architecture area,later
+Workshop board,Role ladder step 3,Enterprise architecture,,Capability,"Technical literacy area: the skill of working with enterprise architects, from reach R5",placed
 Workshop board,Role ladder step 3,management andleadership styles,,Capability,"Leadership and management area, level 4: the skill of recognising management and leadership styles",placed
 Workshop board,Adapt the organization or adapt the framework,Adapt the organization or adapt the framework,,Capability,Ways-of-working design area: diagnosing what to adapt,placed
 Workshop board,Adapt the organization or adapt the framework,Adapting organization,,Capability,Change and transformation,placed
 Workshop board,Adapt the organization or adapt the framework,Adapting the framework,,Capability,Ways-of-working design area,placed
-Workshop board,Problem definition and context,Scrum is initial blueprint,,Situation,The starting point of the organisation the role works in,later
+Workshop board,Problem definition and context,Scrum is initial blueprint,,Situation,"The ladder starts from Scrum: the Scrum Master's purpose is to establish it, and every role holds Scrum and its variants as the base of the methods requirement",placed
 Workshop board,Problem definition and context,"As soon as possible, the starting work framework should evolve to more effective and efficient local ways of working",,Outcome,System map: fit of ways of working to the work,placed
 Workshop board,Problem definition and context,"A traditional Scrum Master role is a starting state, but as teams evolve, the role should also evolve",,Relation,Plus a step: the ladder starts from the Scrum Master,placed
 Workshop board,Problem definition and context,"With time, less and less Scrum-Master-role-specific skills, tools and methods will fit the purpose, up to the level where it is more harmful than useful",,Relation,Influences: breadth of method enables the fit of ways of working,placed
@@ -34,12 +34,13 @@ Workshop board,Axes of development,Also predictive project management and agile 
 Workshop board,Axes of development,Goals systems and other organizational frameworks beyond agile,,Capability,Product and value area: the skills of setting and linking goals,placed
 Workshop board,Axes of development,Mentoring other agile practiioners,,Role,Role side: the Agile Coach answers for the growth of practitioners. Teaching and mentoring area,placed
 Workshop board,Axes of development,Coaching agile product management,,Capability,Product and value area: the skill of helping Product Owners and product managers in their role,placed
-Workshop board,Axes of development,Working with non-agile teams and program and portofolio levels,,Situation,Kind of work and level of operation,later
+Workshop board,Axes of development,Working with non-agile teams and program and portofolio levels,a,Capability,"Non-agile teams. Delivery and project management area: the skill of choosing a predictive, agile or hybrid approach",placed
+Workshop board,Axes of development,Working with non-agile teams and program and portofolio levels,b,Situation,"Programme and portfolio levels. Reach R4 and R5, with the skills that apply from those reach steps",placed
 Workshop board,Axes of development,Leading teams and chapters of agile practitioners,,Capability,"Leadership and management area: the skill of leading a team or chapter of practitioners, from reach R4",placed
 Workshop board,Axes of development,Coaching higher and higher in ranks,,Situation,Coaching reach: who is coached,placed
 Workshop board,Axes of development,Bigger and more coplex orgs,,Situation,Reach,placed
 Workshop board,Axes of development,Developing organizational agile muscles,,Outcome,"Change and transformation, level 4 outcome: the organisation keeps the change without the coach",placed
-Workshop board,Axes of development,Agility in multiple industries or business domains,,Person,Second pillar: domain or industry mastery across more than one domain,later
+Workshop board,Axes of development,Agility in multiple industries or business domains,,Performance,"Track record: the number of organisations or business areas worked with. Depth in one domain is the second pillar; work across several is a record of past performance",placed
 Workshop board,Thinking and shaping rules,"Gradation, depths, complexity",,Method,Levels 1 to 4 and the reach scale,placed
 Workshop board,Thinking and shaping rules,Skill set development dimensions,,Method,Capability areas and the work cycle,placed
 Workshop board,Criteria of role description,Organizational awareness and knowledge and skills,,Person,Second pillar: deep knowledge of one organisation,placed
@@ -62,8 +63,8 @@ Role brief,Works directly with teams,Understands and focuses on a specific indus
 Role brief,Works directly with teams,"Can adjust to it because of broad, expert agile knowledge",b,Capability,Methods requirement and the agile and lean practice area,placed
 Role brief,Works like an Agile Coach,Relies on coaching skills,a,Capability,Coaching area,placed
 Role brief,Works like an Agile Coach,"Partners with first-line and middle managers, not senior leadership",b,Situation,Role side: who the role serves. Coaching reach R3,placed
-Role brief,Works like an Agile Coach,Is aware of enterprise architectures,a,Capability,"Technical and architecture area, at a low level",later
-Role brief,Works like an Agile Coach,Does not influence enterprise architectures; takes them as input,b,Role,What the role does not answer for,later
+Role brief,Works like an Agile Coach,Is aware of enterprise architectures,a,Capability,"Technical literacy area: the skill of taking enterprise architecture as an input to planning, at level 1",placed
+Role brief,Works like an Agile Coach,Does not influence enterprise architectures; takes them as input,b,Role,"What the role does not answer for: the skill of working with enterprise architects applies only from reach R5; decision check A24",placed
 Role brief,Works like an Agile Coach,Can work with agile and other transformations and contribute to them,a,Capability,"Change and transformation, level 2",placed
 Role brief,Works like an Agile Coach,Does not lead or design transformations,b,Role,What the role does not answer for; decision check A2,placed
 Role brief,Works like an Agile Coach,Understands business and leadership in big organisations,a,Person,Second pillar: deep knowledge of one organisation,placed
@@ -77,8 +78,8 @@ Role brief,Works like an Agile Coach,"Has organisational and social impact and u
 Repository description,Aspects of the role description,Role,,Role,The four roles of the ladder,placed
 Repository description,Aspects of the role description,Purpose,,Role,Role side: the purpose of each role,placed
 Repository description,Aspects of the role description,Skills,,Capability,Capability areas with their skills and levels,placed
-Repository description,Aspects of the role description,Functions,,Role,What the role does,later
-Repository description,Aspects of the role description,Services,,Role,What can be asked of the role,later
+Repository description,Aspects of the role description,Functions,,Role,"What the role does. Not in the model: it follows with the role documents, after the review of the full model",later
+Repository description,Aspects of the role description,Services,,Role,"What can be asked of the role. Not in the model: it follows with the role documents, after the review of the full model",later
 Repository description,Aspects of the role description,Methods and tools,,Capability,Methods requirement and the catalogue in the Skills index,placed
 Repository description,Aspects of the role description,Development and career progression,,Relation,Plus a step: the ladder and its steps,placed
 Repository description,Aspects of the role description,Functioning and near environment,,Situation,"Role side: who the role serves, where it operates and who it reports to",placed

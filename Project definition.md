@@ -17,7 +17,7 @@ A Scrum Master mostly operates inside Scrum with one to three teams. An Agile Co
 5. Write the role definition: purpose, expected gains and impact on the organisation, and skills, including how they overlap with the two neighbouring roles in depth and breadth.
 6. Build a role meta-model: the dimensions, taxonomies and scales that describe the four roles on the ladder and the step from each role to the next.
 
-Objectives 1 to 5 have a first version in this repository. Objective 6 is under way: the methodology is in the `meta-model` folder and the full model is being built there in batches. Its current state is in `meta-model/views/Meta-model.md`.
+Objectives 1 to 5 have a first version in this repository. Objective 6 has a first full draft: the methodology is in the `meta-model` folder, and the model covers all 14 capability areas, the role side, the second pillar, the methods requirement and the track record. It is in `meta-model/views/Meta-model.md` and awaits review.
 
 ## Scope of the role description
 
@@ -134,6 +134,7 @@ The review of batch 2 of the full model made the first step easier to take. Thes
 | `meta-model/build/build.py` | Checks the data and generates every view. |
 | `meta-model/views/` | Generated views: the model document, the input mapping, a spreadsheet, the role-to-space map, a page per capability area, the ladder of steps and the system map. Do not edit by hand. |
 | `research_notes/Meta-model sources/` | Published level wording used to write the level descriptions. |
+| `research_notes/Job advert sample/` | 128 job adverts for four titles, coded against the 14 capability areas, with the codebook and the notes on how they were collected. The model's market comparison is calculated from it. |
 
 ## Conventions used in the documents
 
@@ -145,7 +146,7 @@ The review of batch 2 of the full model made the first step easier to take. Thes
 
 ## Next steps
 
-1. **Role meta-model.** Review the pilot, then build the full model: all dimensions, level descriptions for each area, a level for each of the 95 skills, four role profiles and the three steps between them. Then regenerate the role documents and the one-pager from the model.
+1. **Role meta-model.** The full model is built in a first draft. Next: review it, regenerate the one-page role comparison from it, and then regenerate the two role documents.
 2. **Points still open**, listed in the positioning overview: the coach's independence when reporting to the area's manager, agreed measures of success, what current Scrum Masters move to, and a review of the five-to-six-team span after the first engagements.
 
 ## Limits of the evidence

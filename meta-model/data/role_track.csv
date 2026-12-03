@@ -1,0 +1,17 @@
+role_id,item,amount,unit,statement,basis,source
+SM,practice,0,years,None. The Scrum Master is the entry role of the ladder.,sourced,The Certified ScrumMaster of Scrum Alliance has no experience requirement.
+ATC,practice,2,years,Two years as a Scrum Master or in a comparable role.,proposed,Comparable published threshold: Scrum Alliance CSP-SM asks for 24 months as a Scrum Master in the past five years.
+AC,practice,5,years,Five years in agile coaching roles.,proposed,Job advert sample: the median experience asked of an Agile Coach is 5 years (17 adverts that state a number).
+EAC,practice,8,years,Eight years in agile coaching roles.,proposed,Job advert sample: the median experience asked of an Enterprise Agile Coach is 9 years (12 adverts that state a number).
+SM,coaching_hours,0,hours,None.,proposed,
+ATC,coaching_hours,100,hours,100 hours of coaching people and teams.,proposed,Comparable published threshold: the ICF Associate Certified Coach credential asks for 100 hours.
+AC,coaching_hours,1000,hours,"1,000 hours of coaching agile teams or roles.",proposed,"Comparable published threshold: Scrum Alliance Certified Team Coach asked for more than 1,000 hours. ICF Professional Certified Coach asks for 500."
+EAC,coaching_hours,2000,hours,"2,000 hours of coaching at several levels of an organisation.",proposed,"Comparable published threshold: Scrum Alliance Certified Enterprise Coach asked for more than 2,000 hours. ICF Master Certified Coach asks for 2,500."
+SM,breadth,1,,One team.,proposed,
+ATC,breadth,3,,"At least three teams, doing more than one kind of work.",proposed,Scrum Alliance notes that a coach who has worked with only one or two teams probably lacks the hours for a team coach credential.
+AC,breadth,2,,At least two organisations or business areas.,proposed,Comparable published threshold: the 2020 requirements for Scrum Alliance Certified Team Coach asked for two or more organisations.
+EAC,breadth,3,,"At least three organisations or business areas, in more than one domain.",proposed,Comparable published threshold: the 2020 requirements for Scrum Alliance Certified Enterprise Coach asked for three or more organisations.
+SM,changes,0,,None.,proposed,
+ATC,changes,1,,Took part in one change that reached across several teams.,proposed,"Workshop board, axes of development: more and more transformations."
+AC,changes,1,,Led one change for a programme or department to its agreed result.,proposed,"Workshop board, axes of development: more and more transformations."
+EAC,changes,1,,"Designed and led one change across a business unit, with its senior leaders.",proposed,"Workshop board, axes of development: more and more transformations."

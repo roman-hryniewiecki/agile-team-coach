@@ -15,7 +15,7 @@ SCI,1,Has read the core literature on how organisations work.,proposed
 SCI,2,"Has formal study in the field, such as a degree module or a certified programme.",proposed
 SCI,3,Has a research-based degree in the field or has published practice-based work.,proposed
 SCI,4,"Holds a doctorate in organisation science, or has an equivalent research record.",decided
-TECH,1,Understands how software is built and run.,proposed
+TECH,1,"Has done some hands-on technical work, such as testing, scripting or support.",proposed
 TECH,2,Has worked as an engineer.,proposed
 TECH,3,Has worked as a senior engineer or an architect.,proposed
 TECH,4,Is a recognised technical authority.,proposed

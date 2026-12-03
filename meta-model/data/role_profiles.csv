@@ -47,3 +47,11 @@ SM,PRD,2,1,regular,mandatory,derived,Supports one Product Owner. Skills index ba
 ATC,PRD,3,3,regular,elective,decided,Role brief: not limited to product management as Scrum sees it. Aligns goals across its teams.
 AC,PRD,3,4,regular,elective,derived,Skills index baselines are working to practitioner.
 EAC,PRD,3,5,occasional,elective,derived,"Skills index baselines are working to practitioner, and expert for goal alignment only. Deeper product skill belongs to product managers or to the domain pillar."
+SM,TEC,2,1,regular,mandatory,derived,"Skills index baselines are working for DevOps, pipelines, engineering practices and the delivery life cycle."
+ATC,TEC,2,3,regular,elective,decided,"Role brief: aware of enterprise architectures and takes them as input. Same depth as the Scrum Master, over a wider range: operations, platforms and security across its teams."
+AC,TEC,2,4,regular,elective,derived,"Skills index baselines are working, over a wider range than the Scrum Master."
+EAC,TEC,2,5,occasional,elective,board,The board adds enterprise architecture at step 3. Deeper technical skill is the technical-mastery pillar.
+SM,SLF,2,1,core,mandatory,derived,Skills index baselines are working.
+ATC,SLF,3,3,core,mandatory,proposed,"Coaching and facilitating several teams and their managers needs steady self-regulation and regular reflection. Ethics is part of the core of agile coaching, so the area is mandatory in every role."
+AC,SLF,3,4,core,mandatory,derived,Skills index baselines are practitioner.
+EAC,SLF,4,5,core,mandatory,derived,Skills index baselines are expert for self-regulation and reflective practice. Ethics is raised to the same level because of the differences in status and power at this reach.

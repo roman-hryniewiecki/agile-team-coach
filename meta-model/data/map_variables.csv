@@ -5,15 +5,15 @@ BACK,Backing from managers,ROLE,How far managers act on what the coach raises an
 ADMIN,Administrative load,PERFORMANCE,"The coach's time taken by routine meetings, reporting and tool upkeep.",no,yes,115,265
 TIME,Time free for coaching,PERFORMANCE,The time the coach has left for coaching and teaching.,no,no,330,200
 ENG,Depth of engagement with teams,PERFORMANCE,How intensively the coach works with the teams that need it.,no,yes,550,200
-QUAL,Quality of the coach's work,PERFORMANCE,"How well the coach's sessions, coaching and designs are done.",no,no,235,450
-OUT,The coach's own outputs,OUTCOME,"What the coach directly produces, such as sessions that reach their agreed outcome.",no,no,745,215
+QUAL,Quality of the coach's work,PERFORMANCE,"How well the coach's sessions, coaching, designs, advice and work with managers are done.",no,no,235,450
+OUT,The coach's own outputs,OUTCOME,"What the coach directly produces, such as sessions that reach their agreed outcome, sound plans and forecasts, measures, and agreements with managers.",no,no,745,215
 SELF,Team self-sufficiency,OUTCOME,How far teams run their own events and improvement without the coach.,yes,no,395,345
 RESULT,Results in the teams,OUTCOME,"How well the teams deliver: effectiveness, predictability, improvement.",yes,no,720,345
 FIT,Fit of ways of working,OUTCOME,How well each team's way of working suits the work it does.,yes,no,620,500
 IMP,Visible impact,OUTCOME,Improvement that managers can see and connect to the coach's work.,no,no,870,115
 CRED,Credibility with managers,OUTCOME,How far managers trust the coach's judgement.,yes,no,1030,200
 REACH,Reach of the work,SITUATION,The size of the situations the coach works in.,no,yes,880,470
-CRAFT,Craft skill,PERSON,The coach's level in the capability areas.,yes,yes,130,580
-TRACK,Track record,PERSON,The record of what the coach has done and at what reach.,yes,no,420,560
+CRAFT,Craft skill,PERSON,The coach's level in the 14 capability areas.,yes,yes,130,580
+TRACK,Track record,PERSON,"The record of what the coach has done and at what reach: time in practice, coaching hours, breadth of settings, and changes taken part in or led.",yes,no,420,560
 METH,Breadth of method,PERSON,The number of methods the coach holds at level 3 or above.,yes,yes,640,600
 PILLAR,Second pillar,PERSON,"Standing outside the craft: leadership, domain, organisation, science or technology.",yes,yes,1040,480

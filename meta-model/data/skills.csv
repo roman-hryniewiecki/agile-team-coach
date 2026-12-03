@@ -105,3 +105,21 @@ PRD-DES-2,PRD,DESIGN,Slicing work and story mapping,supporting,,,PRD-04,
 PRD-LEAD-1,PRD,LEAD,Helping Product Owners and product managers in their role,core,,,,"Workshop board, axes of development: coaching agile product management. No matching skill in the Skills index."
 TRN-DES-4,TRN,DESIGN,Designing team structures and how teams interact,supporting,3,,ORG-06,Has no meaning below a group of teams.
 TRN-DES-5,TRN,DESIGN,Knowing operating models for the adoption of AI,supporting,4,,AIX-08,Applies at the level of a programme or department and above.
+TEC-SEE-1,TEC,SEE,"Understanding how software goes from idea to production, including testing",core,,,TEC-04,
+TEC-SEE-2,TEC,SEE,"DevOps principles: shared ownership of build, deploy and run",core,,,TEC-01,
+TEC-SEE-3,TEC,SEE,Reading a delivery pipeline: where queues and approvals sit,supporting,,,TEC-02,
+TEC-SEE-4,TEC,SEE,Understanding operations work: service management and reliability engineering,supporting,,,TEC-05;TEC-07,
+TEC-SEE-5,TEC,SEE,Understanding platforms and cloud operating models,supporting,,,TEC-06;TEC-08,
+TEC-DEF-1,TEC,DEFINE,Building security and compliance into the flow of work,supporting,,,TEC-09,
+TEC-DEF-2,TEC,DEFINE,Taking enterprise architecture as an input to planning,supporting,,,TEC-10,Role brief: the Agile Team Coach is aware of enterprise architectures and takes them as input.
+TEC-DEF-3,TEC,DEFINE,Knowing the rules for the responsible use of AI,supporting,,,AIX-05,
+TEC-LEAD-1,TEC,LEAD,Encouraging agile engineering practices and bringing in technical coaches,core,,,TEC-03,
+TEC-LEAD-2,TEC,LEAD,Working with enterprise architects on how architecture and team structure fit,supporting,5,,TEC-10,"Workshop board, step 3: enterprise architecture. Applies once the organisation of a whole business unit is in question."
+SLF-SEE-1,SLF,SEE,Knowing oneself and one's effect on others,core,,,SLF-01,
+SLF-DEF-1,SLF,DEFINE,Working within a code of ethics,core,,,SLF-03,"Confidentiality, conflicts of interest, differences in status and power, and the limits of one's own ability."
+SLF-LEAD-1,SLF,LEAD,Regulating oneself and choosing how to show up,core,,,SLF-01,
+SLF-LEAD-2,SLF,LEAD,Looking after one's own balance and wellbeing,supporting,,,SLF-01,
+SLF-IMP-1,SLF,IMPLEMENT,Reflective practice and continuing development,core,,,SLF-02,
+SLF-IMP-2,SLF,IMPLEMENT,"Working with a mentor, a supervisor or a peer group",supporting,,,SLF-02,
+SLF-IMP-3,SLF,IMPLEMENT,Using AI in one's own work with critical review,supporting,,,AIX-01,
+SLF-IMP-4,SLF,IMPLEMENT,Helping other practitioners with their own self-mastery,supporting,4,,,"Agile Coaching Growth Wheel, Self Mastery, level 4: assists others on their journeys. Applies once there are other practitioners to support. No matching skill in the Skills index."

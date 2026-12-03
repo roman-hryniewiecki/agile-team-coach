@@ -1,6 +1,6 @@
 key,value
 name,Role meta-model
-version,0.6
-status,"In progress: batch 3 of 4"
+version,0.7
+status,"Complete in first draft: all 14 capability areas, for review"
 date,2026-12-03
-scope,"Twelve of 14 capability areas (facilitation, coaching, team development, mentoring and teaching, agile and lean practice, ways-of-working design, delivery and project management, measurement and improvement, change and transformation, leadership and management, advising, product and value), the role side, the second pillar and the methods requirement"
+scope,"All 14 capability areas (facilitation, coaching, team development, mentoring and teaching, agile and lean practice, ways-of-working design, delivery and project management, measurement and improvement, change and transformation, leadership and management, advising, product and value, technical literacy, self-mastery and ethics), the role side, the second pillar, the methods requirement and the track record"

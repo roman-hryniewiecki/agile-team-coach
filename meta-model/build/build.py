@@ -104,6 +104,10 @@ role_choices = read("role_choices.csv")
 board = sorted(read("board_ladder.csv"), key=lambda r: (int(r["step"]), int(r["order"])))
 assertions = read("assertions.csv")
 market = read("market.csv")
+role_track = read("role_track.csv")
+ADVERTS_FILE = ROOT.parent / "research_notes" / "Job advert sample" / "adverts_coded.csv"
+with open(ADVERTS_FILE, newline="", encoding="utf-8-sig") as _f:
+    adverts = list(csv.DictReader(_f))
 role_attrs = by_order(read("role_attributes.csv"))
 role_side = read("role_side.csv")
 index_skills = read("index_skills.csv")
@@ -112,6 +116,7 @@ map_vars = read("map_variables.csv")
 map_links = read("map_links.csv")
 map_loops = read("map_loops.csv")
 map_leverage = by_order(read("map_leverage.csv"))
+map_coverage = read("map_coverage.csv")
 
 KIND = {r["kind_id"]: r for r in kinds}
 KIND_NAMES = [r["name"] for r in kinds]
@@ -684,6 +689,161 @@ for r in map_leverage:
         err(f"map_leverage.csv: {r['var_id']} is listed as a leverage point but is not marked as something that can be acted on")
 
 # ----------------------------------------------------------------------------
+# System map: every element of the model has a place on it
+# ----------------------------------------------------------------------------
+COVER_FIXED = ("METHODS", "PILLAR", "REACH", "TRACK", "ROLE", "ENTRY")
+COVER = {r["element"]: r for r in map_coverage}
+unique(map_coverage, ("element",), "map_coverage.csv")
+for el in list(AREA_IDS) + list(COVER_FIXED):
+    if el not in COVER:
+        err(f"map_coverage.csv: the model element {el} has no place on the system map")
+for r in map_coverage:
+    if r["element"] not in AREA and r["element"] not in COVER_FIXED:
+        err(f"map_coverage.csv: unknown element '{r['element']}'")
+    ids = [v for v in r["var_ids"].split(";") if v]
+    if not ids:
+        err(f"map_coverage.csv: {r['element']} names no variable")
+    for v in ids:
+        if v not in VAR:
+            err(f"map_coverage.csv: {r['element']} names the unknown variable {v}")
+    known = [v for v in ids if v in VAR]
+    for v in known[1:]:
+        if not nx.has_path(G, known[0], v):
+            err(f"map_coverage.csv: {r['element']}: the map has no path from {VAR[known[0]]['name']} to {VAR[v]['name']}")
+
+# ----------------------------------------------------------------------------
+# Track record: what the confirmation gate asks of the past
+# ----------------------------------------------------------------------------
+TRACK_ITEMS = (("practice", "Time in practice"), ("coaching_hours", "Coaching hours"),
+               ("breadth", "Breadth of settings"), ("changes", "Changes taken part in or led"))
+TRACK_COUNTED = ("practice", "coaching_hours")
+TRACK = {(r["role_id"], r["item"]): r for r in role_track}
+unique(role_track, ("role_id", "item"), "role_track.csv")
+for r in role_track:
+    if r["role_id"] not in ROLE:
+        err(f"role_track.csv: unknown role '{r['role_id']}'")
+    if r["item"] not in dict(TRACK_ITEMS):
+        err(f"role_track.csv: unknown item '{r['item']}'")
+    if r["basis"] not in BASES:
+        err(f"role_track.csv: {r['role_id']} {r['item']} has unknown basis '{r['basis']}'")
+    if not r["statement"]:
+        err(f"role_track.csv: {r['role_id']} {r['item']} has no statement")
+for item, label in TRACK_ITEMS:
+    before = None
+    for rid in ROLE_IDS:
+        r = TRACK.get((rid, item))
+        if not r:
+            err(f"role_track.csv: role {rid} has no row for '{item}'")
+            continue
+        if item in TRACK_COUNTED:
+            amount = num(r["amount"], f"role_track.csv {rid} {item}")
+            if before is not None and amount < before:
+                err(f"role_track.csv: '{item}' falls from {before} to {amount} at role {rid}")
+            before = amount
+
+
+def track_short(rid):
+    parts = [TRACK[(rid, item)]["statement"] for item, _ in TRACK_ITEMS
+             if (rid, item) in TRACK and TRACK[(rid, item)]["amount"] not in ("", "0")]
+    if not any(TRACK.get((rid, item), {}).get("amount") not in ("", "0") for item in TRACK_COUNTED):
+        return "None required: the entry role of the ladder."
+    return " ".join(parts)
+
+
+# ----------------------------------------------------------------------------
+# Job market: what the coded advert sample says about each area
+# ----------------------------------------------------------------------------
+ADVERT_COLUMNS = {"FAC": "facilitation", "COA": "coaching", "TDV": "team_development", "TEA": "teaching_mentoring",
+                  "ALP": "agile_lean_practice", "WOW": "ways_of_working_design", "DEL": "delivery_project_management",
+                  "MEA": "measurement_improvement", "TRN": "change_transformation", "LDR": "leadership_management",
+                  "ADV": "advising", "PRD": "product_value", "TEC": "technical_literacy", "SLF": "self_mastery_ethics"}
+TITLE_GROUPS = (("SM", "Scrum Master"), ("ADL", "Agile Delivery Lead"), ("AC", "Agile Coach"), ("EAC", "Enterprise Agile Coach"))
+ADVERT_N = {g: sum(1 for r in adverts if r["title_group"] == g) for g, _ in TITLE_GROUPS}
+for g, label in TITLE_GROUPS:
+    if not ADVERT_N[g]:
+        err(f"adverts_coded.csv: no adverts for the title group {g}")
+
+
+def advert_share(g, test):
+    n = ADVERT_N[g]
+    return round(100 * sum(1 for r in adverts if r["title_group"] == g and test(r)) / n) if n else 0
+
+
+def advert_median(g, value):
+    vals = sorted(v for v in (value(r) for r in adverts if r["title_group"] == g) if v is not None)
+    if not vals:
+        return None
+    mid = len(vals) // 2
+    return vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2
+
+
+def advert_years(r):
+    m = re.search(r"(\d+)[^a-zA-Z]{0,12}years", r["years_experience"])
+    return int(m.group(1)) if m else None
+
+
+def advert_methods(r):
+    return len([m for m in re.split(r";\s*", r["methods_named"]) if m.strip()])
+
+
+EMPH_RANK = {"core": 3, "regular": 2, "occasional": 1}
+MARKET_AREAS = []
+for a in AREA_IDS:
+    col = ADVERT_COLUMNS.get(a)
+    if not col or (adverts and col not in adverts[0]):
+        err(f"Job advert sample: capability area {a} has no column in adverts_coded.csv")
+        continue
+    s = {g: advert_share(g, lambda r, col=col: r[col] == "1") for g, _ in TITLE_GROUPS}
+    change = s["EAC"] - s["SM"]
+    first, last = ROLE_IDS[0], ROLE_IDS[-1]
+    level_rises = entry(last, a) > entry(first, a)
+    emph_change = EMPH_RANK[PROFILE[(last, a)]["emphasis"]] - EMPH_RANK[PROFILE[(first, a)]["emphasis"]]
+    if max(s.values()) < 40:
+        pattern, agrees = "Rarely named", "Not from adverts"
+        reading = "Adverts seldom name it. The model takes it from the published frameworks."
+    elif change >= 20:
+        pattern = "Rises along the ladder"
+        agrees = "Agrees" if level_rises or emph_change > 0 else "Differs"
+        reading = "In the model the level rises too." if level_rises else (
+            "In the model the emphasis rises." if emph_change > 0 else "The model keeps level and emphasis the same along the ladder.")
+    elif change <= -20:
+        pattern = "Falls along the ladder"
+        agrees = "Agrees" if emph_change < 0 else "Differs"
+        reading = "In the model the level stays and the emphasis falls." if emph_change < 0 else (
+            "The model does not lower the emphasis along the ladder.")
+    elif min(s.values()) >= 50:
+        pattern, agrees, reading = "Asked for at every title", "Agrees", "Every role in the model has it."
+    else:
+        pattern, agrees, reading = "No clear pattern", "Open", "The shares neither rise nor fall clearly."
+    MARKET_AREAS.append({"area": a, "share": s, "pattern": pattern, "agrees": agrees, "reading": reading})
+
+SIGNAL_VALUES = {
+    "delivery_accountable": lambda g: f"{advert_share(g, lambda r: r['delivery_accountable'] == '1')}%",
+    "senior_people": lambda g: f"{advert_share(g, lambda r: r['people_served'] in ('senior_leaders', 'executives'))}%",
+    "domain_knowledge": lambda g: f"{advert_share(g, lambda r: 'domain_or_industry_knowledge' in r['second_pillar'])}%",
+    "leadership_experience": lambda g: f"{advert_share(g, lambda r: 'leadership_experience' in r['second_pillar'])}%",
+    "methods_named": lambda g: f"{advert_median(g, advert_methods):g}",
+    "years_experience": lambda g: f"{advert_median(g, advert_years):g}",
+}
+MARKET_SIGNALS = []
+for r in market:
+    if r["signal"] not in SIGNAL_VALUES:
+        err(f"market.csv: unknown signal '{r['signal']}'")
+        continue
+    MARKET_SIGNALS.append([r["name"]] + [SIGNAL_VALUES[r["signal"]](g) for g, _ in TITLE_GROUPS] + [r["reading"]])
+MARKET_HEAD = ["Capability area"] + [f"{label} (n={ADVERT_N[g]})" for g, label in TITLE_GROUPS] + ["Pattern", "Against the model", "Reading"]
+MARKET_TABLE = [[AREA[m["area"]]["name"]] + [f"{m['share'][g]}%" for g, _ in TITLE_GROUPS] + [m["pattern"], m["agrees"], m["reading"]]
+                for m in MARKET_AREAS]
+SIGNAL_HEAD = ["Signal"] + [label for g, label in TITLE_GROUPS] + ["Reading"]
+MARKET_LIMITS = (
+    f"The figures come from {len(adverts)} job adverts collected and coded in this project "
+    "(`research_notes/Job advert sample`). Each figure is the share of a title's adverts that name the area in words, "
+    "which is less than what the roles need. The sample is a snapshot of late 2026, in English only, and two countries supply 41% of it. "
+    f"The Enterprise Agile Coach group is small ({ADVERT_N['EAC']} adverts), so one advert moves a share by about 7 points. "
+    "No advert group exists for the Agile Team Coach: the title is not on the market. The Agile Delivery Lead is shown as its nearest neighbour on the delivery side. "
+    "Pay is not compared, because salaries are stated in mixed currencies and periods.")
+
+# ----------------------------------------------------------------------------
 # Stop here if anything failed
 # ----------------------------------------------------------------------------
 CHECKS = [
@@ -703,6 +863,9 @@ CHECKS = [
     "Every board item is matched to a change in the model or waits for a named area",
     "Every decision check holds",
     "Every named loop exists in the link table and every leverage point can be acted on",
+    "Every element of the model has a place on the system map, joined by a path of links",
+    "Every role has a track record, and its counted thresholds do not fall from left to right",
+    "Every capability area has a column in the job advert sample",
 ]
 if errors:
     print(f"FAILED: {len(errors)} problem(s)")
@@ -852,6 +1015,13 @@ def build_markdown():
                  [[ROLE[c["role_id"]]["name"], "Second pillar" if c["choice"] == "PILLAR" else "Methods",
                    pillar_text(c["role_id"]) if c["choice"] == "PILLAR" else methods_text(c["role_id"]), c["basis"], c["note"]] for c in role_choices]) + "\n")
 
+    add("### Track record for the confirmation gate\n")
+    add("The track record is the record of past performance that the confirmation gate looks at, next to the outcomes in each area. "
+        "The thresholds are proposals. Where a published credential asks for something comparable, it is named.\n")
+    add(md_table(["Item"] + role_names(), [[label] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS] for item, label in TRACK_ITEMS]) + "\n")
+    add(md_table(["Role", "Item", "Basis", "Comparable published threshold or source"],
+                 [[ROLE[r["role_id"]]["name"], dict(TRACK_ITEMS)[r["item"]], r["basis"], r["source"]] for r in role_track if r["source"]]) + "\n")
+
     add("## 8. Steps\n")
     add("```")
     for s in steps:
@@ -920,8 +1090,15 @@ def build_markdown():
         add(md_table(["Area not built yet", "Index skills waiting for it"], [[k, ", ".join(v)] for k, v in waiting.items()]) + "\n")
 
     add("## 13. Job market\n")
-    add(md_table(["Element", "Asked for", "Paid for", "Evidence", "Limits"],
-                 [[r["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market]) + "\n")
+    add(MARKET_LIMITS + "\n")
+    add("### What adverts ask for, by capability area\n")
+    add(md_table(MARKET_HEAD, MARKET_TABLE) + "\n")
+    differs = [AREA[m["area"]]["name"] for m in MARKET_AREAS if m["agrees"] == "Differs"]
+    rare = [AREA[m["area"]]["name"] for m in MARKET_AREAS if m["agrees"] == "Not from adverts"]
+    add(f"Areas where the adverts and the model differ: {', '.join(differs) if differs else 'none'}. "
+        f"Areas the adverts seldom name: {', '.join(rare) if rare else 'none'}.\n")
+    add("### Other signals in the adverts\n")
+    add(md_table(SIGNAL_HEAD, MARKET_SIGNALS) + "\n")
 
     add("## 14. System map\n")
     add("The map is in [system-map.html](system-map.html). It is a thinking aid. Directions and strengths rest on common sense "
@@ -946,6 +1123,12 @@ def build_markdown():
     add("### Leverage points\n")
     add(md_table(["Variable", "Why it is a leverage point", "Who can act", "How", "Reinforcing loops it sits on"],
                  [[VAR[r["var_id"]]["name"], r["why"], r["who"], r["how"], R_COUNT[r["var_id"]]] for r in map_leverage]) + "\n")
+
+    add("### Where the elements of the model sit on the map\n")
+    add("The map was reviewed against the finished model. Each capability area and each other element of the model is placed on one or more variables. "
+        "The build checks that a path of links joins them.\n")
+    add(md_table(["Element of the model", "Variables on the map", "Note"],
+                 [[r["name"], ", ".join(VAR[v]["name"] for v in r["var_ids"].split(";")), r["note"]] for r in map_coverage]) + "\n")
 
     add("## 15. Checks run\n")
     for c in CHECKS:
@@ -1069,8 +1252,10 @@ def build_xlsx():
           [[int(r["step"]), r["item"], "Matched" if r["status"] == "mapped" else "Not built yet", r["maps_to"], r["note"]] for r in board])
     sheet("Decisions", ["ID", "Decision", "Source", "The model has", "Result"],
           [[a["assert_id"], a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions])
-    sheet("Market", ["Element", "Asked for", "Paid for", "Evidence", "Limits"],
-          [[r["name"], r["asked_for"], r["paid_for"], r["evidence"], r["limits"]] for r in market])
+    sheet("Track record", ["Role", "Item", "Amount", "Unit", "Statement", "Basis", "Source"],
+          [[ROLE[r["role_id"]]["name"], dict(TRACK_ITEMS)[r["item"]], r["amount"], r["unit"], r["statement"], r["basis"], r["source"]] for r in role_track])
+    sheet("Market", MARKET_HEAD, MARKET_TABLE)
+    sheet("Market signals", SIGNAL_HEAD, MARKET_SIGNALS)
     sheet("Map variables", ["ID", "Variable", "Kind", "Definition", "Builds up over time", "Can be acted on"],
           [[v["var_id"], v["name"], KIND[v["kind"]]["name"], v["definition"], v["accumulates"], v["actionable"]] for v in map_vars])
     sheet("Map links", ["From", "To", "Type", "Sign", "Strength", "Long delay", "Reason"],
@@ -1078,6 +1263,8 @@ def build_xlsx():
     sheet("Map loops", ["Loop", "Name", "Type", "Mark", "Has a long delay", "Path", "What it says"],
           [[lp["id"], lp["name"], "Reinforcing" if lp["kind"] == "R" else "Balancing", lp["mark"], "yes" if lp["delay"] else "no",
             loop_path(lp), lp["story"]] for lp in loops])
+    sheet("Map coverage", ["Element of the model", "Variables on the map", "Note"],
+          [[r["name"], ", ".join(VAR[v]["name"] for v in r["var_ids"].split(";")), r["note"]] for r in map_coverage])
     sheet("Leverage", ["Variable", "Why", "Who can act", "How", "Reinforcing loops"],
           [[VAR[r["var_id"]]["name"], r["why"], r["who"], r["how"], R_COUNT[r["var_id"]]] for r in map_leverage])
     wb.save(VIEWS / "meta-model.xlsx")
@@ -1200,6 +1387,9 @@ def build_map():
         c = CHOICE[(rid, "METHODS")]
         h.append(f'<td class="cell">{E(methods_text(rid))}{up(int(c["k"]), int(CHOICE[(prev, "METHODS")]["k"]) if prev else None)}</td>')
         prev = rid
+    h.append('</tr><tr><td class="area"><b>Track record</b></td>')
+    for rid in ROLE_IDS:
+        h.append(f'<td class="cell">{E(track_short(rid))}</td>')
     h.append("</tr></tbody></table>")
     h.append(f'<div class="l5band"><div class="l5head"><b>Level 5</b><span>A distinction above the ladder, not a role. No role requires it.</span></div>'
              f'<div class="l5body"><div><b>The craft at level {CRAFT_TOP}, plus one second pillar at P{PILLAR_TOP}.</b> '
@@ -1207,7 +1397,7 @@ def build_map():
              + "".join(f'<div><b>{E(p["name"])}</b><br>{E(PL[(p["pillar_id"], PILLAR_TOP)]["description"])}</div>' for p in pillars)
              + '</div></div>')
     out = page("Role-to-space map", "What each role is, what it needs, and the reach at which it is confirmed. The cells show the full profile; the row On entry says how much of it is needed to start.",
-               legend, "".join(h), f"So far: {BUILT}", 0.7, css)
+               legend, "".join(h), f"So far: {BUILT}", 0.6, css)
     (VIEWS / "role-space-map.html").write_text(out, encoding="utf-8")
 
 

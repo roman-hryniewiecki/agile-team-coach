@@ -1,0 +1,21 @@
+element,name,var_ids,note
+FAC,Facilitation,CRAFT;QUAL;OUT,Skill in facilitation shows as quality of work and as outputs: sessions that reach their agreed outcome.
+COA,Coaching,CRAFT;QUAL;SELF,Coaching builds a team's own ability.
+TDV,Team development,CRAFT;QUAL;SELF,Team development is aimed directly at self-sufficiency.
+TEA,Mentoring and teaching,CRAFT;QUAL;SELF,"What people learn stays with them, which is what makes teams self-sufficient."
+ALP,Agile and lean practice,CRAFT;METH;FIT,The methods held are counted as breadth of method.
+WOW,Ways-of-working design,CRAFT;FIT,The skill that fits a way of working to the work; breadth of method gives it material.
+DEL,Delivery and project management,CRAFT;OUT;RESULT,Plans and forecasts are outputs of the coach; predictable delivery is a result in the teams.
+MEA,Measurement and improvement,CRAFT;OUT;IMP,Measurement is what makes results visible to managers.
+TRN,Change and transformation,CRAFT;REACH;RESULT,Change work is where the reach grows most along the ladder.
+LDR,Leadership and management,CRAFT;CRED;BACK,Partnering with managers is how their backing is earned.
+ADV,Advising,CRAFT;OUT;CRED,Advice that is taken and works builds credibility.
+PRD,Product and value,CRAFT;OUT;RESULT,Linked goals and an ordered backlog show in what the teams achieve.
+TEC,Technical literacy,CRAFT;FIT,A way of working fits only if it respects the technical constraints.
+SLF,Self-mastery and ethics,CRAFT;QUAL,The base for the quality of all other work.
+METHODS,Methods requirement,METH;FIT,
+PILLAR,Second pillar,PILLAR;REACH;CRED,
+REACH,Reach,REACH;SPAN,The span is the reach of one coach counted in teams.
+TRACK,Track record,TRACK;CRAFT,
+ROLE,"The role side: who it serves, what it answers for",VALUE;SPAN;BACK,What a role is given: its span and the backing of managers.
+ENTRY,Entry profile and full profile,TRACK;CRAFT,The way from the entry profile to the full profile is the mastery loop at work inside a role.

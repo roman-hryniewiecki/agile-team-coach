@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.3 of the method, 3 December 2026. Version 0.3 adds the entry profile and the full profile of a role (section 8.3). The full model is being built on it in batches; the current state is in [views/Meta-model.md](views/Meta-model.md).
+Version 0.4 of the method, 3 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). The full model covers all 14 capability areas in a first draft; it is in [views/Meta-model.md](views/Meta-model.md).
 
 ## 1. What this is
 
@@ -193,6 +193,8 @@ A requirement takes one of three forms.
 | Entry | Demonstrated skills at the levels the role requires |
 | Confirmation | Observed behaviour and outcomes at the role's reach, within an agreed period |
 
+The confirmation gate also looks at the track record: the record of past performance. It has four items: time in practice, coaching hours, breadth of settings, and changes taken part in or led. The thresholds are proposals; where a published credential asks for something comparable, it is named next to the threshold. Experience is not a capability of its own. It is evidence that the capability has been used.
+
 A person who has passed the first gate and not yet the second is ready but not yet proven. This is how the model handles someone who has the skills for the next role and has not yet had the chance to show them at that scale.
 
 ### 8.2 What a role profile holds
@@ -263,7 +265,16 @@ A step is made in two moves: first acquire the skills, then show them at the lar
 
 **Balance.** The size of a step is the sum of its level, reach, pillar and choice increases plus the number of skills added. It is shown in three parts: the skill needed to enter (the mandatory areas, the chosen electives, the second pillar and the methods asked on entry), the reach confirmed in the role, and what is raised inside the role (the remaining electives and methods). The first part is a range, because it depends on which electives are chosen. A step less than half the size of the largest is flagged. The flag is a rule of thumb and asks for a second look; it does not prove a fault.
 
-**Job market.** Each area is marked as asked for, paid for or not named, from the evidence collected: the skills named in job adverts for the matching titles, the tiers of credentials on offer, and the order of pay. The evidence so far is small (tens of UK adverts per title), so the marks are indications.
+**Job market.** The model is compared with a sample of job adverts collected and coded in this project (`research_notes/Job advert sample`). For each capability area the build calculates the share of adverts that name it, for each of four titles: Scrum Master, Agile Delivery Lead, Agile Coach and Enterprise Agile Coach. It then names the pattern along the ladder and says whether the model agrees.
+
+| Pattern in the adverts | The model agrees when |
+|---|---|
+| Asked for at every title (at least half of each title's adverts) | Every role has the area |
+| Rises along the ladder (20 points or more from Scrum Master to Enterprise Agile Coach) | The level or the emphasis rises |
+| Falls along the ladder (20 points or more) | The level stays and the emphasis falls |
+| Rarely named (under 40% at every title) | Not judged: the area comes from the published frameworks, not from adverts |
+
+A difference is a prompt to look again, not a fault. Adverts show what employers mention, which is less than what a role needs. The market has no adverts for the Agile Team Coach, so the comparison checks the ladder around it. Pay is not compared.
 
 ## 10. Using the model
 
@@ -321,6 +332,8 @@ Directions and strengths rest on common sense and on views that are widely share
 
 **Leverage points.** A leverage point is a variable that someone can act on and that sits on the loops that matter most. Each one is listed with the reason and with who can act on it.
 
+**Coverage.** The map covers the whole model at concept level. Each capability area and each other element of the model (the methods requirement, the second pillar, reach, the track record, the role side, the entry and full profile) is placed on one or more variables. The build checks that every element has a place and that a path of links joins the variables it names.
+
 ## 12. How the full model is built
 
 | Stage | Work | Check before moving on |
@@ -336,7 +349,7 @@ Directions and strengths rest on common sense and on views that are widely share
 | 9. System map | List variables and links, find the loops, name the leverage points | Every link has a reason |
 | 10. Review | Review with the project owner and record the version | Review notes are answered |
 
-The pilot runs all ten stages on two capability areas (facilitation, change and transformation), the second pillar and the methods requirement.
+The pilot ran all ten stages on two capability areas (facilitation, change and transformation), the second pillar and the methods requirement. The full model then ran them on all 14 areas, in four batches with a review after each.
 
 ## 13. Data layout and checks
 
@@ -359,10 +372,12 @@ The pilot runs all ten stages on two capability areas (facilitation, change and 
 | `rules.csv` | The share of elective areas needed on entry |
 | `role_outcomes.csv` | The outcomes that confirm each role in each area |
 | `role_choices.csv` | Each role's second pillar and other choice requirements, with the number asked on entry |
+| `role_track.csv` | Each role's track record for the confirmation gate |
 | `board_ladder.csv` | The workshop board's step items and what each maps to |
 | `assertions.csv` | Decisions written as checks |
-| `market.csv` | Market evidence per area |
+| `market.csv` | Further signals read from the advert sample, each with its reading. The shares per area are calculated from `research_notes/Job advert sample/adverts_coded.csv` |
 | `map_variables.csv`, `map_links.csv`, `map_loops.csv`, `map_leverage.csv` | The system map |
+| `map_coverage.csv` | Where each element of the model sits on the system map |
 
 To check the data and regenerate every view:
 
@@ -388,6 +403,9 @@ The build stops with an error if any of these fails:
 14. Every decision check holds.
 15. Every area is marked mandatory or elective for every role; the first role has no electives; every later role has at least one mandatory area.
 16. The number of methods asked on entry is not above the full number and not below the number of the role before.
+17. Every role has a track record, and its counted thresholds do not fall from left to right.
+18. Every capability area has a column in the job advert sample.
+19. Every element of the model has a place on the system map, joined by a path of links.
 
 ## 14. Basis tags and changes
 
