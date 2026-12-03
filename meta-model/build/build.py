@@ -1138,7 +1138,7 @@ th.role { color: #fff; font-size: 8pt; }
             b.append(f'<tr><td>{E(s["name"])}</td>' + "".join(f'<td class="c">{SL.get((s["skill_id"], r), "&ndash;")}</td>' for r in ROLE_IDS) + "</tr>")
         b.append("</table>" + foot("A dash means the skill does not yet apply at the role's reach") + "</div>")
         parts.append("".join(b))
-    (VIEWS / "area-pages.html").write_text(document("Capability areas", css, "".join(parts), 0.8), encoding="utf-8")
+    (VIEWS / "area-pages.html").write_text(document("Capability areas", css, "".join(parts), 0.7), encoding="utf-8")
 
 
 def build_ladder():
