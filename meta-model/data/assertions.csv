@@ -1,7 +1,7 @@
 assert_id,description,role_id,element,op,value,source
-A1,"The Agile Team Coach serves five to six teams, so its facilitation is confirmed at a group of four to six teams",ATC,FAC:reach,eq,3,Decision of 2 December 2026
+A1,"The Agile Team Coach serves more teams than a Scrum Master realistically can (up to three) and fewer than a normal Agile Coach engagement (five to eight and upward), so its facilitation is confirmed at a group of four to six teams",ATC,FAC:reach,eq,3,Decisions of 2 and 3 December 2026
 A2,"The Agile Team Coach contributes to transformations and does not lead or design them, so it stays below level 3, at which a person defines, designs and leads a change",ATC,TRN:level,le,2,Role brief
-A3,The Agile Team Coach applies transformations in its own five to six teams,ATC,TRN:reach,eq,3,Role brief
+A3,The Agile Team Coach applies transformations in its own four to six teams,ATC,TRN:reach,eq,3,Role brief
 A4,"The Agile Team Coach has proven depth in Scrum, its variants and at least two other frameworks",ATC,METHODS:k,ge,2,Decision of 2 December 2026
 A5,Hands-on facilitation is the most relevant part of the Agile Team Coach role,ATC,FAC:emphasis,eq,core,Role brief
 A6,A Scrum Master serves one to three teams,SM,FAC:reach,le,2,Research

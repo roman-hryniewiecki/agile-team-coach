@@ -135,10 +135,14 @@ Reach is a property of the situation: how large it is.
 |---|---|
 | R1 | One team |
 | R2 | Two or three teams |
-| R3 | A group of four to six teams |
-| R4 | A team of teams: 7 to 20 teams, such as a programme, a release train, a tribe or a department |
+| R3 | A group of four to six teams, each of which the coach works with directly |
+| R4 | A team of teams, such as a programme, a release train, a tribe or a department: usually from five to eight teams up to about 20 |
 | R5 | Dozens of teams: a business unit |
 | R6 | The enterprise |
+
+**The counts are typical, and the kind of system decides.** In practice the team counts of neighbouring steps overlap: five or six teams can be a group or a small team of teams. The step is therefore set by how the work is done. At R3 the coach works with each team directly. At R4 the teams plan and deliver as one unit, and the coach works with that unit and partly through its own practitioners and managers.
+
+**Why four to six teams for R3.** It is more teams than a Scrum Master realistically serves, which is up to three, and fewer than a normal Agile Coach engagement, which is five to eight teams and upward.
 
 Each capability area states what reach means for it. For facilitation it is the size of the group and the event. For change and transformation it is the size of the organisation being changed.
 

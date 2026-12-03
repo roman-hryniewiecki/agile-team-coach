@@ -31,7 +31,7 @@ What each role is for, who it serves, what it answers for, where it operates and
 |  | Scrum Master | Agile Team Coach | Agile Coach | Enterprise Agile Coach |
 |---|---|---|---|---|
 | Purpose | Make one team effective by establishing Scrum. | Make a group of teams effective in their own business context, in a way that lasts without the coach. | Make a programme or department effective, and grow the coaches and Scrum Masters in it. | Change how the organisation works, together with its senior leaders. |
-| Serves | One team and its Product Owner. | Five to six teams and their first-line and middle managers. | The teams, practitioners and managers of a programme or department. | Senior leaders and the organisation as a whole. |
+| Serves | One team and its Product Owner. | Four to six teams and their first-line and middle managers. | The teams, practitioners and managers of a programme or department. | Senior leaders and the organisation as a whole. |
 | Answers for | The team's effectiveness. | The predictability of its teams' delivery: sound plans, current forecasts, visible risks. Not scope, dates or budget. | The growth of the teams and practitioners in its programme or department. It has no delivery accountability. | The design and progress of the change agreed with senior leaders. |
 | Operates at | The delivery of one team. | Delivery and operations across its teams. | A programme or department: its delivery and how it is organised. | Governance as well as delivery: portfolio, funding, structure, people policy. |
 | Reports to | Not defined by Scrum; it varies. | The manager of the business area its teams belong to. | It varies; often an agile practice or transformation office. | It varies; often a senior sponsor or a transformation office. |
@@ -46,7 +46,7 @@ Basis of each value:
 | Scrum Master | Operates at | derived | Research: in practice the role works tactically at team level. |
 | Scrum Master | Reports to | sourced | The Scrum Guide gives no reporting line. |
 | Agile Team Coach | Purpose | proposed | From the role definition; not yet confirmed. |
-| Agile Team Coach | Serves | decided | Role brief. |
+| Agile Team Coach | Serves | decided | Role brief, and the remark of 3 December 2026 on the number of teams. |
 | Agile Team Coach | Answers for | decided | Decision of 2 December 2026. |
 | Agile Team Coach | Operates at | decided | Role brief: delivery and operations level and not governance level. |
 | Agile Team Coach | Reports to | decided | Decision of 2 December 2026. |
@@ -295,7 +295,7 @@ The size of the group and of the event that is facilitated.
 | R1 One team | Sessions of one team, typically ten people or fewer. | 2 Advanced beginner |  | sourced: Team size from the Scrum Guide 2020. Minimum level proposed. |
 | R2 Two or three teams | Joint sessions of two or three teams, about 15 to 30 people. From about 20 people a second facilitator is advisable. | 3 Competent |  | proposed: Co-facilitation threshold from a practitioner guide (SessionLab 2023) |
 | R3 Four to six teams | Workshops and planning across a group of four to six teams, about 30 to 60 people, run with co-facilitators. | 3 Competent | Designing multi-team and multi-session events | board: Workshop board, step 1: multi-team workshop design and facilitation |
-| R4 Team of teams | Big-room events for a team of teams of 7 to 20 teams, roughly 50 to 150 people, who plan together over one or two days. Led with a crew of facilitators. | 4 Proficient | Leading a crew of facilitators | sourced: Sizes from SAFe: an Agile Release Train of 50 to 125 people plans together for two days. Minimum level proposed. |
+| R4 Team of teams | Big-room events for a team of teams, roughly 50 to 150 people, who plan together over one or two days. Led with a crew of facilitators. | 4 Proficient | Leading a crew of facilitators | sourced: Sizes from SAFe: an Agile Release Train of 50 to 125 people plans together for two days. Minimum level proposed. |
 | R5 Dozens of teams | Multi-facilitator events across a business unit of dozens of teams, several hundred people, using large-group methods. | 4 Proficient | Large-group methods, such as Open Space and World Cafe | sourced: Open Space and World Cafe are documented for groups from a handful to more than 2000 people. Minimum level proposed. |
 | R6 The enterprise | Events and series of events across the enterprise, on several sites, with a thousand people or more. | 4 Proficient |  | proposed |
 
@@ -399,7 +399,7 @@ The size of the organisation that is being changed.
 | R1 One team | One team is changed. | 1 Novice |  | proposed |
 | R2 Two or three teams | Two or three teams are changed. | 2 Advanced beginner |  | proposed |
 | R3 Four to six teams | A group of four to six teams is changed. | 2 Advanced beginner |  | proposed |
-| R4 Team of teams | A programme, release train or department of 7 to 20 teams is changed. | 3 Competent |  | proposed |
+| R4 Team of teams | A programme, release train or department is changed. | 3 Competent |  | proposed |
 | R5 Dozens of teams | A business unit of dozens of teams is changed. | 4 Proficient | Designing a target operating model; Working with senior leaders as sponsors of a change | proposed |
 | R6 The enterprise | The enterprise is changed. | 4 Proficient |  | proposed |
 
@@ -705,11 +705,11 @@ An area is at level L when every core skill is at L or above and every supportin
 | Role | Area | Entry level | Reach | Basis | Note |
 |---|---|---|---|---|---|
 | Scrum Master | Facilitation | 3 Competent | R1 One team | derived | Skills index baseline for general facilitation is practitioner. The board adds multi-team facilitation only at step 1. |
-| Agile Team Coach | Facilitation | 4 Proficient | R3 Four to six teams | decided | Serves five to six teams. Takes the sessions that need a skilled facilitator and guides the team facilitators. |
+| Agile Team Coach | Facilitation | 4 Proficient | R3 Four to six teams | decided | Serves four to six teams. Takes the sessions that need a skilled facilitator and guides the team facilitators. |
 | Agile Coach | Facilitation | 4 Proficient | R4 Team of teams | derived | Research: the Agile Coach serves a programme, release train, tribe or department. |
 | Enterprise Agile Coach | Facilitation | 4 Proficient | R5 Dozens of teams | derived | Skills index baseline for large-group facilitation is expert. Every role can be held at level 4. |
 | Scrum Master | Change and transformation | 1 Novice | R1 One team | derived | Skills index baseline is awareness. |
-| Agile Team Coach | Change and transformation | 2 Advanced beginner | R3 Four to six teams | decided | Contributes to transformations in its five to six teams and does not lead or design them. |
+| Agile Team Coach | Change and transformation | 2 Advanced beginner | R3 Four to six teams | decided | Contributes to transformations in its four to six teams and does not lead or design them. |
 | Agile Coach | Change and transformation | 3 Competent | R4 Team of teams | board | The board adds advanced transformations at step 2. Research: the Agile Coach can lead the change for a programme or release train. |
 | Enterprise Agile Coach | Change and transformation | 4 Proficient | R5 Dozens of teams | board | The board adds designing and leading transformations at step 3. Research: a business unit of dozens of teams or the enterprise. |
 | Scrum Master | Coaching | 2 Advanced beginner | R1 One team | derived | Skills index baseline is working. |
@@ -717,7 +717,7 @@ An area is at level L when every core skill is at L or above and every supportin
 | Agile Coach | Coaching | 4 Proficient | R4 Team of teams | board | The board adds advanced coaching skills at step 2. |
 | Enterprise Agile Coach | Coaching | 4 Proficient | R5 Dozens of teams | board | The board adds advanced coaching skills again at step 3. In the model the level stays at 4 and the reach rises to senior leaders. |
 | Scrum Master | Team development | 3 Competent | R1 One team | derived | Accountable for the team's effectiveness. Skills index baselines are practitioner for conflict, safety and obstacles. |
-| Agile Team Coach | Team development | 4 Proficient | R3 Four to six teams | decided | Team catalyst work is, with facilitation, the most relevant part of the job. Serving five to six teams depends on teams that run themselves. |
+| Agile Team Coach | Team development | 4 Proficient | R3 Four to six teams | decided | Team catalyst work is, with facilitation, the most relevant part of the job. Serving four to six teams depends on teams that run themselves. |
 | Agile Coach | Team development | 4 Proficient | R4 Team of teams | derived | Works mostly through the coaches, Scrum Masters and managers of the programme or department. |
 | Enterprise Agile Coach | Team development | 4 Proficient | R5 Dozens of teams | derived | Every role can be held at level 4. |
 | Scrum Master | Mentoring and teaching | 2 Advanced beginner | R1 One team | derived | Skills index baselines are working in teaching and practitioner in mentoring. |
@@ -737,7 +737,7 @@ An area is at level L when every core skill is at L or above and every supportin
 | Agile Coach | Delivery and project management | 4 Proficient | R4 Team of teams | derived | Has no delivery accountability; coaches the people who plan and forecast. |
 | Enterprise Agile Coach | Delivery and project management | 4 Proficient | R5 Dozens of teams | derived | Skills index baseline is practitioner to expert at portfolio level. |
 | Scrum Master | Measurement and improvement | 3 Competent | R1 One team | derived | Skills index baselines are practitioner in continuous improvement and flow measures. |
-| Agile Team Coach | Measurement and improvement | 3 Competent | R3 Four to six teams | proposed | Same depth as the Scrum Master, applied across five to six teams. Depth rises at the Agile Coach. |
+| Agile Team Coach | Measurement and improvement | 3 Competent | R3 Four to six teams | proposed | Same depth as the Scrum Master, applied across four to six teams. Depth rises at the Agile Coach. |
 | Agile Coach | Measurement and improvement | 4 Proficient | R4 Team of teams | derived | Skills index baseline is expert in continuous improvement and flow measures. |
 | Enterprise Agile Coach | Measurement and improvement | 4 Proficient | R5 Dozens of teams | derived | Skills index baseline is practitioner to expert at value-stream level. |
 
@@ -872,7 +872,7 @@ Changes in the model that the board does not mention:
 
 | Change | Basis | Reason |
 |---|---|---|
-| Team development: entry level 3 Competent → 4 Proficient | decided | Team catalyst work is, with facilitation, the most relevant part of the job. Serving five to six teams depends on teams that run themselves. |
+| Team development: entry level 3 Competent → 4 Proficient | decided | Team catalyst work is, with facilitation, the most relevant part of the job. Serving four to six teams depends on teams that run themselves. |
 | Team development: skills added: working on how several teams work together | proposed | Skills that exist only from this reach upward. |
 | Mentoring and teaching: entry level 2 Advanced beginner → 3 Competent | decided | Mentoring and coaching of other practitioners at a medium level; teaching stays basic. |
 | Mentoring and teaching: skills added: building a community of practice | proposed | Skills that exist only from this reach upward. |
@@ -938,9 +938,9 @@ Changes in the model that the board does not mention:
 
 | Decision | Source | The model has | Result |
 |---|---|---|---|
-| The Agile Team Coach serves five to six teams, so its facilitation is confirmed at a group of four to six teams | Decision of 2 December 2026 | R3 Four to six teams | Holds |
+| The Agile Team Coach serves more teams than a Scrum Master realistically can (up to three) and fewer than a normal Agile Coach engagement (five to eight and upward), so its facilitation is confirmed at a group of four to six teams | Decisions of 2 and 3 December 2026 | R3 Four to six teams | Holds |
 | The Agile Team Coach contributes to transformations and does not lead or design them, so it stays below level 3, at which a person defines, designs and leads a change | Role brief | 2 Advanced beginner | Holds |
-| The Agile Team Coach applies transformations in its own five to six teams | Role brief | R3 Four to six teams | Holds |
+| The Agile Team Coach applies transformations in its own four to six teams | Role brief | R3 Four to six teams | Holds |
 | The Agile Team Coach has proven depth in Scrum, its variants and at least two other frameworks | Decision of 2 December 2026 | 2 | Holds |
 | Hands-on facilitation is the most relevant part of the Agile Team Coach role | Role brief | core | Holds |
 | A Scrum Master serves one to three teams | Research | R1 One team | Holds |

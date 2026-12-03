@@ -1,5 +1,5 @@
 role_id,order,name,summary,colour
 SM,1,Scrum Master,Keeps one Scrum team effective,#0f766e
-ATC,2,Agile Team Coach,Coaches five to six teams and their managers in any agile method,#b45309
+ATC,2,Agile Team Coach,Coaches four to six teams and their managers in any agile method,#b45309
 AC,3,Agile Coach,Coaches a programme or department and develops other practitioners,#3730a3
 EAC,4,Enterprise Agile Coach,Works with senior leaders to change how the organisation works,#9d174d

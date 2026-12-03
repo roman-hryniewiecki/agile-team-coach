@@ -111,7 +111,9 @@ The review of batch 2 of the full model made the first step easier to take. Thes
 | What is mandatory for the Agile Team Coach? | Facilitation at an advanced level; team development and delivery in full; coaching, and mentoring of other practitioners, at a medium level. The other areas are elective. |
 | How much teaching? | Basic to intermediate. Teaching skills are capped at level 3 for every role; more belongs to a professional trainer. |
 | Second pillar and methods? | The second pillar is needed on entry. Of the further methods, one fewer is asked on entry than the full profile holds. |
-| Does the Agile Team Coach start with fewer teams? | No. The role serves four to six teams from the start. The first step stays the largest of the three for this reason: its reach rises from one team to four to six teams at once. |
+| How many teams does the Agile Team Coach serve? | Mostly four to six, from the start. That is more than a Scrum Master realistically serves (up to three) and fewer than a normal Agile Coach engagement (five to eight teams and upward). The earlier wording "five to six" is replaced. |
+| How are five or six teams told apart from a small team of teams? | By how the work is done, not by the count. The Agile Team Coach works with each team directly. The Agile Coach works with a programme or department as one unit and partly through its practitioners and managers. |
+| What does this mean for the first step? | It stays the largest of the three, because its reach rises from one team to four to six teams at once. A Scrum Master who already serves two or three teams has made half of that rise. |
 
 ## What is in this repository
 

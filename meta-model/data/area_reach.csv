@@ -2,13 +2,13 @@ area_id,reach,meaning,min_level,basis,source
 FAC,1,"Sessions of one team, typically ten people or fewer.",2,sourced,Team size from the Scrum Guide 2020. Minimum level proposed.
 FAC,2,"Joint sessions of two or three teams, about 15 to 30 people. From about 20 people a second facilitator is advisable.",3,proposed,Co-facilitation threshold from a practitioner guide (SessionLab 2023)
 FAC,3,"Workshops and planning across a group of four to six teams, about 30 to 60 people, run with co-facilitators.",3,board,"Workshop board, step 1: multi-team workshop design and facilitation"
-FAC,4,"Big-room events for a team of teams of 7 to 20 teams, roughly 50 to 150 people, who plan together over one or two days. Led with a crew of facilitators.",4,sourced,Sizes from SAFe: an Agile Release Train of 50 to 125 people plans together for two days. Minimum level proposed.
+FAC,4,"Big-room events for a team of teams, roughly 50 to 150 people, who plan together over one or two days. Led with a crew of facilitators.",4,sourced,Sizes from SAFe: an Agile Release Train of 50 to 125 people plans together for two days. Minimum level proposed.
 FAC,5,"Multi-facilitator events across a business unit of dozens of teams, several hundred people, using large-group methods.",4,sourced,Open Space and World Cafe are documented for groups from a handful to more than 2000 people. Minimum level proposed.
 FAC,6,"Events and series of events across the enterprise, on several sites, with a thousand people or more.",4,proposed,
 TRN,1,One team is changed.,1,proposed,
 TRN,2,Two or three teams are changed.,2,proposed,
 TRN,3,A group of four to six teams is changed.,2,proposed,
-TRN,4,"A programme, release train or department of 7 to 20 teams is changed.",3,proposed,
+TRN,4,"A programme, release train or department is changed.",3,proposed,
 TRN,5,A business unit of dozens of teams is changed.,4,proposed,
 TRN,6,The enterprise is changed.,4,proposed,
 COA,1,Members of one team are coached.,2,proposed,
