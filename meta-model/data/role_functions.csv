@@ -1,0 +1,53 @@
+role_id,function_id,part,how,basis
+SM,FACIL,performs,The events and workshops of its own team.,sourced
+ATC,FACIL,performs,"The sessions that need a skilled facilitator across its teams: team launches, planning across teams, retrospectives on hard problems, conflict.",decided
+AC,FACIL,performs,"Large events for a programme or department, such as planning for a team of teams.",proposed
+EAC,FACIL,performs,Sessions with senior leadership teams and with large groups from across the organisation.,proposed
+SM,ROUTINE,performs,Present in the team's daily work and its events.,sourced
+ATC,ROUTINE,none,A member of each team runs them. The coach develops that person. Its teams have no dedicated Scrum Masters.,decided
+AC,ROUTINE,none,Left to Scrum Masters and team facilitators.,proposed
+EAC,ROUTINE,none,Left to the teams.,proposed
+SM,TEAMDEV,performs,One team.,sourced
+ATC,TEAMDEV,performs,"Four to six teams: intensively with about two at a time, in lighter contact with the others.",decided
+AC,TEAMDEV,contributes,"Mostly through the Scrum Masters and coaches it develops, and directly where a team is stuck.",proposed
+EAC,TEAMDEV,contributes,Through the coaches and leaders it works with.,proposed
+SM,COACH,performs,"Team members and the Product Owner, in the course of the work.",sourced
+ATC,COACH,performs,"Individuals, teams and first-line and middle managers, under a coaching agreement.",decided
+AC,COACH,performs,"Also the leaders of a programme or department, and other coaches.",proposed
+EAC,COACH,performs,Also senior leaders and leadership teams.,proposed
+SM,TEACH,performs,Teaches Scrum to its team and to the people around it.,sourced
+ATC,TEACH,performs,"Teaches practices from several methods as its teams need them, in short sessions, and mentors people in team roles.",decided
+AC,TEACH,performs,Teaches and mentors across a programme or department. Larger training programmes go to professional trainers.,proposed
+EAC,TEACH,performs,Mentors coaches and leaders across the organisation.,proposed
+SM,WAYS,contributes,Adapts practices inside Scrum for its team.,sourced
+ATC,WAYS,performs,"Designs, tests and adjusts a way of working for each of its teams, in any agile method, so that it also works for the wider business.",decided
+AC,WAYS,performs,Designs how the teams of a programme or department work together.,proposed
+EAC,WAYS,performs,Shapes ways of working across the organisation.,proposed
+SM,PRACT,none,Not part of the role.,proposed
+ATC,PRACT,performs,"Develops the team facilitators of its teams, and mentors Scrum Masters who are growing towards the role.",decided
+AC,PRACT,performs,Grows the Scrum Masters and coaches of its programme or department and runs their community of practice.,board
+EAC,PRACT,performs,Builds the organisation's coaching capability and develops its coaches.,proposed
+SM,PREDICT,contributes,Helps its team plan and forecast its own work. It is not a project manager.,sourced
+ATC,PREDICT,performs,"Answers for predictability across its teams: sound plans, current forecasts, risks and dependencies visible early. Brings project management techniques to agile teams. Does not answer for scope, dates or budget.",decided
+AC,PREDICT,contributes,Advises on planning and forecasting for a programme or department. It has no delivery accountability.,derived
+EAC,PREDICT,contributes,"Advises senior leaders on portfolio, funding and the governance of delivery.",derived
+SM,MEASURE,performs,The flow and improvement of its own team.,sourced
+ATC,MEASURE,performs,"A small set of shared measures across its teams, which shows flow and predictability to the teams and their managers.",proposed
+AC,MEASURE,performs,"Measures for a programme or department, including what the coaching changed.",proposed
+EAC,MEASURE,performs,"Measures of the change, agreed with senior leaders.",proposed
+SM,ALIGN,contributes,Works with neighbouring teams where its own team depends on them.,proposed
+ATC,ALIGN,performs,Across its four to six teams.,proposed
+AC,ALIGN,performs,"Across the teams of a programme or department, and between it and the rest of the organisation.",proposed
+EAC,ALIGN,contributes,"Across business units, through their leaders and coaches.",proposed
+SM,PARTNER,contributes,Serves stakeholders and managers when asked.,sourced
+ATC,PARTNER,performs,"The first-line and middle managers of its teams, as partners. Does not coach directors or executives.",decided
+AC,PARTNER,performs,"The managers and leaders of a programme or department.",derived
+EAC,PARTNER,performs,"Directors and executives, as clients.",derived
+SM,CHANGE,contributes,Brings Scrum into its team and gets obstacles around the team dealt with.,sourced
+ATC,CHANGE,contributes,Applies a change in its teams and gives feedback to the people leading it. Does not lead or design it.,decided
+AC,CHANGE,performs,Leads a change for a programme or department.,derived
+EAC,CHANGE,performs,Designs the change with senior leaders and guides it.,derived
+SM,ORG,none,Outside the role.,sourced
+ATC,ORG,none,Knows the enterprise architecture and the operating model well enough to work within them. Takes both as given.,decided
+AC,ORG,contributes,Influences them for its programme or department.,derived
+EAC,ORG,performs,Helps senior leaders redesign them.,derived

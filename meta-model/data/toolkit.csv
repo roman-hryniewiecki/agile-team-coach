@@ -1,0 +1,28 @@
+tool_id,order,role_id,area_id,name,used_for,basis
+T01,1,ATC,FAC,Session design,"Stating the purpose, the outcome and the steps of a session before it is held, and agreeing them with the person who asked for it.",proposed
+T02,2,ATC,FAC,Group formats for many voices,"Formats that let a whole group think and decide, such as the Liberating Structures, in place of open discussion.",proposed
+T03,3,ATC,FAC,Retrospective formats,"A set of formats to choose from, so that a retrospective fits the problem in front of the team.",proposed
+T04,4,ATC,FAC,Planning event for several teams,"A joint planning session in which teams whose work is connected plan together and settle their dependencies.",proposed
+T05,5,ATC,COA,Coaching agreement,"A short written agreement with a team, its manager or a person: what the coaching is for, how it will run, how it is measured and when it ends.",proposed
+T06,6,ATC,COA,Coaching conversation model,"A simple structure for a coaching conversation, such as goal, reality, options and way forward.",proposed
+T07,7,ATC,TDV,Team charter and working agreements,"The team's purpose, its members, how it decides and how it works together, written by the team at its launch.",proposed
+T08,8,ATC,TDV,Team health check,"A regular check in which the team rates how it is doing and picks what to work on.",proposed
+T09,9,ATC,TDV,Delegation levels,"An agreed list of which decisions the team takes alone, which with its manager, and which the manager takes.",proposed
+T10,10,ATC,TEA,Short practice sessions,"Training in small pieces built on doing the practice with the team's own work, not on slides.",proposed
+T11,11,ATC,TEA,Working alongside,"Running a session together with a team facilitator, then observing and giving feedback, then stepping back.",proposed
+T12,12,ATC,ALP,Catalogue of methods,"The frameworks, methods and tools listed in the Skills index, used to find a practice that fits and to know when to bring in someone who knows it.",proposed
+T13,13,ATC,WOW,Context diagnosis,"A structured look at the kind of work a team does, its constraints and its surroundings, before any method is chosen.",proposed
+T14,14,ATC,WOW,Way-of-working description,"One or two pages that state how the team works and why each part is there, kept current by the team.",proposed
+T15,15,ATC,WOW,Experiment log,"Each change to the way of working written down as an experiment: what is tried, what is expected and what was found.",proposed
+T16,16,ATC,DEL,Forecast from the team's own data,"A probabilistic forecast, such as a Monte Carlo simulation on the team's throughput, stated as a range with a confidence.",proposed
+T17,17,ATC,DEL,Risk and dependency board,"One visible place for the risks and dependencies of the teams, each with an owner and a next step.",proposed
+T18,18,ATC,DEL,Roadmap and release plan,"A plan at the level of goals and releases that matches the teams' capacity and shows what is certain and what is not.",proposed
+T19,19,ATC,DEL,Governance report,"A regular report of progress, forecast and risk in the form the organisation's governance asks for.",proposed
+T20,20,ATC,MEA,Flow measures,"Lead time, throughput, work in progress and the age of work items, read over time for each team.",proposed
+T21,21,ATC,MEA,Improvement backlog,"The improvements a team has chosen, each with the measure that will show whether it worked.",proposed
+T22,22,ATC,LDR,Stakeholder map,"Who has a stake in the teams' work, what each needs and who decides what.",proposed
+T23,23,ATC,ADV,Options note,"Advice written as options with their trade-offs and a recommendation, so that the decision stays with the client.",proposed
+T24,24,ATC,PRD,Goal setting and story mapping,"Techniques that tie the teams' work to goals with measurable results and lay a product's scope out along the user's journey.",proposed
+T25,25,ATC,TEC,Value stream map,"A walk through the steps from idea to running software, to find where work waits.",proposed
+T26,26,ATC,TRN,Feedback note to the people leading a change,"A short, regular note on how a change is landing in the teams: what works, what does not and what the teams need.",proposed
+T27,27,ATC,SLF,Reflective practice and a code of ethics,"Regular reflection with a mentor, a supervisor or a peer group, and a published code such as the Agile Alliance Code of Ethical Conduct for Agile Coaching.",proposed

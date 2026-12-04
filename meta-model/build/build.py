@@ -117,8 +117,13 @@ map_links = read("map_links.csv")
 map_loops = read("map_loops.csv")
 map_leverage = by_order(read("map_leverage.csv"))
 map_coverage = read("map_coverage.csv")
+functions = by_order(read("functions.csv"))
+role_functions = read("role_functions.csv")
+services = by_order(read("services.csv"))
+toolkit = by_order(read("toolkit.csv"))
+environment = by_order(read("environment.csv"))
 
-KIND = {r["kind_id"]: r for r in kinds}
+KIND ={r["kind_id"]: r for r in kinds}
 KIND_NAMES = [r["name"] for r in kinds]
 PHASE = {r["phase_id"]: r for r in phases}
 PHASE_ORDER = {r["phase_id"]: int(r["order"]) for r in phases}
@@ -844,6 +849,96 @@ MARKET_LIMITS = (
     "Pay is not compared, because salaries are stated in mixed currencies and periods.")
 
 # ----------------------------------------------------------------------------
+# The role side, second part: functions, services, toolkit and the people around the role
+# ----------------------------------------------------------------------------
+FUNCTION = {r["function_id"]: r for r in functions}
+FUNCTION_PARTS = ("performs", "contributes", "none")
+PART_LABEL = {"performs": "Performs", "contributes": "Contributes", "none": "No part"}
+RELATIONSHIPS = ("client", "partner", "sponsor", "source", "peer")
+RELATIONSHIP_LABEL = {"client": "Client", "partner": "Partner", "sponsor": "Sponsor; the coach reports to this manager",
+                      "source": "Gives the role its inputs", "peer": "Peer"}
+RF = {(r["role_id"], r["function_id"]): r for r in role_functions}
+unique(functions, ("function_id",), "functions.csv")
+unique(role_functions, ("role_id", "function_id"), "role_functions.csv")
+unique(services, ("service_id",), "services.csv")
+unique(toolkit, ("tool_id",), "toolkit.csv")
+unique(environment, ("party_id",), "environment.csv")
+for f in functions:
+    ids = [a for a in f["area_ids"].split(";") if a]
+    if not ids:
+        err(f"functions.csv: {f['function_id']} draws on no capability area")
+    for a in ids:
+        if a not in AREA:
+            err(f"functions.csv: {f['function_id']} names the unknown area {a}")
+    if not f["statement"] or not f["works_with"]:
+        err(f"functions.csv: {f['function_id']} needs a statement and who it works with")
+    if f["basis"] not in BASES:
+        err(f"functions.csv: {f['function_id']} has unknown basis '{f['basis']}'")
+FUNCTION_AREAS = {f["function_id"]: [a for a in f["area_ids"].split(";") if a in AREA] for f in functions}
+for a in AREA_IDS:
+    if not any(a in ids for ids in FUNCTION_AREAS.values()):
+        err(f"functions.csv: no function draws on the capability area {a}")
+for r in role_functions:
+    if r["role_id"] not in ROLE:
+        err(f"role_functions.csv: unknown role '{r['role_id']}'")
+    if r["function_id"] not in FUNCTION:
+        err(f"role_functions.csv: unknown function '{r['function_id']}'")
+    if r["part"] not in FUNCTION_PARTS:
+        err(f"role_functions.csv: {r['role_id']} {r['function_id']} has unknown part '{r['part']}'")
+    if not r["how"]:
+        err(f"role_functions.csv: {r['role_id']} {r['function_id']} does not say how")
+    if r["basis"] not in BASES:
+        err(f"role_functions.csv: {r['role_id']} {r['function_id']} has unknown basis '{r['basis']}'")
+for f in functions:
+    for rid in ROLE_IDS:
+        if (rid, f["function_id"]) not in RF:
+            err(f"role_functions.csv: {rid} has no part stated in the function {f['function_id']}")
+    if not any(RF.get((rid, f["function_id"]), {}).get("part") == "performs" for rid in ROLE_IDS):
+        err(f"functions.csv: no role performs the function {f['function_id']}")
+
+
+def has_part(rid, fid):
+    return RF.get((rid, fid), {}).get("part") in ("performs", "contributes")
+
+
+for rid in ROLE_IDS:
+    for a in mandatory(rid):
+        if not any(has_part(rid, fid) and a in FUNCTION_AREAS[fid] for fid in FUNCTION):
+            err(f"role_functions.csv: {a} is mandatory for {rid}, but no function the role has a part in draws on it")
+for s in services:
+    if s["role_id"] not in ROLE:
+        err(f"services.csv: {s['service_id']} names the unknown role '{s['role_id']}'")
+    elif s["function_id"] not in FUNCTION:
+        err(f"services.csv: {s['service_id']} belongs to the unknown function '{s['function_id']}'")
+    elif not has_part(s["role_id"], s["function_id"]):
+        err(f"services.csv: {s['service_id']} belongs to the function {s['function_id']}, in which {s['role_id']} has no part")
+    for field in ("name", "asked_by", "gets", "length"):
+        if not s[field]:
+            err(f"services.csv: {s['service_id']} has no {field}")
+    if s["basis"] not in BASES:
+        err(f"services.csv: {s['service_id']} has unknown basis '{s['basis']}'")
+for t in toolkit:
+    if t["role_id"] not in ROLE:
+        err(f"toolkit.csv: {t['tool_id']} names the unknown role '{t['role_id']}'")
+    if t["area_id"] not in AREA:
+        err(f"toolkit.csv: {t['tool_id']} names the unknown area '{t['area_id']}'")
+    if not t["name"] or not t["used_for"]:
+        err(f"toolkit.csv: {t['tool_id']} needs a name and what it is used for")
+for e in environment:
+    if e["role_id"] not in ROLE:
+        err(f"environment.csv: {e['party_id']} names the unknown role '{e['role_id']}'")
+    if e["relationship"] not in RELATIONSHIPS:
+        err(f"environment.csv: {e['party_id']} has unknown relationship '{e['relationship']}'")
+    if not e["party"] or not e["gives"] or not e["needs"]:
+        err(f"environment.csv: {e['party_id']} needs a party, what the role gives and what it needs")
+for rid in sorted({e["role_id"] for e in environment if e["role_id"] in ROLE}):
+    mine = [e["relationship"] for e in environment if e["role_id"] == rid]
+    if mine.count("sponsor") != 1:
+        err(f"environment.csv: {rid} must have exactly one sponsor, the party it reports to")
+    if "client" not in mine:
+        err(f"environment.csv: {rid} has no client")
+
+# ----------------------------------------------------------------------------
 # Stop here if anything failed
 # ----------------------------------------------------------------------------
 CHECKS = [
@@ -866,6 +961,11 @@ CHECKS = [
     "Every element of the model has a place on the system map, joined by a path of links",
     "Every role has a track record, and its counted thresholds do not fall from left to right",
     "Every capability area has a column in the job advert sample",
+    "Every function draws on a capability area, every area is drawn on, and every role's part in every function is stated",
+    "Every area that is mandatory for a role is drawn on by a function the role has a part in",
+    "Every service belongs to one function the role has a part in",
+    "Every toolkit item belongs to one area, and the role's surroundings name its clients and one sponsor",
+    "Every marker in the text of the role documents is filled from the model, and every link in them leads somewhere",
 ]
 if errors:
     print(f"FAILED: {len(errors)} problem(s)")
@@ -921,6 +1021,27 @@ def build_markdown():
     add("Basis of each value:\n")
     add(md_table(["Role", "Item", "Basis", "Note"],
                  [[ROLE[r["role_id"]]["name"], next(a["name"] for a in role_attrs if a["attr_id"] == r["attr_id"]), r["basis"], r["note"]] for r in role_side]) + "\n")
+
+    add("### Functions\n")
+    add("A function is a named piece of work that a role on the ladder does. Each is defined once and draws on one or more capability areas. "
+        "A role performs a function, contributes to it, or has no part in it.\n")
+    add(md_table(["Function", "Works with", "What it is", "Capability areas"],
+                 [[f["name"], f["works_with"], f["statement"], ", ".join(AREA[a]["name"] for a in FUNCTION_AREAS[f["function_id"]])] for f in functions]) + "\n")
+    add(md_table(["Function"] + role_names(), [[f["name"]] + [part_text(r, f["function_id"]) for r in ROLE_IDS] for f in functions]) + "\n")
+    for rid in [r for r in ROLE_IDS if any(s["role_id"] == r for s in services)]:
+        add(f"### Services of the {ROLE[rid]['name']}\n")
+        add("A service is something a team or a manager can ask the role for. Each belongs to one function.\n")
+        add(md_table(["Service", "Who asks", "What they get", "Usual length", "Function", "Basis"],
+                     [[s["name"], s["asked_by"], s["gets"], s["length"], FUNCTION[s["function_id"]]["name"], s["basis"]] for s in services if s["role_id"] == rid]) + "\n")
+    for rid in [r for r in ROLE_IDS if any(t["role_id"] == r for t in toolkit)]:
+        add(f"### Toolkit of the {ROLE[rid]['name']}\n")
+        add("Techniques and instruments the role works with, by capability area. They are examples; the coach chooses what fits.\n")
+        add(md_table(["Capability area", "Technique or instrument", "What it is used for"],
+                     [[AREA[t["area_id"]]["name"], t["name"], t["used_for"]] for t in toolkit if t["role_id"] == rid]) + "\n")
+    for rid in [r for r in ROLE_IDS if any(e["role_id"] == r for e in environment)]:
+        add(f"### The people around the {ROLE[rid]['name']}\n")
+        add(md_table(["Who", "Relationship", "What the coach gives", "What the coach needs", "Basis"],
+                     [[e["party"], RELATIONSHIP_LABEL[e["relationship"]], e["gives"], e["needs"], e["basis"]] for e in environment if e["role_id"] == rid]) + "\n")
 
     add("## 3. The work cycle and the capability areas\n")
     add(md_table(["Phase", "What happens", "What it leaves behind"], [[p["name"], p["what_happens"], p["leaves_behind"]] for p in phases]) + "\n")
@@ -1207,6 +1328,15 @@ def build_xlsx():
     sheet("Kinds", ["Kind", "What it is", "Example"], [[k["name"], k["definition"], k["example"]] for k in kinds])
     sheet("Role side", ["Role", "Item", "Value", "Basis", "Note"],
           [[ROLE[r["role_id"]]["name"], next(a["name"] for a in role_attrs if a["attr_id"] == r["attr_id"]), r["value"], r["basis"], r["note"]] for r in role_side])
+    sheet("Functions", ["ID", "Function", "Works with", "What it is", "Capability areas"] + role_names(),
+          [[f["function_id"], f["name"], f["works_with"], f["statement"], ", ".join(AREA[a]["name"] for a in FUNCTION_AREAS[f["function_id"]])]
+           + [part_text(r, f["function_id"]) for r in ROLE_IDS] for f in functions])
+    sheet("Services", ["ID", "Role", "Service", "Who asks", "What they get", "Usual length", "Function", "Basis"],
+          [[s["service_id"], ROLE[s["role_id"]]["name"], s["name"], s["asked_by"], s["gets"], s["length"], FUNCTION[s["function_id"]]["name"], s["basis"]] for s in services])
+    sheet("Toolkit", ["ID", "Role", "Capability area", "Technique or instrument", "What it is used for", "Basis"],
+          [[t["tool_id"], ROLE[t["role_id"]]["name"], AREA[t["area_id"]]["name"], t["name"], t["used_for"], t["basis"]] for t in toolkit])
+    sheet("Surroundings", ["ID", "Role", "Who", "Relationship", "What the coach gives", "What the coach needs", "Basis"],
+          [[e["party_id"], ROLE[e["role_id"]]["name"], e["party"], RELATIONSHIP_LABEL[e["relationship"]], e["gives"], e["needs"], e["basis"]] for e in environment])
     sheet("Input mapping", ["Source", "Section", "Item", "Part", "Class", "Where it lands", "Status"],
           [[r["source"], r["section"], r["item"], r["part"], r["class"], r["lands_in"], r["scope"]] for r in input_map])
     sheet("Index skills", ["Index skill", "Lands as", "Target", "Note"],
@@ -1325,7 +1455,7 @@ def up(now, before):
 def added_skills(rid, prev, area):
     if prev is None:
         return []
-    return [s for s in skills if s["area_id"] == area and applies(s["skill_id"], rid) and not applies(s["skill_id"], prev)]
+    return [s for s in skills if area in (None, s["area_id"]) and applies(s["skill_id"], rid) and not applies(s["skill_id"], prev)]
 
 
 def build_map():
@@ -1768,6 +1898,489 @@ def build_one_pager():
     (REPO / f"{ONE_PAGER}.html").write_text(out, encoding="utf-8")
 
 
+# ----------------------------------------------------------------------------
+# View 9: the two role documents, written to the top of the repository.
+# The prose is in meta-model/text; markers of the form {{name:argument}} are filled from the model.
+# ----------------------------------------------------------------------------
+TEXT = ROOT / "text"
+DOCS = (("positioning-overview", "Agile Team Coach - positioning overview"),
+        ("role-definition", "Agile Team Coach - role definition and skills"))
+REPO_URL = model.get("repo_url", "").rstrip("/")
+MARKER = re.compile(r"\{\{([^{}]+)\}\}")
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+                "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+doc_errors = []
+
+
+def words(n):
+    return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else str(n)
+
+
+def lower_first(text):
+    return text[:1].lower() + text[1:]
+
+
+def listing(items):
+    items = list(items)
+    if len(items) < 3:
+        return " and ".join(items)
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
+def long_date():
+    y, m, d = (int(x) for x in model["date"].split("-"))
+    return f"{d} {MONTHS[m - 1]} {y}"
+
+
+def count(what, rid=""):
+    table = {
+        "areas": lambda: len(AREA_IDS), "skills": lambda: len(skills), "roles": lambda: len(ROLE_IDS),
+        "functions": lambda: len(functions), "methods": lambda: len(FURTHER), "adverts": lambda: len(adverts),
+        "pillars": lambda: len(pillars), "steps": lambda: len(steps),
+        "mandatory": lambda: len(mandatory(rid)), "elective": lambda: len(electives(rid)),
+        "entry_electives": lambda: entry_electives(rid),
+        "later_electives": lambda: len(electives(rid)) - entry_electives(rid),
+        "services": lambda: sum(1 for s in services if s["role_id"] == rid),
+        "tools": lambda: sum(1 for t in toolkit if t["role_id"] == rid),
+        "parties": lambda: sum(1 for e in environment if e["role_id"] == rid),
+        "methods_k": lambda: int(CHOICE[(rid, "METHODS")]["k"]),
+        "methods_entry": lambda: int(CHOICE[(rid, "METHODS")]["k_entry"]),
+        "performs": lambda: sum(1 for f in functions if RF[(rid, f["function_id"])]["part"] == "performs"),
+        "contributes": lambda: sum(1 for f in functions if RF[(rid, f["function_id"])]["part"] == "contributes"),
+        "no_part": lambda: sum(1 for f in functions if RF[(rid, f["function_id"])]["part"] == "none"),
+        "new_skills": lambda: len(added_skills(rid, ROLE_IDS[ROLE_IDS.index(rid) - 1], None)),
+    }
+    if what in ("rises", "unchanged", "level_with", "below"):
+        return len(compared(what, rid))
+    return table[what]()
+
+
+def step_value(n, part):
+    s = steps[int(n) - 1]
+    if part == "entry":
+        return f"{s['entry_min']} to {s['entry_max']}" if s["entry_min"] != s["entry_max"] else str(s["entry_min"])
+    return str({"reach": s["reach_size"], "inside": s["inside"], "size": s["size"]}[part])
+
+
+def period(rid):
+    values = [OUTC[(rid, a)]["period"] for a in AREA_IDS]
+    return max(sorted(set(values)), key=values.count)
+
+
+def area_names(kind, rid):
+    ids = mandatory(rid) if kind == "mandatory" else electives(rid)
+    return listing(lower_first(AREA[a]["name"]) for a in ids)
+
+
+def amount(rid, item):
+    return f"{int(TRACK[(rid, item)]['amount']):,}"
+
+
+def compared(kind, rid):
+    """Areas of a role set against its neighbours: where it rises above the role before, and how it stands to the role after."""
+    i = ROLE_IDS.index(rid)
+    before, after = ROLE_IDS[i - 1], ROLE_IDS[min(i + 1, len(ROLE_IDS) - 1)]
+    test = {"rises": lambda a: entry(rid, a) > entry(before, a), "unchanged": lambda a: entry(rid, a) == entry(before, a),
+            "level_with": lambda a: entry(rid, a) == entry(after, a), "below": lambda a: entry(rid, a) < entry(after, a)}[kind]
+    return [a for a in AREA_IDS if test(a)]
+
+
+INLINE = {
+    "version": lambda: model.get("version", "?"),
+    "date": long_date,
+    "role": lambda rid: ROLE[rid]["name"],
+    "reach": lambda rid: REACH[role_reach(rid)]["label"].lower(),
+    "span": lambda rid: REACH[role_reach(rid)]["label"].lower().replace(" teams", ""),
+    "Reach": lambda rid: REACH[role_reach(rid)]["label"],
+    "compared": lambda kind, rid: listing(lower_first(AREA[a]["name"]) for a in compared(kind, rid)),
+    "level": lambda rid, a: f"level {entry(rid, a)} ({LEVEL[entry(rid, a)]['name'].lower()})",
+    "levelname": lambda n: LEVEL[int(n)]["name"].lower(),
+    "top": lambda: str(CRAFT_TOP),
+    "side": lambda rid, attr: SIDE[(rid, attr)]["value"],
+    "pillar": lambda rid: lower_first(pillar_text(rid)),
+    "pillarlevel": lambda pid, n: PL[(pid, int(n))]["description"],
+    "methods": methods_text,
+    "n": lambda what, rid="": str(count(what, rid)),
+    "w": lambda what, rid="": words(count(what, rid)),
+    "areas": area_names,
+    "track": lambda rid, item: TRACK[(rid, item)]["statement"],
+    "amount": amount,
+    "step": step_value,
+    "period": period,
+    "entry_rule": entry_rule_text,
+}
+
+
+def bold_up(rid, a):
+    """The level of a role in an area, in bold when it is higher than in the role before."""
+    i = ROLE_IDS.index(rid)
+    text = level_text(entry(rid, a))
+    return f"**{text}**" if i and entry(rid, a) > entry(ROLE_IDS[i - 1], a) else text
+
+
+def t_side_by_side():
+    rows = [[f"**{a['name']}**"] + [SIDE[(r, a["attr_id"])]["value"] for r in ROLE_IDS] for a in role_attrs]
+    rows.append(["**Reach**"] + [REACH[role_reach(r)]["label"] for r in ROLE_IDS])
+    rows.append(["**Methods**"] + [methods_text(r) for r in ROLE_IDS])
+    rows.append(["**Second pillar**"] + [pillar_text(r) for r in ROLE_IDS])
+    rows.append(["**Needed to start**"] + [entry_short(r) for r in ROLE_IDS])
+    rows.append(["**Track record**"] + [track_short(r) for r in ROLE_IDS])
+    return md_table(["Dimension"] + role_names(), rows)
+
+
+def part_text(rid, fid):
+    r = RF[(rid, fid)]
+    return f"{PART_LABEL[r['part']]}. {r['how']}"
+
+
+def t_functions_by_role():
+    return md_table(["Function"] + role_names(),
+                    [[f"**{f['name']}**"] + [part_text(r, f["function_id"]) for r in ROLE_IDS] for f in functions])
+
+
+def t_functions(rid):
+    rows = [[f"**{f['name']}**", f["works_with"], f["statement"], part_text(rid, f["function_id"]),
+             "; ".join(AREA[a]["name"] for a in FUNCTION_AREAS[f["function_id"]])]
+            for f in functions if has_part(rid, f["function_id"])]
+    return md_table(["Function", "Works with", "What it is", f"The part of the {ROLE[rid]['name']}", "Capability areas it draws on"], rows)
+
+
+def t_not_functions(rid):
+    rows = []
+    for f in functions:
+        if not has_part(rid, f["function_id"]):
+            doers = [ROLE[r]["name"] for r in ROLE_IDS if RF[(r, f["function_id"])]["part"] == "performs"]
+            rows.append([f"**{f['name']}**", f["statement"], RF[(rid, f["function_id"])]["how"], listing(doers)])
+    return md_table(["Function", "What it is", f"Why it is not the work of the {ROLE[rid]['name']}", "Who performs it"], rows)
+
+
+def t_services(rid):
+    return md_table(["Service", "Who asks", "What they get", "Usual length", "Function"],
+                    [[f"**{s['name']}**", s["asked_by"], s["gets"], s["length"], FUNCTION[s["function_id"]]["name"]]
+                     for s in services if s["role_id"] == rid])
+
+
+def t_levels():
+    rows = [[r["level"], r["name"], r["owns"], r["how_the_person_works"]] for r in levels if int(r["level"]) <= CRAFT_TOP]
+    return md_table(["Level", "Name", "How much of the work cycle the person owns", "How the person works"], rows)
+
+
+def t_skills_by_role(rid):
+    rows = [[f"**{AREA[a]['name']}**"] + [bold_up(r, a) for r in ROLE_IDS] + [REQ[(rid, a)], PROFILE[(rid, a)]["emphasis"]] for a in AREA_IDS]
+    name = ROLE[rid]["name"]
+    return md_table(["Capability area"] + role_names() + [f"To start as {name}", f"Part of the job of the {name}"], rows)
+
+
+def t_statements(rid, kind):
+    rows = [[f"**{AREA[a]['name']}** (level {entry(rid, a)}, {LEVEL[entry(rid, a)]['name'].lower()})", AL[(a, entry(rid, a))]["skill"],
+             AL[(a, entry(rid, a))]["behaviour"], AL[(a, entry(rid, a))]["outcome"]]
+            for a in AREA_IDS if REQ[(rid, a)] == kind]
+    return md_table(["Area and level", "Skill: can", "Behaviour: does", "Outcome: achieves"], rows)
+
+
+def t_confirmation(rid):
+    rows = [[f"**{AREA[a]['name']}**", OUTC[(rid, a)]["own_output"], OUTC[(rid, a)]["team_result"], OUTC[(rid, a)]["period"]] for a in AREA_IDS]
+    return md_table(["Capability area", "The coach's own outputs", "Results in the teams", "Within"], rows)
+
+
+def t_new_skills(rid):
+    prev = ROLE_IDS[ROLE_IDS.index(rid) - 1]
+    rows = [[s["skill_id"], AREA[s["area_id"]]["name"], s["name"], level_text(SL[(s["skill_id"], rid)])] for s in added_skills(rid, prev, None)]
+    return md_table(["ID", "Capability area", "Skill", f"Level asked of the {ROLE[rid]['name']}"], rows)
+
+
+def t_skill_changes(rid):
+    prev = ROLE_IDS[ROLE_IDS.index(rid) - 1]
+    rows = []
+    for a in AREA_IDS:
+        mine = [s["skill_id"] for s in skills if s["area_id"] == a]
+        raised = sum(1 for s in mine if (s, prev) in SL and (s, rid) in SL and SL[(s, rid)] > SL[(s, prev)])
+        new = len(added_skills(rid, prev, a))
+        shown = sum(1 for s in mine if (s, rid) in SL)
+        rows.append([f"**{AREA[a]['name']}**", level_text(entry(prev, a)), bold_up(rid, a), shown, raised or "", new or ""])
+    return md_table(["Capability area", ROLE[prev]["name"], ROLE[rid]["name"], "Skills in the area", "Skills at a higher level", "Skills added"], rows)
+
+
+def t_pillars():
+    return md_table(["Second pillar", "What it is"], [[f"**{p['name']}**", p["definition"]] for p in pillars])
+
+
+def t_pillar_levels(pid):
+    return md_table(["Level", PILLAR[pid]["name"]], [[f"P{n}", PL[(pid, n)]["description"]] for n in range(1, PILLAR_TOP + 1)])
+
+
+def t_methods():
+    scrum = [m["name"] for m in methods if m["family"] == "scrum"]
+    rows = [["Scrum", listing(scrum), "Counts as one"],
+            ["Further methods", ", ".join(m["name"] for m in FURTHER if m["scaling"] != "yes"), "Each counts as one"],
+            ["Further methods that are scaling frameworks", ", ".join(m["name"] for m in SCALING), "Each counts as one"]]
+    return md_table(["Group", "Methods", "How they count"], rows)
+
+
+def t_methods_by_role():
+    rows = []
+    for r in ROLE_IDS:
+        c = CHOICE[(r, "METHODS")]
+        rows.append([f"**{ROLE[r]['name']}**", methods_text(r).split(". ")[0], f"Scrum plus {c['k_entry']}" if int(c["k"]) else "Scrum"])
+    return md_table(["Role", "Methods held at level 3 or above, in the full profile", "On entry"], rows)
+
+
+def t_toolkit(rid):
+    return md_table(["Capability area", "Technique or instrument", "What it is used for"],
+                    [[AREA[t["area_id"]]["name"], f"**{t['name']}**", t["used_for"]] for t in toolkit if t["role_id"] == rid])
+
+
+def t_entry_profile(rid):
+    prev = ROLE_IDS[ROLE_IDS.index(rid) - 1]
+    rows = []
+    for a in AREA_IDS:
+        before, full = entry(prev, a), entry(rid, a)
+        if REQ[(rid, a)] == "mandatory":
+            means = "Needed in full"
+        elif full > before:
+            means = "Needed in full if chosen. Otherwise it starts at the level of the role before and is raised inside the role"
+        else:
+            means = "The level of the role before is enough. What is new is the larger reach"
+        rows.append([f"**{AREA[a]['name']}**", REQ[(rid, a)], level_text(before), bold_up(rid, a), means])
+    return md_table(["Capability area", "Requirement", ROLE[prev]["name"], f"{ROLE[rid]['name']}, full profile", "On entry"], rows)
+
+
+def t_track():
+    return md_table(["Item"] + role_names(), [[f"**{label}**"] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS] for item, label in TRACK_ITEMS])
+
+
+def t_balance():
+    return md_table(["Step", "Skill needed to enter", "Reach, confirmed in the role", "Raised inside the role", "Full step"],
+                    [[f"Step {s['n']}: {ROLE[s['from']]['name']} to {ROLE[s['to']]['name']}", step_value(s["n"], "entry"),
+                      s["reach_size"], f"up to {s['inside']}", s["size"]] for s in steps])
+
+
+def t_step(n):
+    s = steps[int(n) - 1]
+    a, b = s["from"], s["to"]
+
+    def reach_change(area):
+        if creach(b, area) > creach(a, area):
+            return f"{REACH[creach(a, area)]['label']} {ARROW} {lower_first(REACH[creach(b, area)]['label'])}"
+        return "unchanged"
+
+    same_reach = len({reach_change(area) for area in AREA_IDS}) == 1
+    rows = []
+    for area in AREA_IDS:
+        level = f"{entry(a, area)} {ARROW} {entry(b, area)}" if entry(b, area) > entry(a, area) else f"stays at {entry(b, area)}"
+        new = "; ".join(x["name"] for x in added_skills(b, a, area))
+        rows.append([f"**{AREA[area]['name']}**", REQ[(b, area)], level] + ([] if same_reach else [reach_change(area)]) + [new])
+    pad = [] if same_reach else [""]
+    if same_reach:
+        rows.append(["**Reach**", "confirmed in the role", reach_change(AREA_IDS[0]), "The same in every area"])
+    rows.append(["**Second pillar**", "needed on entry", f"{lower_first(pillar_text(a))} {ARROW} {lower_first(pillar_text(b))}"] + pad + [""])
+    rows.append(["**Methods**", f"{CHOICE[(b, 'METHODS')]['k_entry']} further on entry",
+                 f"{CHOICE[(a, 'METHODS')]['k']} {ARROW} {CHOICE[(b, 'METHODS')]['k']} further methods"] + pad + [""])
+    return md_table(["What changes", "Requirement", "Level"] + ([] if same_reach else ["Reach"]) + ["Skills that exist only from this reach"], rows)
+
+
+def t_steps_short():
+    rows = []
+    for s in steps:
+        a, b = s["from"], s["to"]
+        up_areas = [f"{lower_first(AREA[x]['name'])} ({entry(a, x)} {ARROW} {entry(b, x)})" for x in AREA_IDS if entry(b, x) > entry(a, x)]
+        rows.append([f"**Step {s['n']}: {ROLE[a]['name']} to {ROLE[b]['name']}**",
+                     f"{REACH[role_reach(a)]['label']} {ARROW} {lower_first(REACH[role_reach(b)]['label'])}",
+                     "; ".join(up_areas), f"{pillar_text(a)} {ARROW} {lower_first(pillar_text(b))}",
+                     f"{CHOICE[(a, 'METHODS')]['k']} {ARROW} {CHOICE[(b, 'METHODS')]['k']} further methods", s["size"]])
+    return md_table(["Step", "Reach", "Areas whose level rises", "Second pillar", "Methods", "Size"], rows)
+
+
+def t_environment(rid):
+    return md_table(["Who", "Relationship", "What the coach gives", "What the coach needs"],
+                    [[f"**{e['party']}**", RELATIONSHIP_LABEL[e["relationship"]], e["gives"], e["needs"]] for e in environment if e["role_id"] == rid])
+
+
+def t_market_signals():
+    return md_table(SIGNAL_HEAD, MARKET_SIGNALS)
+
+
+def t_market_areas():
+    return md_table(MARKET_HEAD[:-1], [row[:-1] for row in MARKET_TABLE])
+
+
+TABLES = {"side_by_side": t_side_by_side, "functions_by_role": t_functions_by_role, "functions": t_functions,
+          "not_functions": t_not_functions, "services": t_services, "levels": t_levels, "skills_by_role": t_skills_by_role,
+          "statements": t_statements, "confirmation": t_confirmation, "new_skills": t_new_skills, "skill_changes": t_skill_changes,
+          "pillars": t_pillars, "pillar_levels": t_pillar_levels, "methods": t_methods, "methods_by_role": t_methods_by_role,
+          "toolkit": t_toolkit, "entry_profile": t_entry_profile, "track": t_track, "balance": t_balance, "step": t_step,
+          "steps_short": t_steps_short, "environment": t_environment, "market_signals": t_market_signals, "market_areas": t_market_areas}
+
+
+def slug(heading):
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+    text = re.sub(r"[`*]", "", text).strip().lower()
+    return re.sub(r"\s", "-", re.sub(r"[^\w\s-]", "", text))
+
+
+def render_text(key):
+    """Fill the markers of one text file. Problems are collected in doc_errors."""
+    source = TEXT / f"{key}.md"
+    if not source.exists():
+        doc_errors.append(f"text/{key}.md is missing")
+        return ""
+
+    def fill(match):
+        name, *args = [p.strip() for p in match.group(1).split(":")]
+        try:
+            if name == "table":
+                return TABLES[args[0]](*args[1:])
+            return str(INLINE[name](*args))
+        except Exception as exc:  # an unknown marker, a wrong argument or a value the model does not hold
+            doc_errors.append(f"text/{key}.md: the marker {match.group(0)} cannot be filled ({type(exc).__name__}: {exc})")
+            return match.group(0)
+
+    note = (f"Model version {model.get('version', '?')}, {long_date()}. This file is generated by `meta-model/build/build.py` "
+            f"from `meta-model/text/{key}.md` and the model data. Do not edit it by hand.")
+    return MARKER.sub(fill, source.read_text(encoding="utf-8").replace("{{generated}}", note))
+
+
+def check_links(key, text):
+    anchors = {slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.*)$", text, flags=re.M)}
+    own = {f"{name}.md" for _, name in DOCS} | {f"{name}.pdf" for _, name in DOCS}
+    for m in re.finditer(r"\[[^\]]*\]\(([^)\s]+)\)", text):
+        url = m.group(1)
+        if re.match(r"^[a-z]+:", url):
+            continue
+        path, _, anchor = url.partition("#")
+        if not path:
+            if anchor not in anchors:
+                doc_errors.append(f"text/{key}.md: the link #{anchor} matches no heading in the document")
+            continue
+        target = path.replace("%20", " ")
+        if target not in own and not (REPO / target).exists():
+            doc_errors.append(f"text/{key}.md: the link {url} leads to a file that does not exist")
+
+
+def inline_html(text):
+    codes = []
+
+    def keep(match):
+        codes.append(match.group(1))
+        return f"\x00{len(codes) - 1}\x00"
+
+    text = E(re.sub(r"`([^`]+)`", keep, text), quote=False)
+
+    def link(match):
+        label, url = match.group(1), match.group(2)
+        if not re.match(r"^[a-z]+:", url) and not url.startswith("#") and REPO_URL:
+            url = f"{REPO_URL}/{url}"
+        return f'<a href="{url}">{label}</a>'
+
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
+    return re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{E(codes[int(m.group(1))])}</code>", text)
+
+
+def md_to_html(text):
+    """A small converter for the markdown the role documents use: headings, paragraphs, lists, tables and inline marks."""
+    out, para, lines = [], [], text.split("\n")
+    role_colour = {r["name"]: r["colour"] for r in roles}
+
+    def flush():
+        if para:
+            out.append("<p>" + inline_html(" ".join(para)) + "</p>")
+            para.clear()
+
+    def cells(line):
+        return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        heading = re.match(r"^(#{1,4})\s+(.*)$", line)
+        if heading:
+            flush()
+            n = len(heading.group(1))
+            out.append(f'<h{n} id="{slug(heading.group(2))}">{inline_html(heading.group(2))}</h{n}>')
+        elif line.startswith("|"):
+            flush()
+            block = []
+            while i < len(lines) and lines[i].startswith("|"):
+                block.append(lines[i])
+                i += 1
+            head = cells(block[0])
+            wide = " wide" if len(head) >= 5 else ""
+            wide += " roles" if all(name in head for name in role_colour) and len(head) == len(role_colour) + 1 else ""
+            out.append(f'<table class="c{len(head)}{wide}"><thead><tr>')
+            for c in head:
+                style = f' style="background:{role_colour[c]}"' if c in role_colour else ""
+                out.append(f"<th{style}>{inline_html(c)}</th>")
+            out.append("</tr></thead><tbody>")
+            for row in block[2:]:
+                out.append("<tr>" + "".join(f"<td>{inline_html(c)}</td>" for c in cells(row)) + "</tr>")
+            out.append("</tbody></table>")
+            continue
+        elif re.match(r"^(-|\d+\.)\s+", line):
+            flush()
+            tag = "ul" if line.startswith("-") else "ol"
+            out.append(f"<{tag}>")
+            while i < len(lines) and re.match(r"^(-|\d+\.)\s+", lines[i]):
+                out.append("<li>" + inline_html(re.sub(r"^(-|\d+\.)\s+", "", lines[i])) + "</li>")
+                i += 1
+            out.append(f"</{tag}>")
+            continue
+        elif not line.strip():
+            flush()
+        else:
+            para.append(line.strip())
+        i += 1
+    flush()
+    return "\n".join(out)
+
+
+DOC_CSS = """
+@page { size: A4; margin: 15mm 15mm 17mm; @bottom-center { content: counter(page); font-size: 8pt; color: #6b7280; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #fff; color: #1c1f24;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; }
+.doc { max-width: 182mm; margin: 0 auto; padding: 10mm 0 14mm; }
+@media print { .doc { max-width: none; padding: 0; } }
+h1 { font-size: 19pt; line-height: 1.2; margin: 0 0 2mm; letter-spacing: -.01em; }
+h1 + p { color: #5b6470; font-size: 8.6pt; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2.2mm; padding-bottom: 1mm; border-bottom: .3mm solid #cbd5e1; break-after: avoid; }
+h3 { font-size: 11pt; margin: 5mm 0 1.6mm; break-after: avoid; }
+h4 { font-size: 9.8pt; margin: 4mm 0 1.2mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5.5mm; }
+li { margin-bottom: .8mm; }
+a { color: #1d4ed8; text-decoration: none; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f1f5f9; padding: 0 .8mm; border-radius: .6mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.2mm 0 4mm; font-size: 8.2pt; line-height: 1.33; }
+table.wide { font-size: 7.5pt; }
+thead { display: table-header-group; }
+th { background: #334155; color: #fff; text-align: left; vertical-align: bottom; padding: 1.2mm 1.6mm; font-weight: 600; }
+td { border-bottom: .2mm solid #d5dae1; padding: 1.2mm 1.6mm; vertical-align: top; }
+tr { break-inside: avoid; }
+td:first-child { width: 17%; }
+table.roles { table-layout: fixed; }
+table.roles th:first-child { width: 15%; }
+table.c2 td:first-child, table.c3 td:first-child { width: 24%; }
+"""
+
+
+def render_role_docs():
+    return {key: render_text(key) for key, _ in DOCS}
+
+
+def build_role_docs(texts):
+    for key, name in DOCS:
+        (REPO / f"{name}.md").write_text(texts[key], encoding="utf-8")
+        title = re.search(r"^#\s+(.*)$", texts[key], flags=re.M)
+        body = f'<div class="doc">{md_to_html(texts[key])}</div>'
+        page_html = (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+                     f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                     f"<title>{E(title.group(1) if title else name)}</title><style>{DOC_CSS}</style></head><body>{body}</body></html>\n")
+        (VIEWS / f"{key}.html").write_text(page_html, encoding="utf-8")
+
+
 # PDF export through a headless browser, when one is installed
 # ----------------------------------------------------------------------------
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -1812,6 +2425,15 @@ def export_pdfs(names):
 for stale in ("Meta-model pilot.md",):
     if (VIEWS / stale).exists():
         (VIEWS / stale).unlink()
+# the role documents are rendered first, so that a marker that cannot be filled stops the build before anything is written
+ROLE_DOC_TEXT = render_role_docs()
+for _key, _text in ROLE_DOC_TEXT.items():
+    check_links(_key, _text)
+if doc_errors:
+    print(f"FAILED: {len(doc_errors)} problem(s) in the role documents")
+    for e in doc_errors:
+        print("  -", e)
+    sys.exit(1)
 build_markdown()
 build_input_mapping()
 build_xlsx()
@@ -1820,6 +2442,7 @@ build_area_pages()
 build_ladder()
 build_system_map()
 build_one_pager()
+build_role_docs(ROLE_DOC_TEXT)
 
 print("All checks passed:")
 for c in CHECKS:
@@ -1833,5 +2456,6 @@ print(f"Loops: {len(loops)} (" + ", ".join(f"{marks[m]} {m.lower()}" for m in MA
 print("Views written to", VIEWS)
 if "--no-pdf" not in sys.argv:
     for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages",
-                                ("one-page role comparison", REPO / f"{ONE_PAGER}.html", REPO / f"{ONE_PAGER}.pdf")]).items():
+                                ("one-page role comparison", REPO / f"{ONE_PAGER}.html", REPO / f"{ONE_PAGER}.pdf")]
+                               + [(key, VIEWS / f"{key}.html", REPO / f"{name}.pdf") for key, name in DOCS]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))

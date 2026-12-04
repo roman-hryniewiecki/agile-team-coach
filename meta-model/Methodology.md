@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.4 of the method, 3 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). The full model covers all 14 capability areas in a first draft; it is in [views/Meta-model.md](views/Meta-model.md).
+Version 0.5 of the method, 4 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 adds the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). The full model covers all 14 capability areas in a first draft; it is in [views/Meta-model.md](views/Meta-model.md).
 
 ## 1. What this is
 
@@ -201,7 +201,20 @@ A person who has passed the first gate and not yet the second is ready but not y
 
 For each capability area: the level required to enter, the reach at which it must be confirmed, the outcomes that confirm it, and the emphasis (core, regular or occasional). Besides the areas: the second pillar and any choice requirements, such as methods.
 
-A role also has a role side, which is not about capability: its purpose, who it serves, what it answers for, the level of the organisation it operates at, and who it reports to.
+A role also has a role side, which is not about capability. It has two parts.
+
+The first part is five statements: the role's purpose, who it serves, what it answers for, the level of the organisation it operates at, and who it reports to.
+
+The second part describes the work and its surroundings:
+
+| Element | What it is | Rule |
+|---|---|---|
+| Function | A named piece of work that a role on the ladder does. It is defined once, for the whole ladder, and draws on one or more capability areas | Every role has a stated part in every function: it performs it, contributes to it, or has no part in it. At least one role performs each function. Every capability area is drawn on by a function, and every area that is mandatory for a role is drawn on by a function the role has a part in |
+| Service | Something a team or a manager can ask the role for | A service belongs to one function, and the role must have a part in that function |
+| Toolkit | The techniques and instruments the role works with. They are examples, and none is required | Each item belongs to one capability area |
+| Surroundings | The people around the role, the relationship with each (client, partner, sponsor, source of inputs, peer), what the role gives them and what it needs from them | A role has at least one client and exactly one sponsor, the party it reports to |
+
+The functions also state what a role does not do: a function in which the role has no part, with the reason and the role that performs it. Services, toolkit and surroundings are written for the Agile Team Coach; the functions cover all four roles.
 
 A profile states the minimum needed to hold the role.
 
@@ -358,7 +371,9 @@ The pilot ran all ten stages on two capability areas (facilitation, change and t
 | `kinds.csv`, `relations.csv` | The six kinds and the six relations |
 | `input_mapping.csv` | Every input item with its kind and its place |
 | `index_skills.csv` | Where each of the 95 skills of the Skills index lands: in an area, as a reach step, or in a pillar |
-| `role_attributes.csv`, `role_side.csv` | The role side of each role |
+| `role_attributes.csv`, `role_side.csv` | The role side of each role: its five statements |
+| `functions.csv`, `role_functions.csv` | The functions of the ladder, and each role's part in each |
+| `services.csv`, `toolkit.csv`, `environment.csv` | The services, the toolkit and the surroundings of a role |
 | `phases.csv` | The work cycle |
 | `areas.csv`, `area_phases.csv` | Capability areas and the phases each one has |
 | `skills.csv` | Skills, with area, phase, core or supporting, the reach from which they apply, and a cap where there is one |
@@ -378,6 +393,9 @@ The pilot ran all ten stages on two capability areas (facilitation, change and t
 | `market.csv` | Further signals read from the advert sample, each with its reading. The shares per area are calculated from `research_notes/Job advert sample/adverts_coded.csv` |
 | `map_variables.csv`, `map_links.csv`, `map_loops.csv`, `map_leverage.csv` | The system map |
 | `map_coverage.csv` | Where each element of the model sits on the system map |
+| `model.csv` | The model's version and date, the role the documents highlight (`focus_role`) and the address of the repository, used for links in the PDF documents |
+
+The prose of the two role documents is in `meta-model/text`. It is not model data: it is text with markers that the build fills from the data.
 
 To check the data and regenerate every view:
 
@@ -406,6 +424,11 @@ The build stops with an error if any of these fails:
 17. Every role has a track record, and its counted thresholds do not fall from left to right.
 18. Every capability area has a column in the job advert sample.
 19. Every element of the model has a place on the system map, joined by a path of links.
+20. Every function draws on a capability area, every area is drawn on by a function, every role's part in every function is stated, and at least one role performs each function.
+21. Every area that is mandatory for a role is drawn on by a function the role has a part in.
+22. Every service belongs to one function the role has a part in.
+23. Every toolkit item belongs to one area, and a role's surroundings name at least one client and exactly one sponsor.
+24. Every marker in the text of the role documents can be filled from the model, and every link in them leads to a file or a heading that exists.
 
 ## 14. Basis tags and changes
 
@@ -419,7 +442,12 @@ Every statement, level and link carries one basis tag.
 | derived | Carried over from the Skills index |
 | proposed | Proposed in this project and not yet confirmed |
 
-To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build. The build also writes the one-page role comparison (HTML and PDF) to the top of the repository; the role it highlights is set by `focus_role` in `model.csv`.
+To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build. The build also writes three documents to the top of the repository. The role they highlight is set by `focus_role` in `model.csv`.
+
+| Document | How it is made |
+|---|---|
+| The one-page role comparison (HTML and PDF) | Entirely from the data |
+| The positioning overview and the role definition (markdown and PDF) | From the text files in `meta-model/text`. A marker such as `{{reach:ATC}}` or `{{table:services:ATC}}` is replaced by a value or a table from the data. To change wording, edit the text file; to change a level or a number, edit the data. The build stops if a marker cannot be filled |
 
 ## 15. What changed from version 0.1
 

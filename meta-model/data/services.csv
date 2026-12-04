@@ -1,0 +1,17 @@
+service_id,order,role_id,name,asked_by,gets,function_id,length,basis
+S01,1,ATC,Team launch or reset,A team or its manager,"A team with an agreed purpose, working agreements and a first way of working.",TEAMDEV,One or two days and a follow-up,proposed
+S02,2,ATC,Team coaching engagement,A team and its manager,"A period of intensive work with one team on goals agreed at the start, under a written agreement with an end.",TEAMDEV,About three months,proposed
+S03,3,ATC,Facilitation of a hard session,A team or a manager,"A session designed and led to an agreed outcome: planning across teams, a retrospective on a hard problem, a decision, a conflict.",FACIL,One session with its preparation,proposed
+S04,4,ATC,Way-of-working design or review,A team or its manager,"A way of working fitted to the team's work, tried out and written down. Or a review of the present one, with changes to try.",WAYS,Two to six weeks,proposed
+S05,5,ATC,Training in a practice,A team,"A short, practical session on a practice the team needs now: managing a backlog, limiting work in progress, forecasting, measuring flow.",TEACH,A few hours to a day,proposed
+S06,6,ATC,Mentoring for people in team roles,"A product owner, product manager or team member","Regular conversations with someone who has done the work, towards goals agreed together.",TEACH,A few months,proposed
+S07,7,ATC,Development of a team facilitator,A team or its manager,A team member who can run the team's routine events without the coach.,PRACT,Two to three months,proposed
+S08,8,ATC,Community of practice,Team facilitators and Scrum Masters,"A regular meeting across the teams, where the people who support teams share what works and practise together.",PRACT,Ongoing,proposed
+S09,9,ATC,One-to-one coaching,A team member or a manager,"A series of confidential coaching conversations on goals the person sets.",COACH,An agreed number of sessions,proposed
+S10,10,ATC,Working sessions with a manager,A first-line or middle manager,"A regular conversation on direction, priorities, obstacles between teams and the manager's own part in the teams' effectiveness.",PARTNER,Ongoing,proposed
+S11,11,ATC,Forecast and plan check,"A team, its manager or a project manager","A forecast built from the team's own data, with its range and its assumptions, and a check that the plan fits the team's capacity.",PREDICT,A few days; then kept current,proposed
+S12,12,ATC,Risk and dependency review,Managers and project managers,"A current picture of the risks and dependencies across the teams, each with an owner.",PREDICT,Recurring,proposed
+S13,13,ATC,Reporting for project governance,Project and programme managers,"Progress and forecasts in a form the organisation's governance can use, and an explanation of what an agile forecast does and does not promise.",PREDICT,Recurring,proposed
+S14,14,ATC,Planning across teams,Managers and teams,A joint planning event and rhythm for teams whose work is connected.,ALIGN,Each planning cycle,proposed
+S15,15,ATC,Flow and predictability picture,A manager,"A small set of measures across the teams, with a short reading of what they show and what to do about it.",MEASURE,Monthly,proposed
+S16,16,ATC,Carrying a change into the teams,The area's manager or the people leading a change,"The change in use in the teams, and feedback on what works and what does not.",CHANGE,For the length of the change,proposed

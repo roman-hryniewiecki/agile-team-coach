@@ -1,0 +1,14 @@
+function_id,order,name,works_with,statement,area_ids,basis
+FACIL,1,Facilitating,Teams,"Designing and leading the sessions in which a group has to reach an outcome together: launches, planning, retrospectives, decisions, conflict.",FAC,proposed
+ROUTINE,2,Running a team's routine events,Teams,"Being present in one team's day-to-day work and running its regular events.",FAC;ALP,proposed
+TEAMDEV,3,Developing teams,Teams,"Working on how a team runs itself: trust, conflict, decision-making and ownership of its own improvement, until the team no longer needs the help.",TDV,proposed
+COACH,4,Coaching people and teams,Teams,"Coaching a person or a team towards goals they set themselves, under an agreement on what the coaching is for and when it ends.",COA;SLF,proposed
+TEACH,5,Teaching and mentoring,Teams,"Teaching teams the practices they need, when they need them, and mentoring people in team roles.",TEA;ALP,proposed
+WAYS,6,Designing ways of working,Teams,"Helping a team choose, adapt and improve a way of working that fits its work, and keeping the teams' ways of working compatible with each other and with the business around them.",WOW;ALP;TEC,proposed
+PRACT,7,Developing practitioners,Across teams,"Growing the people who support teams: team facilitators, Scrum Masters and other coaches.",TEA;COA,proposed
+PREDICT,8,Keeping delivery predictable,Across teams,"Keeping plans sound, forecasts current, and risks and dependencies visible, and connecting agile delivery with the project management and reporting practices of the organisation.",DEL;PRD,proposed
+MEASURE,9,Measuring and improving,Across teams,"Keeping a small set of measures that show how work flows and what it achieves, and helping teams and managers use them to improve.",MEA,proposed
+ALIGN,10,Connecting the teams,Across teams,"Aligning goals and planning rhythms where the teams' work is connected, and spreading practices that work from one team to the others.",PRD;DEL,proposed
+PARTNER,11,Partnering with managers and leaders,Managers,"Working with the people who manage and lead on their own part in the teams' effectiveness: direction, stable priorities, room for teams to decide, and obstacles that sit between teams.",LDR;ADV;COA,proposed
+CHANGE,12,Changing how the organisation works,Wider organisation,"Carrying a change or transformation from its design into daily work, and telling the people who lead it what works and what does not.",TRN;ADV,proposed
+ORG,13,"Shaping structure, governance and architecture",Wider organisation,"Working on the organisation itself: its operating model and structure, portfolio and funding, people policy and enterprise architecture.",TRN;LDR;TEC,proposed
