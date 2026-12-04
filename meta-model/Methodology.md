@@ -419,7 +419,7 @@ Every statement, level and link carries one basis tag.
 | derived | Carried over from the Skills index |
 | proposed | Proposed in this project and not yet confirmed |
 
-To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build.
+To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build. The build also writes the one-page role comparison (HTML and PDF) to the top of the repository; the role it highlights is set by `focus_role` in `model.csv`.
 
 ## 15. What changed from version 0.1
 

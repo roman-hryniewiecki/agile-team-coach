@@ -120,7 +120,7 @@ The review of batch 2 of the full model made the first step easier to take. Thes
 | File or folder | What it is |
 |---|---|
 | `Project definition.md` | This file. |
-| `Agile Team Coach - one-page role comparison.pdf` and `.html` | One page comparing the three roles side by side: purpose, scope, accountability and skill depth. Made for presenting. |
+| `Agile Team Coach - one-page role comparison.pdf` and `.html` | One page comparing the four roles of the ladder side by side, with the Agile Team Coach highlighted: purpose, who the role serves, what it answers for, reach, the level needed in each of the 14 capability areas, what is needed to start, second pillar, methods and track record. Made for presenting. Generated from the meta-model by `meta-model/build/build.py`; do not edit by hand. |
 | `Agile Team Coach - positioning overview.md` | How the role relates to the Scrum Master and the Agile Coach, the decisions taken and the points still open. |
 | `Agile Team Coach - role definition and skills.md` | Role definition, purpose, what the role does and does not do, expected gains with their evidence, measures, and the skills comparison. |
 | `reports/Agile coaching roles landscape.md` | Research report on how the industry defines the three existing roles, the gap between them, span of service, impact evidence and market changes from 2023 to 2026. |
@@ -146,8 +146,8 @@ The review of batch 2 of the full model made the first step easier to take. Thes
 
 ## Next steps
 
-1. **Role meta-model.** The full model is built in a first draft. Next: review it, regenerate the one-page role comparison from it, and then regenerate the two role documents.
-2. **Points still open**, listed in the positioning overview: the coach's independence when reporting to the area's manager, agreed measures of success, what current Scrum Masters move to, and a review of the five-to-six-team span after the first engagements.
+1. **Role meta-model.** The full model is built in a first draft, and the one-page role comparison is generated from it. Next: review the model and its proposals, then regenerate the two role documents from it. Until then the two role documents keep the older structure and the earlier wording "five to six teams".
+2. **Points still open**, listed in the positioning overview: the coach's independence when reporting to the area's manager, agreed measures of success, what current Scrum Masters move to, and a review of the four-to-six-team span after the first engagements.
 
 ## Limits of the evidence
 

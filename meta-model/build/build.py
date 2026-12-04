@@ -1657,6 +1657,117 @@ svg { width: 100%; height: auto; display: block; font-family: "Segoe UI", system
 
 
 # ----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------
+# View 8: the one-page role comparison, written to the top of the repository
+# ----------------------------------------------------------------------------
+ONE_PAGER = "Agile Team Coach - one-page role comparison"
+REPO = ROOT.parent
+EMPH_SHADE = {"core": "1", "regular": ".6", "occasional": ".3"}
+
+
+def entry_short(rid):
+    m, e = len(mandatory(rid)), len(electives(rid))
+    if not e:
+        return "Every area."
+    return (f"{m} mandatory areas in full, plus any {entry_electives(rid)} of the {e} elective areas. "
+            "The rest is raised inside the role.")
+
+
+def role_reach(rid):
+    """The reach most of the role's areas are confirmed at."""
+    values = [creach(rid, a) for a in AREA_IDS]
+    return max(sorted(set(values)), key=values.count)
+
+
+def build_one_pager():
+    focus = model.get("focus_role", "")
+    if focus and focus not in ROLE:
+        raise SystemExit(f"model.csv: focus_role '{focus}' is not a role")
+    css = """
+.op { table-layout: fixed; border-collapse: separate; border-spacing: 1.2mm 0; }
+.op col.lab { width: 15%; }
+.op th.role { color: #fff; font-size: 11pt; padding: 1.6mm 2.2mm; border-radius: 1.6mm 1.6mm 0 0; }
+.op th.role small { display: block; font-weight: 400; font-size: 7.6pt; opacity: .96; margin-top: .4mm; line-height: 1.25; }
+.op th.role .new { float: right; background: #fff; border-radius: 1mm; padding: 0 1.4mm; font-size: 7pt; font-weight: 700; line-height: 1.6; }
+.op td { font-size: 7.9pt; padding: .85mm 2.2mm; border-top: .3mm solid #e2e5ea; background: #fff; }
+.op td.lab { font-weight: 600; font-size: 8pt; padding-left: 0; border-top-color: #cfd4db; }
+.op tr.sec td { border-top: none; padding: 2mm 0 .6mm; font-size: 7.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #334155; background: none; }
+.op tr.sk td { padding: .5mm 1.8mm; white-space: nowrap; font-size: 7.7pt; }
+.skc { display: flex; align-items: center; }
+.op tr.sk td.lab { padding-left: 0; white-space: normal; }
+.op td.fx { border-left: .7mm solid var(--fx); border-right: .7mm solid var(--fx); background: var(--fxt); }
+.op tr.last td.fx { border-bottom: .7mm solid var(--fx); }
+.op tr.big td { font-size: 8.2pt; }
+.mt { display: inline-flex; gap: .7mm; vertical-align: middle; margin-right: 1.4mm; }
+.mt i { width: 2.5mm; height: 2.5mm; border-radius: 50%; border: .3mm solid var(--c); display: inline-block; }
+.mt i.on { background: var(--c); opacity: var(--o); border-color: transparent; }
+.ln { display: inline-block; }
+.rq { font-size: 6.8pt; color: #6b7280; margin-left: auto; padding-left: 1.5mm; }
+.legend .rq { margin-left: 0; padding-left: 0; }
+.rq.mand { color: #111827; font-weight: 700; }
+.l5 { margin-top: 2.2mm; border-radius: 1.4mm; background: #111827; color: #fff; padding: 1.2mm 2.4mm; font-size: 7.9pt; }
+.l5 b { font-size: 9pt; margin-right: 2mm; }
+"""
+    legend = ('<span><span class="mt" style="--c:#374151;--o:1"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Level, 1 to 4</span>'
+              '<span>Darker dots: a larger part of the job</span>'
+              '<span><i class="chip up">+1</i>Higher than the role before</span>'
+              '<span><b class="rq mand">mandatory</b>&nbsp;needed in full to start</span>'
+              '<span><span class="rq">elective</span>&nbsp;chosen to fit the local need</span>')
+
+    def cell(rid, content, extra=""):
+        fx = " fx" if rid == focus else ""
+        return f'<td class="{(extra + fx).strip()}">{content}</td>'
+
+    def row(label, values, cls=""):
+        return (f'<tr class="{cls}"><td class="lab">{E(label)}</td>'
+                + "".join(cell(rid, E(v)) for rid, v in zip(ROLE_IDS, values)) + "</tr>")
+
+    cols = len(ROLE_IDS) + 1
+    style = ""
+    if focus:
+        style = f' style="--fx:{ROLE[focus]["colour"]};--fxt:#fffaf0"'
+    h = [f'<table class="op"{style}><colgroup><col class="lab">' + "<col>" * len(ROLE_IDS) + "</colgroup><thead><tr><th></th>"]
+    for rid in ROLE_IDS:
+        badge = f'<span class="new" style="color:{ROLE[rid]["colour"]}">the new role</span>' if rid == focus else ""
+        h.append(f'<th class="role" style="background:{ROLE[rid]["colour"]}">{badge}{E(ROLE[rid]["name"])}<small>{E(ROLE[rid]["summary"])}</small></th>')
+    h.append("</tr></thead><tbody>")
+    h.append(f'<tr class="sec"><td colspan="{cols}">The role</td></tr>')
+    for a in role_attrs:
+        h.append(row(a["name"], [SIDE[(rid, a["attr_id"])]["value"] for rid in ROLE_IDS], "big"))
+    h.append(row("Reach", [REACH[role_reach(rid)]["label"] for rid in ROLE_IDS], "big"))
+    h.append(f'<tr class="sec"><td colspan="{cols}">Skills: the level each role needs in the {len(AREA_IDS)} capability areas</td></tr>')
+    for a in AREA_IDS:
+        h.append(f'<tr class="sk"><td class="lab">{E(AREA[a]["name"])}</td>')
+        prev = None
+        for rid in ROLE_IDS:
+            lvl = entry(rid, a)
+            dots = "".join(f'<i class="{"on" if i <= lvl else ""}"></i>' for i in range(1, 5))
+            shade = EMPH_SHADE[PROFILE[(rid, a)]["emphasis"]]
+            req = "" if prev is None else f'<span class="rq {REQ[(rid, a)][:4]}">{REQ[(rid, a)]}</span>'
+            h.append(cell(rid, f'<div class="skc"><span class="mt" style="--c:{ROLE[rid]["colour"]};--o:{shade}">{dots}</span>'
+                               f'<span class="ln">{E(LEVEL[lvl]["name"])}{up(lvl, entry(prev, a) if prev else None)}</span>{req}</div>'))
+            prev = rid
+        h.append("</tr>")
+    h.append(f'<tr class="sec"><td colspan="{cols}">Besides the skills</td></tr>')
+    h.append(row("Needed to start", [entry_short(rid) for rid in ROLE_IDS]))
+    h.append(row("Second pillar", [pillar_text(rid) for rid in ROLE_IDS]))
+    h.append(row("Methods", [methods_text(rid) for rid in ROLE_IDS]))
+    h.append(row("Track record", [track_short(rid) for rid in ROLE_IDS], "last"))
+    h.append("</tbody></table>")
+    names = ", ".join(p["name"][0].lower() + p["name"][1:] for p in pillars)
+    h.append(f'<div class="l5"><b>Level 5</b>A distinction above the ladder, not a role. It is the craft at level {CRAFT_TOP} '
+             f'plus one second pillar at its highest level: {E(names)}.</div>')
+    sub_text = "Four roles on one ladder. Each role is the role before it plus a step."
+    if focus:
+        before = ROLE_IDS[ROLE_IDS.index(focus) - 1] if ROLE_IDS.index(focus) > 0 else None
+        after = ROLE_IDS[ROLE_IDS.index(focus) + 1] if ROLE_IDS.index(focus) + 1 < len(ROLE_IDS) else None
+        if before and after:
+            sub_text += f" The {ROLE[focus]['name']} is the new role between the {ROLE[before]['name']} and the {ROLE[after]['name']}."
+    title = f"{ROLE[focus]['name']}: role comparison" if focus else "Role comparison"
+    out = page(title, sub_text, legend, "".join(h), "Detail in meta-model/views", 0.74, css)
+    (REPO / f"{ONE_PAGER}.html").write_text(out, encoding="utf-8")
+
+
 # PDF export through a headless browser, when one is installed
 # ----------------------------------------------------------------------------
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -1673,7 +1784,10 @@ def export_pdfs(names):
     pages = {}
     profile = Path(tempfile.gettempdir()) / "meta-model-headless-profile"
     for name in names:
-        src, dst = VIEWS / f"{name}.html", VIEWS / f"{name}.pdf"
+        if isinstance(name, tuple):
+            name, src, dst = name
+        else:
+            src, dst = VIEWS / f"{name}.html", VIEWS / f"{name}.pdf"
         if dst.exists():
             dst.unlink()
         subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
@@ -1705,6 +1819,7 @@ build_map()
 build_area_pages()
 build_ladder()
 build_system_map()
+build_one_pager()
 
 print("All checks passed:")
 for c in CHECKS:
@@ -1717,5 +1832,6 @@ for lp in loops:
 print(f"Loops: {len(loops)} (" + ", ".join(f"{marks[m]} {m.lower()}" for m in MARK_RANK if marks[m]) + ").")
 print("Views written to", VIEWS)
 if "--no-pdf" not in sys.argv:
-    for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages"]).items():
+    for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages",
+                                ("one-page role comparison", REPO / f"{ONE_PAGER}.html", REPO / f"{ONE_PAGER}.pdf")]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))
