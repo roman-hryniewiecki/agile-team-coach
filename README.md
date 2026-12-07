@@ -152,6 +152,8 @@ The bar is navigation rather than content, so it is hidden when the page is prin
 
 Links inside a published document are relative, so a build is self-contained: it can be served from anywhere, or opened straight off disk, without a repository behind it. Only links to files that live in the repository and not in the build — the research report, the two indexes — are absolute, and those are built on the profile's `repo_url`.
 
+The PDFs are the exception. A PDF is read away from the build, and a relative link printed into one becomes a file path on the machine that ran the build. So every link in a PDF is absolute and built on `repo_url`, and the build fails if a PDF holds a link to a local file.
+
 The job copies the committed `dist`; it does not run the build. What is published is therefore what was reviewed and merged, and the pipeline needs neither the Python dependencies nor a browser.
 
 **Pages has one access setting for the whole site.** Everything published shares it, so it has to match the most restricted profile present — one tailored profile makes the entire site as confidential as that profile. It is set under *Deploy → Pages* in the project settings, and it is worth confirming before the first tailored profile is merged rather than after.
