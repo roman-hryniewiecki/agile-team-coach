@@ -15,6 +15,7 @@ import html
 import math
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -2465,6 +2466,7 @@ def check_links(key, text, generated=False):
 
 
 PAGE_DIR = ""   # directory of the HTML page being rendered, relative to the top of dist/NAME/VERSION
+FOR_PRINT = False   # set while the form of a page that is printed to PDF is rendered
 
 
 def href(url):
@@ -2473,10 +2475,16 @@ def href(url):
     A target this build produces is linked relatively, so the documents work wherever they are
     served from and need no repository behind them. Anything else is a file in the repository
     and is linked absolutely, through repo_url.
+
+    A PDF is the exception. It is read away from the build, and a browser printing a relative
+    link writes it into the PDF as a file path on the machine that ran the build. So the form
+    that is printed links everything through repo_url, to the file as it sits in the repository.
     """
     if re.match(r"^[a-z]+:", url) or url.startswith("#"):
         return url
     target = repo_path(url)
+    if FOR_PRINT and REPO_URL:
+        return f"{REPO_URL}/{target}"
     if not target.startswith(DIST_REL + "/"):
         return f"{REPO_URL}/{target}" if REPO_URL else url
     inside = target[len(DIST_REL) + 1:]
@@ -2686,26 +2694,51 @@ def contents(text):
 def tab_bar(current):
     """The navigation bar, with `current` the file name of the page it is being put on."""
     links = "".join(
-        f'<a href="{"./" if f == "index.html" else f}"'
-        f'{" aria-current=\"page\"" if f == current else ""}>{E(label)}</a>'
-        for f, label in TABS)
+        '<a href="' + ("./" if f == "index.html" else f) + '"'
+        + (' aria-current="page"' if f == current else "") + f'>{E(label)}</a>'
+        for f, label in TABS)   # written without a backslash inside an f-string, which needs Python 3.12
     return f'<nav class="tabs">{links}<span class="ver">{E(VERSION)}</span></nav>'
 
 
+PRINT_SOURCE = {}   # for each role document, the page its PDF is printed from
+PRINT_DIR = None    # a temporary directory outside dist that holds those pages
+
+
+def role_doc_page(key, name, text, for_print):
+    """One role document as an HTML page: the form that is published, or the form that is printed."""
+    global FOR_PRINT
+    FOR_PRINT = for_print
+    try:
+        content = md_to_html(text)
+        section_list = "" if for_print else contents(text)
+    finally:
+        FOR_PRINT = False
+    title = re.search(r"^#\s+(.*)$", text, flags=re.M)
+    # The bar and the section list are navigation, and the reading layout is for a screen.
+    # The printed form carries none of them: it is the document alone, set for A4.
+    if for_print:
+        body, screen_css, script = f'<div class="doc">{content}</div>', "", ""
+    else:
+        body = (f'{tab_bar(f"{key}.html")}<div class="shell">{section_list}'
+                f'<div class="doc">{content}</div></div>')
+        screen_css, script = READER_CSS, f"<script>{READER_JS}</script>"
+    return (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+            f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            f"<title>{E(title.group(1) if title else name)}</title>"
+            f"<style>{DOC_CSS}{TAB_CSS}{screen_css}</style></head><body>{body}{script}</body></html>\n")
+
+
 def build_role_docs(texts):
-    global PAGE_DIR
+    global PAGE_DIR, PRINT_DIR
     PAGE_DIR = ""       # these pages sit at the top of the build, beside index.html
+    if not NO_PDF:
+        PRINT_DIR = Path(tempfile.mkdtemp(prefix="meta-model-print-"))
     for key, name in DOCS:
         (REPO / f"{name}.md").write_text(localise(texts[key]), encoding="utf-8")
-        title = re.search(r"^#\s+(.*)$", texts[key], flags=re.M)
-        body = (f'{tab_bar(f"{key}.html")}<div class="shell">{contents(texts[key])}'
-                f'<div class="doc">{md_to_html(texts[key])}</div></div>')
-        page_html = (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
-                     f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-                     f"<title>{E(title.group(1) if title else name)}</title>"
-                     f"<style>{DOC_CSS}{TAB_CSS}{READER_CSS}</style></head><body>{body}"
-                     f"<script>{READER_JS}</script></body></html>\n")
-        (REPO / f"{key}.html").write_text(page_html, encoding="utf-8")
+        (REPO / f"{key}.html").write_text(role_doc_page(key, name, texts[key], False), encoding="utf-8")
+        if PRINT_DIR is not None:
+            PRINT_SOURCE[key] = PRINT_DIR / f"{key}.html"
+            PRINT_SOURCE[key].write_text(role_doc_page(key, name, texts[key], True), encoding="utf-8")
 
 
 # PDF export through a headless browser, when one is installed
@@ -2801,17 +2834,27 @@ print("Written to", REPO)
 if not NO_PDF:
     for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages",
                                 ("one-page role comparison", REPO / "index.html", REPO / f"{ONE_PAGER}.pdf")]
-                               + [(key, REPO / f"{key}.html", REPO / f"{name}.pdf") for key, name in DOCS]).items():
+                               + [(key, PRINT_SOURCE[key], REPO / f"{name}.pdf") for key, name in DOCS]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))
         if name in ONE_PAGE_VIEWS and n and n > 1:
             print(f"  WARNING: {name}.pdf is made to fit one page and has {n}. The fonts on this machine are wider "
                   f"than the layout allows for; lower the scale of that view in build.py.")
 
+if PRINT_DIR is not None:
+    shutil.rmtree(PRINT_DIR, ignore_errors=True)
+
 # the links to generated files can only be checked once the build has written them, PDFs included
 for _key, _text in ROLE_DOC_TEXT.items():
     check_links(_key, _text, generated=True)
+# a relative link that reaches a PDF becomes a path on the machine that ran the build: dead for
+# every reader, and it publishes a local folder name
+if not NO_PDF:
+    for _pdf in sorted(REPO.rglob("*.pdf")):
+        _local = len(re.findall(rb"/URI\s*\(file:", _pdf.read_bytes()))
+        if _local:
+            doc_errors.append(f"{_pdf.relative_to(REPO).as_posix()} holds {_local} link(s) to a file on this machine")
 if doc_errors:
-    print(f"FAILED: {len(doc_errors)} broken link(s) to generated files")
+    print(f"FAILED: {len(doc_errors)} problem(s) with links in the generated files")
     for e in doc_errors:
         print("  -", e)
     sys.exit(1)

@@ -130,6 +130,10 @@ A profile must also set its own `repo_url`, in `profiles/<organisation>/data/mod
 
 ## 5. Publishing to GitLab Pages
 
+The two publishing files, `.gitlab-ci.yml` and `ci/pages.py`, are deliberately **not** tracked here; `.gitignore` lists them. They do nothing in a repository hosted on GitHub, and the pipeline names a runner that belongs to one organisation, which is the kind of detail the containment rule above keeps out of the shared model. Their last tracked version is in commit `1bac00d`, which is where to recover them from.
+
+GitLab runs a pipeline only from a committed `.gitlab-ci.yml`, so a GitLab-hosted copy that wants Pages has to commit these two files on a branch of its own and publish from that branch, leaving the branch shared with GitHub without them.
+
 `.gitlab-ci.yml` publishes the contents of `dist` on every push to the default branch. A build at `dist/<name>/<version>` is served at `/<name>-<version>`:
 
 ```
@@ -153,6 +157,8 @@ On screen the two prose documents are laid out for a wide display: the sections 
 The printed page is a different medium and is set for A4, so every screen rule sits inside `@media screen` and the PDFs are unaffected by anything above. The bar is navigation rather than content, so it too is hidden when the page is printed and does not appear in the PDFs. Each document exists as HTML for reading in a browser and as PDF for circulating; the two role documents are also written as markdown for reading in the repository. All of them are rendered from one text and the PDF is printed from the HTML, so the three cannot disagree. The one-page comparison is a visual layout and has no markdown form.
 
 Links inside a published document are relative, so a build is self-contained: it can be served from anywhere, or opened straight off disk, without a repository behind it. Only links to files that live in the repository and not in the build — the research report, the two indexes — are absolute, and those are built on the profile's `repo_url`.
+
+The PDFs are the exception. A PDF is read away from the build, and a relative link printed into one becomes a file path on the machine that ran the build. So every link in a PDF is absolute and built on `repo_url`, and the build fails if a PDF holds a link to a local file.
 
 The job copies the committed `dist`; it does not run the build. What is published is therefore what was reviewed and merged, and the pipeline needs neither the Python dependencies nor a browser.
 
