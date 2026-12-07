@@ -2626,7 +2626,14 @@ TAB_CSS = """
 .tabs{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:0 0 1.75rem;
 padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 .tabs .ver{margin-left:auto;color:#8a8a8a;font-size:.82em}
-@media screen{.tabs{max-width:94rem;margin-left:auto;margin-right:auto;padding-left:2rem;padding-right:2rem}}
+/* One frame for all three documents, so the bar does not move as a reader changes tab.
+   .page is the one-page comparison, .frame the two prose documents. The width is absolute
+   on purpose: rem would resolve differently on the two, whose root font sizes differ. */
+@media screen{
+  html,body{background:#eef0f3}
+  .page,.frame{width:auto;max-width:1280px;margin:6mm auto;padding:6mm 7mm 8mm;
+    background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+}
 .tabs a{color:#0b4f9e;text-decoration:none;padding:.15rem 0;border-bottom:2px solid transparent}
 .tabs a:hover{border-bottom-color:#b9c9dd}
 .tabs a[aria-current=page]{color:#1a1a1a;font-weight:600;border-bottom-color:#1a1a1a}
@@ -2640,9 +2647,8 @@ padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Se
 # rest of the width, which is where the A4 column hurts most.
 READER_CSS = """
 @media screen{
-  body{background:#f4f4f1}
-  .shell{display:flex;gap:2rem;align-items:flex-start;max-width:94rem;margin:0 auto;padding:0 2rem 4rem}
-  .toc{position:sticky;top:0;flex:0 0 15rem;max-height:100vh;overflow-y:auto;padding:1.6rem .5rem 2rem 0}
+  .shell{display:flex;gap:2rem;align-items:flex-start}
+  .toc{position:sticky;top:1rem;flex:0 0 15rem;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.2rem .5rem 2rem 0}
   .toc h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;font-weight:600;
     margin:0 0 .7rem;padding:0;border:0}
   .toc ol{list-style:none;margin:0;padding:0}
@@ -2650,13 +2656,13 @@ READER_CSS = """
   .toc a{display:block;padding:.32rem .7rem;color:#48525f;border-left:2px solid #e0e0db;line-height:1.3;font-size:.82rem}
   .toc a:hover{background:#e9e9e4;color:#15181c}
   .toc a.here{color:#15181c;font-weight:600;border-left-color:#15181c;background:#e9e9e4}
-  .doc{max-width:none;width:100%;min-width:0;margin:0;padding:2.6rem 3rem 3.5rem;
-    background:#fff;border:1px solid #e4e4de;border-radius:5px}
+  .doc{max-width:none;width:100%;min-width:0;margin:0;padding:0}
   .doc>p,.doc>ul,.doc>ol{max-width:46rem}
   .doc table{font-size:9.2pt}
   .doc table.wide{font-size:8.6pt}
 }
-@media print{.toc{display:none}.shell{display:block;max-width:none;margin:0;padding:0}}
+@media print{.toc{display:none}.shell{display:block}
+  .frame{max-width:none;margin:0;padding:0;background:#fff;box-shadow:none}}
 """
 
 # Marks the section being read. Without it the list still works; it simply does not follow.
@@ -2719,8 +2725,10 @@ def role_doc_page(key, name, text, for_print):
     if for_print:
         body, screen_css, script = f'<div class="doc">{content}</div>', "", ""
     else:
-        body = (f'{tab_bar(f"{key}.html")}<div class="shell">{section_list}'
-                f'<div class="doc">{content}</div></div>')
+        # one white card holding the bar, the contents and the document, as the one-page
+        # comparison has one holding its bar and its table, so the bar does not move between tabs
+        body = (f'<div class="frame">{tab_bar(f"{key}.html")}<div class="shell">{section_list}'
+                f'<div class="doc">{content}</div></div></div>')
         screen_css, script = READER_CSS, f"<script>{READER_JS}</script>"
     return (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"

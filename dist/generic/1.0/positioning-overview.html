@@ -30,16 +30,22 @@ table.c2 td:first-child, table.c3 td:first-child { width: 24%; }
 .tabs{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:0 0 1.75rem;
 padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 .tabs .ver{margin-left:auto;color:#8a8a8a;font-size:.82em}
-@media screen{.tabs{max-width:94rem;margin-left:auto;margin-right:auto;padding-left:2rem;padding-right:2rem}}
+/* One frame for all three documents, so the bar does not move as a reader changes tab.
+   .page is the one-page comparison, .frame the two prose documents. The width is absolute
+   on purpose: rem would resolve differently on the two, whose root font sizes differ. */
+@media screen{
+  html,body{background:#eef0f3}
+  .page,.frame{width:auto;max-width:1280px;margin:6mm auto;padding:6mm 7mm 8mm;
+    background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+}
 .tabs a{color:#0b4f9e;text-decoration:none;padding:.15rem 0;border-bottom:2px solid transparent}
 .tabs a:hover{border-bottom-color:#b9c9dd}
 .tabs a[aria-current=page]{color:#1a1a1a;font-weight:600;border-bottom-color:#1a1a1a}
 @media print{.tabs{display:none}}
 
 @media screen{
-  body{background:#f4f4f1}
-  .shell{display:flex;gap:2rem;align-items:flex-start;max-width:94rem;margin:0 auto;padding:0 2rem 4rem}
-  .toc{position:sticky;top:0;flex:0 0 15rem;max-height:100vh;overflow-y:auto;padding:1.6rem .5rem 2rem 0}
+  .shell{display:flex;gap:2rem;align-items:flex-start}
+  .toc{position:sticky;top:1rem;flex:0 0 15rem;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.2rem .5rem 2rem 0}
   .toc h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;font-weight:600;
     margin:0 0 .7rem;padding:0;border:0}
   .toc ol{list-style:none;margin:0;padding:0}
@@ -47,14 +53,14 @@ padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Se
   .toc a{display:block;padding:.32rem .7rem;color:#48525f;border-left:2px solid #e0e0db;line-height:1.3;font-size:.82rem}
   .toc a:hover{background:#e9e9e4;color:#15181c}
   .toc a.here{color:#15181c;font-weight:600;border-left-color:#15181c;background:#e9e9e4}
-  .doc{max-width:none;width:100%;min-width:0;margin:0;padding:2.6rem 3rem 3.5rem;
-    background:#fff;border:1px solid #e4e4de;border-radius:5px}
+  .doc{max-width:none;width:100%;min-width:0;margin:0;padding:0}
   .doc>p,.doc>ul,.doc>ol{max-width:46rem}
   .doc table{font-size:9.2pt}
   .doc table.wide{font-size:8.6pt}
 }
-@media print{.toc{display:none}.shell{display:block;max-width:none;margin:0;padding:0}}
-</style></head><body><nav class="tabs"><a href="./">One-page comparison</a><a href="role-definition.html">Role definition and skills</a><a href="positioning-overview.html" aria-current="page">Positioning overview</a><span class="ver">Version 1.0 (Complete in first draft: all 14 capability areas, for review), 2026-12-04</span></nav><div class="shell"><nav class="toc"><h2>Contents</h2><ol><li><a href="#the-position-in-brief">The position in brief</a></li><li><a href="#how-the-neighbouring-roles-are-understood-here">How the neighbouring roles are understood here</a></li><li><a href="#why-there-is-room-for-a-role-between-them">Why there is room for a role between them</a></li><li><a href="#the-four-roles-side-by-side">The four roles side by side</a></li><li><a href="#five-differences-that-define-the-role">Five differences that define the role</a></li><li><a href="#the-ladder-what-each-step-adds">The ladder: what each step adds</a></li><li><a href="#the-name-already-has-other-meanings">The name already has other meanings</a></li><li><a href="#decisions-taken">Decisions taken</a></li><li><a href="#still-open">Still open</a></li><li><a href="#evidence-and-its-limits">Evidence and its limits</a></li></ol></nav><div class="doc"><h1 id="agile-team-coach-how-the-role-relates-to-the-roles-around-it">Agile Team Coach: how the role relates to the roles around it</h1>
+@media print{.toc{display:none}.shell{display:block}
+  .frame{max-width:none;margin:0;padding:0;background:#fff;box-shadow:none}}
+</style></head><body><div class="frame"><nav class="tabs"><a href="./">One-page comparison</a><a href="role-definition.html">Role definition and skills</a><a href="positioning-overview.html" aria-current="page">Positioning overview</a><span class="ver">Version 1.0 (Complete in first draft: all 14 capability areas, for review), 2026-12-04</span></nav><div class="shell"><nav class="toc"><h2>Contents</h2><ol><li><a href="#the-position-in-brief">The position in brief</a></li><li><a href="#how-the-neighbouring-roles-are-understood-here">How the neighbouring roles are understood here</a></li><li><a href="#why-there-is-room-for-a-role-between-them">Why there is room for a role between them</a></li><li><a href="#the-four-roles-side-by-side">The four roles side by side</a></li><li><a href="#five-differences-that-define-the-role">Five differences that define the role</a></li><li><a href="#the-ladder-what-each-step-adds">The ladder: what each step adds</a></li><li><a href="#the-name-already-has-other-meanings">The name already has other meanings</a></li><li><a href="#decisions-taken">Decisions taken</a></li><li><a href="#still-open">Still open</a></li><li><a href="#evidence-and-its-limits">Evidence and its limits</a></li></ol></nav><div class="doc"><h1 id="agile-team-coach-how-the-role-relates-to-the-roles-around-it">Agile Team Coach: how the role relates to the roles around it</h1>
 <p>Model version 1.0, 4 December 2026. This file is generated by <code>meta-model/build/build.py</code> from <code>meta-model/text/positioning-overview.md</code> and the model data. Do not edit it by hand.</p>
 <p>Context: software, cloud and IT engineering organisations.</p>
 <p>This overview places the Agile Team Coach on a ladder of four roles and shows where it differs from the roles on either side of it. The role itself (purpose, functions, services, skills, development) is defined in <a href="role-definition.html">Agile Team Coach - role definition and skills</a>. A one-page version for presenting is in <a href="Agile%20Team%20Coach%20-%20one-page%20role%20comparison.pdf">Agile Team Coach - one-page role comparison</a>.</p>
@@ -243,7 +249,7 @@ padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Se
 <li>UK job-market figures rest on small samples, and no reliable global series was found.</li>
 <li>The job advert sample is a snapshot in English only. It shows what adverts name, which is less than what the roles need.</li>
 <li>The status of Scrum Alliance's announced successor to its coaching credentials could not be confirmed.</li>
-</ul></div></div><script>
+</ul></div></div></div><script>
 (function(){
   var links=[].slice.call(document.querySelectorAll('.toc a'));
   if(!links.length||!window.IntersectionObserver)return;
