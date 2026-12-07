@@ -75,7 +75,12 @@ def version_key(name):
 
 
 def landing(target, profile, version):
-    """An index.html for one build, linking the documents it actually contains."""
+    """A fallback index.html for one build, listing the files it contains.
+
+    The build normally writes its own index.html, the one-page comparison carrying the bar that
+    moves between the three documents. This is only used for a build that predates that, so an
+    older version directory still answers on its bare address instead of returning a 404.
+    """
     docs, views = [], []
     for f in sorted(target.iterdir(), key=lambda p: p.name.lower()):
         if f.is_file() and f.name != "index.html":
@@ -115,7 +120,8 @@ def main():
         slug = f"{profile}-{version}"
         target = OUT / slug
         shutil.copytree(source, target)
-        landing(target, profile, version)
+        if not (target / "index.html").exists():
+            landing(target, profile, version)
         published.append(slug)
         if profile != current_profile:
             if rows:

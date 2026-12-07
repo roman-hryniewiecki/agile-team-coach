@@ -13,6 +13,7 @@ row by row. Everything under dist is generated and is overwritten on every run.
 import csv
 import html
 import math
+import posixpath
 import re
 import subprocess
 import sys
@@ -2061,8 +2062,9 @@ def build_one_pager():
         if before and after:
             sub_text += f" The {ROLE[focus]['name']} is the new role between the {ROLE[before]['name']} and the {ROLE[after]['name']}."
     title = f"{ROLE[focus]['name']}: role comparison" if focus else "Role comparison"
-    out = page(title, sub_text, legend, "".join(h), "Detail in views", 0.74, css)
-    (REPO / f"{ONE_PAGER}.html").write_text(out, encoding="utf-8")
+    out = page(title, sub_text, legend, "".join(h), "Detail in views", 0.74, css + TAB_CSS)
+    out = out.replace('<div class="page">', f'<div class="page">{tab_bar("index.html")}', 1)
+    (REPO / "index.html").write_text(out, encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------
@@ -2462,6 +2464,29 @@ def check_links(key, text, generated=False):
             doc_errors.append(f"text/{key}.md: the link {url} leads to a file that does not exist")
 
 
+PAGE_DIR = ""   # directory of the HTML page being rendered, relative to the top of dist/NAME/VERSION
+
+
+def href(url):
+    """Resolve a link for the page being rendered.
+
+    A target this build produces is linked relatively, so the documents work wherever they are
+    served from and need no repository behind them. Anything else is a file in the repository
+    and is linked absolutely, through repo_url.
+    """
+    if re.match(r"^[a-z]+:", url) or url.startswith("#"):
+        return url
+    target = repo_path(url)
+    if not target.startswith(DIST_REL + "/"):
+        return f"{REPO_URL}/{target}" if REPO_URL else url
+    inside = target[len(DIST_REL) + 1:]
+    # a reader of the HTML wants the other document as HTML, not as the markdown the text names
+    for key, name in DOCS:
+        if inside.replace("%20", " ").partition("#")[0] == f"{name}.md":
+            inside = f"{key}.html" + inside.partition("#")[1] + inside.partition("#")[2]
+    return posixpath.relpath(inside, PAGE_DIR or ".")
+
+
 def inline_html(text):
     codes = []
 
@@ -2473,9 +2498,7 @@ def inline_html(text):
 
     def link(match):
         label, url = match.group(1), match.group(2)
-        if not re.match(r"^[a-z]+:", url) and not url.startswith("#") and REPO_URL:
-            url = f"{REPO_URL}/{repo_path(url)}"
-        return f'<a href="{url}">{label}</a>'
+        return f'<a href="{href(url)}">{label}</a>'
 
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
@@ -2584,15 +2607,45 @@ def localise(text):
     return re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", one, text)
 
 
+# The three documents a reader opens in a browser. They sit at the top of dist/NAME/VERSION,
+# the first of them as index.html, and each carries the same bar so a reader can move between
+# them. The bar is navigation, not content, so it is left out of the printed PDF.
+TABS = (("index.html", "One-page comparison"),
+        ("positioning-overview.html", "Positioning overview"),
+        ("role-definition.html", "Role definition and skills"))
+
+TAB_CSS = """
+.tabs{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:0 0 1.75rem;
+padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.tabs .ver{margin-left:auto;color:#8a8a8a;font-size:.82em}
+.tabs a{color:#0b4f9e;text-decoration:none;padding:.15rem 0;border-bottom:2px solid transparent}
+.tabs a:hover{border-bottom-color:#b9c9dd}
+.tabs a[aria-current=page]{color:#1a1a1a;font-weight:600;border-bottom-color:#1a1a1a}
+@media print{.tabs{display:none}}
+"""
+
+
+def tab_bar(current):
+    """The navigation bar, with `current` the file name of the page it is being put on."""
+    links = "".join(
+        f'<a href="{"./" if f == "index.html" else f}"'
+        f'{" aria-current=\"page\"" if f == current else ""}>{E(label)}</a>'
+        for f, label in TABS)
+    return f'<nav class="tabs">{links}<span class="ver">{E(VERSION)}</span></nav>'
+
+
 def build_role_docs(texts):
+    global PAGE_DIR
+    PAGE_DIR = ""       # these pages sit at the top of the build, beside index.html
     for key, name in DOCS:
         (REPO / f"{name}.md").write_text(localise(texts[key]), encoding="utf-8")
         title = re.search(r"^#\s+(.*)$", texts[key], flags=re.M)
-        body = f'<div class="doc">{md_to_html(texts[key])}</div>'
+        body = f'<div class="doc">{tab_bar(f"{key}.html")}{md_to_html(texts[key])}</div>'
         page_html = (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
                      f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-                     f"<title>{E(title.group(1) if title else name)}</title><style>{DOC_CSS}</style></head><body>{body}</body></html>\n")
-        (VIEWS / f"{key}.html").write_text(page_html, encoding="utf-8")
+                     f"<title>{E(title.group(1) if title else name)}</title>"
+                     f"<style>{DOC_CSS}{TAB_CSS}</style></head><body>{body}</body></html>\n")
+        (REPO / f"{key}.html").write_text(page_html, encoding="utf-8")
 
 
 # PDF export through a headless browser, when one is installed
@@ -2639,9 +2692,12 @@ def export_pdfs(names):
     return pages
 
 
-for stale in ("Meta-model pilot.md",):
+for stale in ("Meta-model pilot.md", "positioning-overview.html", "role-definition.html"):
     if (VIEWS / stale).exists():
+        # the two role documents used to be written here; they are now at the top of the build
         (VIEWS / stale).unlink()
+if (REPO / f"{ONE_PAGER}.html").exists():
+    (REPO / f"{ONE_PAGER}.html").unlink()   # the one-page comparison is now index.html
 # the role documents are rendered first, so that a marker that cannot be filled stops the build before anything is written
 ROLE_DOC_TEXT = render_role_docs()
 for _key, _text in ROLE_DOC_TEXT.items():
@@ -2684,8 +2740,8 @@ else:
 print("Written to", REPO)
 if not NO_PDF:
     for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages",
-                                ("one-page role comparison", REPO / f"{ONE_PAGER}.html", REPO / f"{ONE_PAGER}.pdf")]
-                               + [(key, VIEWS / f"{key}.html", REPO / f"{name}.pdf") for key, name in DOCS]).items():
+                                ("one-page role comparison", REPO / "index.html", REPO / f"{ONE_PAGER}.pdf")]
+                               + [(key, REPO / f"{key}.html", REPO / f"{name}.pdf") for key, name in DOCS]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))
         if name in ONE_PAGE_VIEWS and n and n > 1:
             print(f"  WARNING: {name}.pdf is made to fit one page and has {n}. The fonts on this machine are wider "

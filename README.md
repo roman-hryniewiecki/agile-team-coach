@@ -138,7 +138,19 @@ A profile must also set its own `repo_url`, in `profiles/<organisation>/data/mod
 <pages url>/acme-1.3/        Acme Cloud Engineering, adjustment 3 to generic 1
 ```
 
-Each address is permanent. A new version is published alongside the old one rather than over it, so a document that was circulated stays where it was found — which matters when the thing being published is a role definition someone may have been hired or graded against. `ci/pages.py` does the layout: it copies each build, writes a landing page listing the documents that build actually contains, and writes the index at the root. Run it locally with `python3 ci/pages.py` to see exactly what would be served, in `public/`.
+Each address is permanent. A new version is published alongside the old one rather than over it, so a document that was circulated stays where it was found — which matters when the thing being published is a role definition someone may have been hired or graded against. `ci/pages.py` does the layout: it copies each build and writes the index at the root. Run it locally with `python3 ci/pages.py` to see exactly what would be served, in `public/`.
+
+A bare `/<name>-<version>/` opens the build's own `index.html`, which is the one-page comparison. It and the other two documents each carry the same bar, so a reader moves between the three without going back to an index:
+
+| Tab | File |
+|---|---|
+| One-page comparison | `index.html` |
+| Positioning overview | `positioning-overview.html` |
+| Role definition and skills | `role-definition.html` |
+
+The bar is navigation rather than content, so it is hidden when the page is printed and does not appear in the PDFs. Each document exists as HTML for reading in a browser and as PDF for circulating; the two role documents are also written as markdown for reading in the repository. All of them are rendered from one text and the PDF is printed from the HTML, so the three cannot disagree. The one-page comparison is a visual layout and has no markdown form.
+
+Links inside a published document are relative, so a build is self-contained: it can be served from anywhere, or opened straight off disk, without a repository behind it. Only links to files that live in the repository and not in the build — the research report, the two indexes — are absolute, and those are built on the profile's `repo_url`.
 
 The job copies the committed `dist`; it does not run the build. What is published is therefore what was reviewed and merged, and the pipeline needs neither the Python dependencies nor a browser.
 
