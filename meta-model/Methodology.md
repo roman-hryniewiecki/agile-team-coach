@@ -1,12 +1,12 @@
 # Role meta-model: methodology
 
-Version 0.5 of the method, 4 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 adds the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). The full model covers all 14 capability areas in a first draft; it is in [views/Meta-model.md](views/Meta-model.md).
+Version 0.5 of the method, 4 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 adds the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/1.0/views/Meta-model.md](../dist/generic/1.0/views/Meta-model.md).
 
 ## 1. What this is
 
 The meta-model is a common language for describing the four roles on the ladder (Scrum Master, Agile Team Coach, Agile Coach, Enterprise Agile Coach) and the step from each role to the next. This document says how the model is built and how it is used.
 
-The model itself is data, held once in `meta-model/data`. Every readable view (documents, spreadsheet, diagrams) is generated from that data into `meta-model/views`, so the views cannot drift apart.
+The model itself is data, held once in `meta-model/data`. Every readable view (documents, spreadsheet, diagrams) is generated from that data into `dist/generic/<version>`, so the views cannot drift apart. A profile in `profiles/NAME` adjusts values of that data for one organisation and is built to `dist/NAME/<version>` beside it; `README.md` describes how.
 
 The model has four uses.
 
@@ -464,7 +464,7 @@ To change the model, edit the data files and run the build. The spreadsheet and 
 
 ## 16. What the version 0.2 pilot showed
 
-The pilot's results are in [views/Meta-model.md](views/Meta-model.md).
+The pilot's results are in [dist/generic/1.0/views/Meta-model.md](../dist/generic/1.0/views/Meta-model.md).
 
 1. **The inputs sort cleanly.** The workshop board, the role brief and the repository description hold 83 items once compound items are split. Every one has a class and a place. 34 are capabilities, 15 describe roles, 11 describe situations, and only 2 describe performance and 6 outcomes. The inputs say much about what a person can do and little about what is observed and achieved, which is where the outcome statements had to be written new.
 2. **Most of the model is still ahead.** 45 items have a place in the pilot; 38 wait for areas that are not built yet, mainly coaching, leadership, delivery and project management, and ways-of-working design.

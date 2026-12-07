@@ -1,0 +1,125 @@
+# Working with this repository
+
+This repository holds the **Agile Team Coach** role: the research behind it, a meta-model of the four roles on the ladder, and the role documents generated from that model.
+
+[`Project definition.md`](<Project definition.md>) says what the project is, what each folder holds and where the work stands. [`meta-model/Methodology.md`](meta-model/Methodology.md) says how the model is built. This file says how to work on it.
+
+## 1. The model is the source
+
+The model is data. It is held once, as CSV files in `meta-model/data`, with the prose of the role documents in `meta-model/text`. Everything else a reader sees is generated from those two folders by one script, so no view can drift away from the model.
+
+| Edit by hand | Generated — never edit |
+|---|---|
+| `meta-model/data/*.csv` — the model | `dist/` — all of it, every build |
+| `meta-model/text/*.md` — the prose of the documents | |
+| `meta-model/build/build.py` — the generator | |
+| `profiles/*/` — what one organisation adjusts | |
+| `index/`, `reports/`, `research_notes/` — the research | |
+
+The line is physical: **nothing under `dist/` is written by hand, and nothing outside it is written by the build.** A hand edit to a generated file is lost on the next build without warning. If a document reads wrong, the fix belongs in `meta-model/data`, `meta-model/text`, or a profile.
+
+## 2. Running the build
+
+```bash
+python3 meta-model/build/build.py                     # the generic model, into dist/generic/1.0
+python3 meta-model/build/build.py --profile acme      # with profiles/acme laid over it, into dist/acme/1.3
+python3 meta-model/build/build.py --no-pdf            # skip the PDF export (much faster)
+```
+
+It needs Python 3, `networkx` and `openpyxl`, and a headless Chrome or Chromium on the path for the PDFs. The script validates the data first and stops on the first error, so a failed build means the model is inconsistent, not that the generator broke.
+
+The normal change is a loop: edit the data or the text, run the build, read the result, commit the inputs and the regenerated outputs together in one commit. Committing a data change without its rebuilt documents leaves the repository self-contradictory.
+
+## 3. Tailoring the model for one organisation
+
+The model in this repository is generic: it describes the four roles as the industry defines them. Using it inside a real organisation means adjusting it — different levels, different electives, different wording.
+
+That tailoring is kept in a **profile**, and a profile is self-contained:
+
+```
+meta-model/data/                       the generic model
+meta-model/text/                       the generic prose
+
+profiles/<organisation>/profile.csv    who it is for, and which versions
+profiles/<organisation>/data/          the rows that differ from the generic model
+profiles/<organisation>/text/          prose this organisation rewrites
+
+dist/generic/1.0/                      the generic model built, nothing laid over it
+dist/<organisation>/1.3/               the same documents, built with that profile
+```
+
+Every build writes into `dist/<name>/<version>`, and `dist/generic` is simply the build with no profile. The two therefore have the same shape, file for file, so a tailored document can be read beside the generic one it came from, and `diff -r` between the two directories shows exactly what the tailoring did to the output. `dist/generic` is also the worked example: it is what a profile is departing from.
+
+The build reads `meta-model/data`, lays the profile over it, and writes the result to `dist/<organisation>/<version>/`, leaving the generic model and `dist/generic` untouched.
+
+The overlay works **row by row, not file by file**. A profile's CSV holds only the rows that differ, matched to the generic rows on their ID column; every row it does not mention stays as the generic model has it. So `profiles/<organisation>/data/skill_levels.csv` holding four rows means exactly four local decisions, and the build reports them. A profile that copied whole files instead would look small in the diff while silently freezing a few hundred generic rows at the version they were copied at, and later corrections to the model would never reach it.
+
+This is what makes a profile readable as what it is: a short list of the places where one organisation departs from the generic model, and the reason the departure can be reviewed.
+
+A profile **adjusts values in rows that already exist**. It cannot add a row or remove one, so it cannot invent a capability area, a service or a fifth role, and it cannot drop one. The build refuses a profile row whose key matches nothing generic, and refuses a column the generic file does not have. The shape of the model is therefore the same everywhere, which is what lets every check in the build — the roll-up rule, the monotonic levels, the system-map coverage — run against a tailored model and still mean something. All of those checks run on the merged model, so a tailoring that breaks the model fails the build.
+
+Prose is the exception: a file in `profiles/<organisation>/text/` replaces its generic counterpart whole, because sentences cannot be merged row by row.
+
+Each build prints what the profile did — every value it changed, from what to what — and, usefully, every profile row that has *stopped* changing anything. A row in that second list means the generic model has caught up with a local decision, and the row can be deleted.
+
+### Version numbers
+
+A build is identified by two whole numbers, `MAJOR.MINOR`.
+
+- **The major** is the version of the generic model, declared as `version` in `meta-model/data/model.csv`. It goes up when the model itself changes.
+- **The minor** is how far one organisation's tailoring has moved *since that generic version*, declared as `adjustment` in `profiles/<organisation>/profile.csv`. The generic build is always `MAJOR.0`.
+
+```
+profiles/acme/profile.csv
+
+key,value
+organisation,Acme Cloud Engineering
+for_generic,1
+adjustment,3
+```
+
+`for_generic` is what makes the pair trustworthy. When the generic model is bumped to 2, a profile still saying `for_generic,1` no longer builds: the build stops and asks you to read what changed in the model, decide what the profile still needs, then set `for_generic` to 2 and `adjustment` back to 0. The reset is the point. `2.0` means "generic 2, nothing adjusted yet", and `2.3` means three rounds of tailoring have happened since generic 2 — which is a question people actually ask, and which a number that merely counted upward forever could not answer.
+
+Both numbers are set by hand, because a version is a claim that something is ready, not a count of commits. Every generated document carries its version, and the organisation's name when it has one, in the title block.
+
+Bumping the generic model to `N` means: edit `version` in `model.csv`, rebuild, and update the references to `dist/generic/<version>/` in `Project definition.md` and `meta-model/Methodology.md`. Old version directories stay where they are; nothing rewrites them.
+
+### The containment rule
+
+**Everything specific to an organisation lives inside that organisation's profile directory and its output directory. Nothing specific to an organisation appears anywhere else in the tree — not in the generic data, not in the generic text, not in the research notes, not in this file, not in a commit message.**
+
+Two reasons. The generic model stays reusable and stays publishable. And the separation is checkable: one `git grep` over everything outside `profiles/` and `dist/` either finds a name that should not be there, or it does not.
+
+This also means a profile is never the place to fix a general problem. If the generic model is wrong, correct `meta-model/data` so that every reader of the model benefits; a profile is only for what is genuinely local.
+
+## 4. Two repositories
+
+The generic model is public. A tailored copy is not. They are kept in two repositories that share one history:
+
+| | Holds | Remote name in a tailored clone |
+|---|---|---|
+| **Shared repository** | The generic model and the generic documents. No profiles. | `upstream` |
+| **Tailored repository** | Everything above, plus one or more profiles and their output. | `origin` |
+
+Work flows one way. The meta-model is improved in the shared repository; the tailored repository takes those improvements and rebuilds its own documents from them. Nothing a profile adds ever travels back.
+
+In a tailored clone, syncing is:
+
+```bash
+git fetch upstream && git merge upstream/main
+python3 meta-model/build/build.py --profile <organisation>
+git add profiles dist && git commit && git push    # push goes to origin, the tailored repository
+```
+
+Because a profile only ever writes to paths the shared repository does not have, this merge touches the model's inputs and never the profile's output. It stays a clean merge however far the two drift.
+
+### Guarding the boundary
+
+Git cannot filter content per remote: a branch either carries the profile commits or it does not. The separation is therefore a property of discipline, not of configuration, and it is worth making the mistake hard to commit:
+
+```bash
+# in a tailored clone — make the shared remote pull-only
+git remote set-url --push upstream DISABLED-pull-only-on-this-machine
+```
+
+`git fetch upstream` still works; `git push upstream` fails before it can send anything. Improvements to the generic model are then made from a clone of the shared repository, which is where they belong anyway.
