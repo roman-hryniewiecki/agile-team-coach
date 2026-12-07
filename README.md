@@ -130,6 +130,8 @@ A profile must also set its own `repo_url`, in `profiles/<organisation>/data/mod
 
 ## 5. Publishing to GitLab Pages
 
+The two publishing files, `.gitlab-ci.yml` and `ci/pages.py`, are not kept in this repository; `.gitignore` lists them. A copy hosted on GitLab keeps its own, added with `git add -f .gitlab-ci.yml ci/pages.py`. Their last version here is in commit `b09e69f`.
+
 `.gitlab-ci.yml` publishes the contents of `dist` on every push to the default branch. A build at `dist/<name>/<version>` is served at `/<name>-<version>`:
 
 ```
