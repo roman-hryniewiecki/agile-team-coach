@@ -14,11 +14,22 @@ stages:
 
 pages:
   stage: deploy
+  tags:
+    # without a tag the job waits for a runner that never comes
+    - RUNNER_TAG
+  # used when the runner is a container executor; a shell runner ignores it and
+  # uses whatever is installed on the host, which the first script step checks for
   image: python:3.12-alpine
   rules:
     # only the default branch, so a feature branch cannot replace the published site
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
+    - |
+      if ! command -v python3 >/dev/null 2>&1; then
+        echo "python3 is not on this runner."
+        echo "A shell runner ignores the image above, so python3 has to be installed on the host."
+        exit 1
+      fi
     - python3 ci/pages.py
     - echo "Published to $CI_PAGES_URL"
   artifacts:
