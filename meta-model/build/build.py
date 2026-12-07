@@ -3,11 +3,12 @@
 """Check the role meta-model data and generate every view.
 
 Usage:
-    python meta-model/build/build.py            check, generate views, export PDFs
-    python meta-model/build/build.py --no-pdf   skip the PDF export
+    python meta-model/build/build.py                  the generic model, into dist/generic
+    python meta-model/build/build.py --profile NAME   profiles/NAME laid over it, into dist/NAME
+    python meta-model/build/build.py --no-pdf         skip the PDF export
 
-The data files in meta-model/data are the only source. Everything in
-meta-model/views is generated and is overwritten on every run.
+The data files in meta-model/data are the only source, and a profile adjusts values in them
+row by row. Everything under dist is generated and is overwritten on every run.
 """
 import csv
 import html
@@ -27,7 +28,39 @@ from openpyxl.utils import get_column_letter
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-VIEWS = ROOT / "views"
+
+
+NO_PDF = "--no-pdf" in sys.argv
+
+
+def _option(flag):
+    """Read '--flag value' or '--flag=value' from the command line."""
+    for i, a in enumerate(sys.argv):
+        if a == flag:
+            if i + 1 < len(sys.argv) and not sys.argv[i + 1].startswith("-"):
+                return sys.argv[i + 1]
+            raise SystemExit(f"{flag} needs a name, for example: {flag} acme")
+        if a.startswith(flag + "="):
+            return a.split("=", 1)[1]
+    return None
+
+
+# Every build writes to dist/NAME. Without --profile the name is 'generic': the model as it
+# stands, with nothing laid over it, which is both the published model and the reference a
+# tailored build is compared against. With --profile NAME the rows in profiles/NAME are laid
+# over the data first, and the result is written to dist/NAME beside the generic one.
+GENERIC = "generic"
+PROFILE_NAME = _option("--profile") or GENERIC
+if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", PROFILE_NAME):
+    raise SystemExit(f"--profile {PROFILE_NAME}: a profile name is lower-case letters, digits and single hyphens")
+if PROFILE_NAME == GENERIC:
+    PROFILE_DIR = None
+else:
+    PROFILE_DIR = ROOT.parent / "profiles" / PROFILE_NAME
+    if not (PROFILE_DIR / "data").is_dir() and not (PROFILE_DIR / "text").is_dir():
+        raise SystemExit(f"--profile {PROFILE_NAME}: expected profiles/{PROFILE_NAME}/data or "
+                         f"profiles/{PROFILE_NAME}/text, and found neither")
+SOURCE_ROOT = ROOT.parent
 
 EMPHASIS = ("occasional", "regular", "core")
 PARTS = ("core", "supporting")
@@ -47,17 +80,105 @@ def err(msg):
     errors.append(msg)
 
 
-def read(name):
-    with open(DATA / name, newline="", encoding="utf-8-sig") as f:
+# The columns that identify a row in each data file. A profile's rows are matched to the
+# generic rows on these, and unique() below checks that its own key list agrees with this one.
+KEYS = {
+    "area_levels.csv": ["area_id", "level"],
+    "area_phases.csv": ["area_id", "phase_id"],
+    "area_reach.csv": ["area_id", "reach"],
+    "areas.csv": ["area_id"],
+    "assertions.csv": ["assert_id"],
+    "board_ladder.csv": ["step", "order"],
+    "distinction.csv": ["key"],
+    "environment.csv": ["party_id"],
+    "functions.csv": ["function_id"],
+    "index_skills.csv": ["index_id"],
+    "input_mapping.csv": ["source", "item", "part"],
+    "kinds.csv": ["kind_id"],
+    "levels.csv": ["level"],
+    "map_coverage.csv": ["element"],
+    "map_leverage.csv": ["var_id"],
+    "map_links.csv": ["from_id", "to_id"],
+    "map_loops.csv": ["path"],
+    "map_variables.csv": ["var_id"],
+    "market.csv": ["signal"],
+    "methods.csv": ["method_id"],
+    "model.csv": ["key"],
+    "phases.csv": ["phase_id"],
+    "pillar_levels.csv": ["pillar_id", "level"],
+    "pillars.csv": ["pillar_id"],
+    "reach.csv": ["reach"],
+    "relations.csv": ["rel_id"],
+    "role_attributes.csv": ["attr_id"],
+    "role_choices.csv": ["role_id", "choice"],
+    "role_functions.csv": ["role_id", "function_id"],
+    "role_outcomes.csv": ["role_id", "area_id"],
+    "role_profiles.csv": ["role_id", "area_id"],
+    "role_side.csv": ["role_id", "attr_id"],
+    "role_track.csv": ["role_id", "item"],
+    "roles.csv": ["role_id"],
+    "rules.csv": ["key"],
+    "services.csv": ["service_id"],
+    "skill_levels.csv": ["skill_id", "role_id"],
+    "skills.csv": ["skill_id"],
+    "toolkit.csv": ["tool_id"],
+}
+
+overridden = []  # one line per value a profile changed, reported at the end of the build
+redundant = []   # profile rows that have stopped differing: the generic model has caught up
+
+
+def rows_of(path, where):
+    with open(path, newline="", encoding="utf-8-sig") as f:
         rows = []
         for line_no, row in enumerate(csv.DictReader(f), start=2):
             if None in row:
-                raise SystemExit(f"{name} line {line_no}: more fields than columns. Is a comma unquoted?")
+                raise SystemExit(f"{where} line {line_no}: more fields than columns. Is a comma unquoted?")
             rows.append({k.strip(): (v or "").strip() for k, v in row.items()})
         return rows
 
 
+def read(name):
+    """The generic rows of one data file, with the active profile laid over them row by row."""
+    rows = rows_of(DATA / name, name)
+    if PROFILE_DIR is None:
+        return rows
+    over = PROFILE_DIR / "data" / name
+    if not over.exists():
+        return rows
+    where = f"profiles/{PROFILE_NAME}/data/{name}"
+    keys = KEYS.get(name)
+    if keys is None:
+        raise SystemExit(f"{where}: no key columns are defined for {name}, so it cannot be overlaid")
+    at = {tuple(r[c] for c in keys): r for r in rows}
+    for line_no, row in enumerate(rows_of(over, where), start=2):
+        missing = [c for c in keys if c not in row]
+        if missing:
+            raise SystemExit(f"{where} line {line_no}: the key column(s) {', '.join(missing)} must be present")
+        k = tuple(row[c] for c in keys)
+        base = at.get(k)
+        if base is None:
+            raise SystemExit(f"{where} line {line_no}: there is no row {' / '.join(k)} in the generic {name}. "
+                             f"A profile adjusts rows that already exist; it does not add or remove them.")
+        changed = False
+        for col, value in row.items():
+            if col in keys:
+                continue
+            if col not in base:
+                raise SystemExit(f"{where} line {line_no}: column '{col}' is not in the generic {name}")
+            if value != base[col]:
+                overridden.append(f"{name}  {' / '.join(k)}  {col}: {base[col] or '(empty)'} -> {value or '(empty)'}")
+                changed = True
+            base[col] = value
+        if not changed:
+            redundant.append(f"{where} line {line_no}: {' / '.join(k)} now says what the generic model says")
+    return rows
+
+
 def unique(rows, keys, name):
+    if list(KEYS.get(name, keys)) != list(keys):
+        raise SystemExit(f"build.py: KEYS[{name!r}] is {KEYS.get(name)}, but the uniqueness check uses "
+                         f"{list(keys)}. The two must agree, or a profile would match rows on the wrong columns.")
     seen = set()
     for r in rows:
         k = tuple(r[c] for c in keys)
@@ -82,6 +203,45 @@ def by_order(rows):
 # Load
 # ----------------------------------------------------------------------------
 model = {r["key"]: r["value"] for r in read("model.csv")}
+
+# ----------------------------------------------------------------------------
+# Version and output directory
+#
+# A build is identified by two numbers. The major is the version of the generic model, declared
+# in model.csv and counted in whole numbers. The minor is how far one organisation's tailoring
+# has moved since that generic version, declared in profiles/NAME/profile.csv. The generic build
+# is always MAJOR.0. Each build writes to dist/NAME/MAJOR.MINOR, so releases sit side by side.
+# ----------------------------------------------------------------------------
+MAJOR = model.get("version", "")
+if not MAJOR.isdigit():
+    raise SystemExit(f"model.csv: version is '{MAJOR}'; the generic model is numbered in whole numbers, such as 1")
+if PROFILE_DIR is None:
+    MINOR, ORG_NAME = "0", None
+else:
+    settings_file = PROFILE_DIR / "profile.csv"
+    if not settings_file.exists():
+        raise SystemExit(f"profiles/{PROFILE_NAME}/profile.csv is missing. It declares the organisation's name, "
+                         f"the generic version this profile was last reconciled against, and the adjustment number.")
+    settings = {r["key"]: r["value"] for r in rows_of(settings_file, f"profiles/{PROFILE_NAME}/profile.csv")}
+    ORG_NAME = settings.get("organisation", "")
+    MINOR = settings.get("adjustment", "")
+    against = settings.get("for_generic", "")
+    if not ORG_NAME:
+        raise SystemExit(f"profiles/{PROFILE_NAME}/profile.csv: no 'organisation' is named")
+    if not MINOR.isdigit():
+        raise SystemExit(f"profiles/{PROFILE_NAME}/profile.csv: adjustment is '{MINOR}'; it is a whole number")
+    if against != MAJOR:
+        raise SystemExit(
+            f"profiles/{PROFILE_NAME}/profile.csv says it was written against generic version {against or '(nothing)'}, "
+            f"and the generic model is now version {MAJOR}. Read what changed, decide what the profile still needs, "
+            f"then set for_generic to {MAJOR} and adjustment back to 0.")
+
+BUILD_VERSION = f"{MAJOR}.{MINOR}"
+REPO = SOURCE_ROOT / "dist" / PROFILE_NAME / BUILD_VERSION
+VIEWS = REPO / "views"
+VIEWS.mkdir(parents=True, exist_ok=True)
+DIST_REL = f"dist/{PROFILE_NAME}/{BUILD_VERSION}"   # where this build writes, as a path from the repository root
+UP_TO_ROOT = "../" * (DIST_REL.count("/") + 1)  # and the way back out of it, for links in the documents
 kinds = by_order(read("kinds.csv"))
 relations = by_order(read("relations.csv"))
 input_map = read("input_mapping.csv")
@@ -974,7 +1134,8 @@ if errors:
     sys.exit(1)
 
 VIEWS.mkdir(exist_ok=True)
-VERSION = f"Version {model.get('version', '?')} ({model.get('status', '')}), {model.get('date', '')}"
+VERSION = (f"Version {BUILD_VERSION}" + (f" for {ORG_NAME}" if ORG_NAME else "")
+           + f" ({model.get('status', '')}), {model.get('date', '')}")
 GENERATED = "Generated by `meta-model/build/build.py` from the data files. Do not edit by hand."
 
 
@@ -1788,10 +1949,9 @@ svg { width: 100%; height: auto; display: block; font-family: "Segoe UI", system
 
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
-# View 8: the one-page role comparison, written to the top of the repository
+# View 8: the one-page role comparison, written to the top of dist/NAME
 # ----------------------------------------------------------------------------
 ONE_PAGER = "Agile Team Coach - one-page role comparison"
-REPO = ROOT.parent
 EMPH_SHADE = {"core": "1", "regular": ".6", "occasional": ".3"}
 
 
@@ -1894,18 +2054,41 @@ def build_one_pager():
         if before and after:
             sub_text += f" The {ROLE[focus]['name']} is the new role between the {ROLE[before]['name']} and the {ROLE[after]['name']}."
     title = f"{ROLE[focus]['name']}: role comparison" if focus else "Role comparison"
-    out = page(title, sub_text, legend, "".join(h), "Detail in meta-model/views", 0.74, css)
+    out = page(title, sub_text, legend, "".join(h), "Detail in views", 0.74, css)
     (REPO / f"{ONE_PAGER}.html").write_text(out, encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------
-# View 9: the two role documents, written to the top of the repository.
+# View 9: the two role documents, written to the top of dist/NAME.
 # The prose is in meta-model/text; markers of the form {{name:argument}} are filled from the model.
 # ----------------------------------------------------------------------------
 TEXT = ROOT / "text"
 DOCS = (("positioning-overview", "Agile Team Coach - positioning overview"),
         ("role-definition", "Agile Team Coach - role definition and skills"))
 REPO_URL = model.get("repo_url", "").rstrip("/")
+VIEWS_PREFIX = "meta-model/views/"
+
+
+def repo_path(url):
+    """A link as the text writes it, rewritten to where the build actually puts that file.
+
+    The prose links to things as they sit in the repository: 'meta-model/views/Meta-model.md',
+    'index/Skills index.md', a sibling role document. Generated files now live in dist/NAME, so
+    the first two kinds resolve differently; source files are untouched.
+    """
+    path, hash_, anchor = url.partition("#")
+    siblings = {f"{name}{ext}" for name in [n for _, n in DOCS] + [ONE_PAGER] for ext in (".md", ".pdf", ".html")}
+    if path.replace("%20", " ") in siblings:
+        return f"{DIST_REL}/{path}{hash_}{anchor}"
+    if path.startswith(VIEWS_PREFIX):
+        return f"{DIST_REL}/views/{path[len(VIEWS_PREFIX):]}{hash_}{anchor}"
+    return url
+
+
+def doc_path(url):
+    """The same link, relative to the document that carries it, inside dist/NAME."""
+    target = repo_path(url)
+    return target[len(DIST_REL) + 1:] if target.startswith(DIST_REL + "/") else UP_TO_ROOT + target
 MARKER = re.compile(r"\{\{([^{}]+)\}\}")
 NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
                 "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
@@ -1987,7 +2170,7 @@ def compared(kind, rid):
 
 
 INLINE = {
-    "version": lambda: model.get("version", "?"),
+    "version": lambda: BUILD_VERSION,
     "date": long_date,
     "role": lambda rid: ROLE[rid]["name"],
     "reach": lambda rid: REACH[role_reach(rid)]["label"].lower(),
@@ -2222,6 +2405,10 @@ def slug(heading):
 def render_text(key):
     """Fill the markers of one text file. Problems are collected in doc_errors."""
     source = TEXT / f"{key}.md"
+    if PROFILE_DIR is not None and (PROFILE_DIR / "text" / f"{key}.md").exists():
+        # prose is replaced whole, not merged: a profile either keeps the generic wording or writes its own
+        source = PROFILE_DIR / "text" / f"{key}.md"
+        overridden.append(f"text/{key}.md  replaced by profiles/{PROFILE_NAME}/text/{key}.md")
     if not source.exists():
         doc_errors.append(f"text/{key}.md is missing")
         return ""
@@ -2236,25 +2423,35 @@ def render_text(key):
             doc_errors.append(f"text/{key}.md: the marker {match.group(0)} cannot be filled ({type(exc).__name__}: {exc})")
             return match.group(0)
 
-    note = (f"Model version {model.get('version', '?')}, {long_date()}. This file is generated by `meta-model/build/build.py` "
+    note = (f"Model version {BUILD_VERSION}" + (f" for {ORG_NAME}" if ORG_NAME else "")
+            + f", {long_date()}. This file is generated by `meta-model/build/build.py` "
             f"from `meta-model/text/{key}.md` and the model data. Do not edit it by hand.")
     return MARKER.sub(fill, source.read_text(encoding="utf-8").replace("{{generated}}", note))
 
 
-def check_links(key, text):
+def check_links(key, text, generated=False):
+    """Check the links of one document.
+
+    A document links both to source files, which exist before the build, and to files this build
+    is about to generate. The source links are checked first, so that a typo stops the build
+    before anything is written; the generated ones are checked again at the end, once they exist.
+    """
     anchors = {slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.*)$", text, flags=re.M)}
-    own = {f"{name}.md" for _, name in DOCS} | {f"{name}.pdf" for _, name in DOCS}
     for m in re.finditer(r"\[[^\]]*\]\(([^)\s]+)\)", text):
         url = m.group(1)
         if re.match(r"^[a-z]+:", url):
             continue
         path, _, anchor = url.partition("#")
         if not path:
-            if anchor not in anchors:
+            if not generated and anchor not in anchors:
                 doc_errors.append(f"text/{key}.md: the link #{anchor} matches no heading in the document")
             continue
-        target = path.replace("%20", " ")
-        if target not in own and not (REPO / target).exists():
+        target = repo_path(path)
+        if target.startswith(DIST_REL + "/") != generated:
+            continue
+        if generated and NO_PDF and target.endswith(".pdf"):
+            continue    # this run was asked not to make the PDFs, so their absence is not a fault
+        if not (SOURCE_ROOT / target.replace("%20", " ")).exists():
             doc_errors.append(f"text/{key}.md: the link {url} leads to a file that does not exist")
 
 
@@ -2270,7 +2467,7 @@ def inline_html(text):
     def link(match):
         label, url = match.group(1), match.group(2)
         if not re.match(r"^[a-z]+:", url) and not url.startswith("#") and REPO_URL:
-            url = f"{REPO_URL}/{url}"
+            url = f"{REPO_URL}/{repo_path(url)}"
         return f'<a href="{url}">{label}</a>'
 
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
@@ -2370,9 +2567,19 @@ def render_role_docs():
     return {key: render_text(key) for key, _ in DOCS}
 
 
+def localise(text):
+    """Point the links of a markdown document at the files as seen from dist/NAME."""
+    def one(m):
+        url = m.group(2)
+        if re.match(r"^[a-z]+:", url) or url.startswith("#"):
+            return m.group(0)
+        return f"[{m.group(1)}]({doc_path(url)})"
+    return re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", one, text)
+
+
 def build_role_docs(texts):
     for key, name in DOCS:
-        (REPO / f"{name}.md").write_text(texts[key], encoding="utf-8")
+        (REPO / f"{name}.md").write_text(localise(texts[key]), encoding="utf-8")
         title = re.search(r"^#\s+(.*)$", texts[key], flags=re.M)
         body = f'<div class="doc">{md_to_html(texts[key])}</div>'
         page_html = (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
@@ -2453,9 +2660,29 @@ marks = defaultdict(int)
 for lp in loops:
     marks[lp["mark"]] += 1
 print(f"Loops: {len(loops)} (" + ", ".join(f"{marks[m]} {m.lower()}" for m in MARK_RANK if marks[m]) + ").")
-print("Views written to", VIEWS)
-if "--no-pdf" not in sys.argv:
+if PROFILE_DIR is None:
+    print(f"Version {BUILD_VERSION}: the generic model, nothing laid over it.")
+else:
+    print(f"Version {BUILD_VERSION}: {ORG_NAME}, adjustment {MINOR} to generic version {MAJOR}.")
+    print(f"{len(overridden)} value(s) changed:")
+    for o in overridden:
+        print("  -", o)
+    if redundant:
+        print(f"{len(redundant)} profile row(s) no longer adjust anything and can be deleted:")
+        for r in redundant:
+            print("  -", r)
+print("Written to", REPO)
+if not NO_PDF:
     for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages",
                                 ("one-page role comparison", REPO / f"{ONE_PAGER}.html", REPO / f"{ONE_PAGER}.pdf")]
                                + [(key, VIEWS / f"{key}.html", REPO / f"{name}.pdf") for key, name in DOCS]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))
+
+# the links to generated files can only be checked once the build has written them, PDFs included
+for _key, _text in ROLE_DOC_TEXT.items():
+    check_links(_key, _text, generated=True)
+if doc_errors:
+    print(f"FAILED: {len(doc_errors)} broken link(s) to generated files")
+    for e in doc_errors:
+        print("  -", e)
+    sys.exit(1)

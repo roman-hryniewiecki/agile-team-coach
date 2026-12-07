@@ -141,7 +141,7 @@ The following {{w:new_skills:ATC}} skills do not exist for a Scrum Master at all
 
 {{table:new_skills:ATC}}
 
-The level of every skill for every role is in the [role meta-model](meta-model/views/Meta-model.md), section 7, and in the spreadsheet `meta-model/views/meta-model.xlsx`.
+The level of every skill for every role is in the [role meta-model](meta-model/views/Meta-model.md), section 7, and in the spreadsheet [meta-model.xlsx](meta-model/views/meta-model.xlsx).
 
 ### Skills that stay with the Agile Coach
 
