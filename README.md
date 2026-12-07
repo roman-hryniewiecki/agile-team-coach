@@ -125,3 +125,21 @@ git remote set-url --push upstream DISABLED-pull-only-on-this-machine
 ```
 
 `git fetch upstream` still works; `git push upstream` fails before it can send anything. Improvements to the generic model are then made from a clone of the shared repository, which is where they belong anyway.
+
+A profile must also set its own `repo_url`, in `profiles/<organisation>/data/model.csv`. The links in a generated HTML page are absolute, built on that value; left at the generic one, every link in a tailored document would point into the public repository, at paths that exist only in the private one, with the profile's name in each of those public URLs. The build refuses to run a profile that has not changed it.
+
+## 5. Publishing to GitLab Pages
+
+`.gitlab-ci.yml` publishes the contents of `dist` on every push to the default branch. A build at `dist/<name>/<version>` is served at `/<name>-<version>`:
+
+```
+<pages url>/                 an index of every profile and every version
+<pages url>/generic-1.0/     the generic model, version 1
+<pages url>/acme-1.3/        Acme Cloud Engineering, adjustment 3 to generic 1
+```
+
+Each address is permanent. A new version is published alongside the old one rather than over it, so a document that was circulated stays where it was found — which matters when the thing being published is a role definition someone may have been hired or graded against. `ci/pages.py` does the layout: it copies each build, writes a landing page listing the documents that build actually contains, and writes the index at the root. Run it locally with `python3 ci/pages.py` to see exactly what would be served, in `public/`.
+
+The job copies the committed `dist`; it does not run the build. What is published is therefore what was reviewed and merged, and the pipeline needs neither the Python dependencies nor a browser.
+
+**Pages has one access setting for the whole site.** Everything published shares it, so it has to match the most restricted profile present — one tailored profile makes the entire site as confidential as that profile. It is set under *Deploy → Pages* in the project settings, and it is worth confirming before the first tailored profile is merged rather than after.

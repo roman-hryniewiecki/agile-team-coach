@@ -235,6 +235,13 @@ else:
             f"profiles/{PROFILE_NAME}/profile.csv says it was written against generic version {against or '(nothing)'}, "
             f"and the generic model is now version {MAJOR}. Read what changed, decide what the profile still needs, "
             f"then set for_generic to {MAJOR} and adjustment back to 0.")
+    # Links in the generated HTML are made absolute against repo_url. Left at the generic value, a
+    # tailored document would point every link at the public repository, at paths that exist only
+    # in the private one, and would carry this profile's name in each of those public URLs.
+    if model.get("repo_url") == {r["key"]: r["value"] for r in rows_of(DATA / "model.csv", "model.csv")}.get("repo_url"):
+        raise SystemExit(f"profiles/{PROFILE_NAME}/data/model.csv must set repo_url to the repository this profile "
+                         f"is published from. It still has the generic one, so every link in the tailored documents "
+                         f"would point at the public repository and name this profile in the URL.")
 
 BUILD_VERSION = f"{MAJOR}.{MINOR}"
 REPO = SOURCE_ROOT / "dist" / PROFILE_NAME / BUILD_VERSION

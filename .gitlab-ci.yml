@@ -1,0 +1,26 @@
+# Publish every built profile to GitLab Pages.
+#
+# dist/NAME/VERSION is published at /NAME-VERSION, so each profile and each version of it keeps
+# its own address and a new build never replaces an old one. The documents in dist are committed
+# and are the deliverable, so this job copies them rather than rebuilding: what is published is
+# exactly what was reviewed and merged.
+#
+# Pages serves whatever this job puts in public/. Anyone who can reach the Pages site can read
+# every profile published here, so the site's visibility must match the most restricted profile
+# on it. See Deploy > Pages in the project settings.
+
+stages:
+  - deploy
+
+pages:
+  stage: deploy
+  image: python:3.12-alpine
+  rules:
+    # only the default branch, so a feature branch cannot replace the published site
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - python3 ci/pages.py
+    - echo "Published to $CI_PAGES_URL"
+  artifacts:
+    paths:
+      - public
