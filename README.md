@@ -132,7 +132,26 @@ A profile must also set its own `repo_url`, in `profiles/<organisation>/data/mod
 
 The two publishing files, `.gitlab-ci.yml` and `ci/pages.py`, are deliberately **not** tracked here; `.gitignore` lists them. They do nothing in a repository hosted on GitHub, and the pipeline names a runner that belongs to one organisation, which is the kind of detail the containment rule above keeps out of the shared model. Their last tracked version is in commit `1bac00d`, which is where to recover them from.
 
-GitLab runs a pipeline only from a committed `.gitlab-ci.yml`, so a GitLab-hosted copy that wants Pages has to commit these two files on a branch of its own and publish from that branch, leaving the branch shared with GitHub without them.
+GitLab runs a pipeline only from a committed `.gitlab-ci.yml`, so untracking the file everywhere would mean nothing ever publishes. A GitLab-hosted copy therefore keeps a branch of its own:
+
+| Branch | Carries | Pushed to |
+|---|---|---|
+| `main` | the model, the build, `dist` | both repositories |
+| `gitlab` | `main`, plus the two publishing files | the private repository only |
+
+`gitlab` is `main` with one commit on top that force-adds the two files past `.gitignore`. The pipeline runs on that branch by name rather than on whichever branch is the default, so the publishing arrangement does not depend on a project setting. Syncing it after work lands on `main` is:
+
+```bash
+git checkout gitlab && git merge main && git push origin gitlab && git checkout main
+```
+
+The one commit sits on top of each merge and the two files never enter `main`, so they cannot reach the public repository even by accident. Setting
+
+```bash
+git config remote.<public>.push refs/heads/main:refs/heads/main
+```
+
+makes that structural rather than careful: a push to the public remote can only ever carry `main`, whatever branch is checked out.
 
 `.gitlab-ci.yml` publishes the contents of `dist` on every push to the default branch. A build at `dist/<name>/<version>` is served at `/<name>-<version>`:
 
