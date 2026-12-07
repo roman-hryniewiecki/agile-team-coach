@@ -1805,7 +1805,7 @@ def build_ladder():
              f'<dt>Reached by</dt><dd>Leadership, a domain, an organisation, science or technology. Not by coaching alone</dd></dl></div>')
     h.append("</div>")
     out = page("The ladder as steps", "Each role is the role before it plus a step. A step is made in two moves: acquire the skills, then show them at the larger reach.",
-               legend, "".join(h), f"So far: {BUILT}", 0.78, css)
+               legend, "".join(h), f"So far: {BUILT}", 0.74, css)  # 0.74 also fits with Arial or Liberation Sans
     (VIEWS / "role-ladder.html").write_text(out, encoding="utf-8")
 
 
@@ -2596,6 +2596,9 @@ BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             "/usr/bin/chromium", "/usr/bin/google-chrome"]
 
 
+ONE_PAGE_VIEWS = ("role-space-map", "role-ladder", "system-map", "one-page role comparison")
+
+
 def export_pdfs(names):
     browser = next((b for b in BROWSERS if Path(b).exists()), None)
     if not browser:
@@ -2677,6 +2680,9 @@ if not NO_PDF:
                                 ("one-page role comparison", REPO / f"{ONE_PAGER}.html", REPO / f"{ONE_PAGER}.pdf")]
                                + [(key, VIEWS / f"{key}.html", REPO / f"{name}.pdf") for key, name in DOCS]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))
+        if name in ONE_PAGE_VIEWS and n and n > 1:
+            print(f"  WARNING: {name}.pdf is made to fit one page and has {n}. The fonts on this machine are wider "
+                  f"than the layout allows for; lower the scale of that view in build.py.")
 
 # the links to generated files can only be checked once the build has written them, PDFs included
 for _key, _text in ROLE_DOC_TEXT.items():

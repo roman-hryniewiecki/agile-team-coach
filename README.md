@@ -21,12 +21,14 @@ The line is physical: **nothing under `dist/` is written by hand, and nothing ou
 ## 2. Running the build
 
 ```bash
-python3 meta-model/build/build.py                     # the generic model, into dist/generic/1.0
-python3 meta-model/build/build.py --profile acme      # with profiles/acme laid over it, into dist/acme/1.3
-python3 meta-model/build/build.py --no-pdf            # skip the PDF export (much faster)
+python meta-model/build/build.py                     # the generic model, into dist/generic/1.0
+python meta-model/build/build.py --profile acme      # with profiles/acme laid over it, into dist/acme/1.3
+python meta-model/build/build.py --no-pdf            # skip the PDF export (much faster)
 ```
 
-It needs Python 3, `networkx` and `openpyxl`, and a headless Chrome or Chromium on the path for the PDFs. The script validates the data first and stops on the first error, so a failed build means the model is inconsistent, not that the generator broke.
+On Linux and macOS the command is usually `python3`. The build needs Python 3 with `networkx` and `openpyxl`. For the PDFs it needs Edge or Chrome on Windows, or Chromium or Chrome on Linux; it looks for them in their usual install locations. On a machine with no such browser, run the build with `--no-pdf`.
+
+The pages are set in Segoe UI where that font is installed and in the system's own sans-serif elsewhere, so the same build can break lines differently on two machines. The build prints a warning when a view made for one page runs onto a second. The script validates the data first and stops on the first error, so a failed build means the model is inconsistent, not that the generator broke.
 
 The normal change is a loop: edit the data or the text, run the build, read the result, commit the inputs and the regenerated outputs together in one commit. Committing a data change without its rebuilt documents leaves the repository self-contradictory.
 
@@ -107,7 +109,7 @@ In a tailored clone, syncing is:
 
 ```bash
 git fetch upstream && git merge upstream/main
-python3 meta-model/build/build.py --profile <organisation>
+python meta-model/build/build.py --profile <organisation>
 git add profiles dist && git commit && git push    # push goes to origin, the tailored repository
 ```
 

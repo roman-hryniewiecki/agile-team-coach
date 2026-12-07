@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.5 of the method, 4 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 adds the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/1.0/views/Meta-model.md](../dist/generic/1.0/views/Meta-model.md).
+Version 0.6 of the method, 7 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 added the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). Version 0.6 adds profiles, which adjust the model for one organisation, and the two-part version of a build (section 13.1). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/1.0/views/Meta-model.md](../dist/generic/1.0/views/Meta-model.md).
 
 ## 1. What this is
 
@@ -430,6 +430,29 @@ The build stops with an error if any of these fails:
 23. Every toolkit item belongs to one area, and a role's surroundings name at least one client and exactly one sponsor.
 24. Every marker in the text of the role documents can be filled from the model, and every link in them leads to a file or a heading that exists.
 
+### 13.1 Profiles and versions
+
+The model in `meta-model/data` is generic: it describes the four roles as the industry defines them. An organisation that uses the model adjusts it through a profile in `profiles/NAME`. `README.md` says how to work with a profile. The rules of the method are these.
+
+| Rule | Why |
+|---|---|
+| A profile holds only the rows that differ, matched to the generic rows on their ID columns | A row the profile does not name keeps following the generic model, also when that model is corrected later |
+| A profile changes values in rows that exist. It cannot add a row or remove one | The shape of the model is the same everywhere, so a tailored role can be compared with the generic one line by line |
+| Every check in the list above runs on the model with the profile laid over it | A tailoring that breaks the ladder fails the build |
+| A text file in a profile replaces the generic text file whole | Sentences cannot be merged row by row |
+| Everything specific to an organisation stays in its profile and in its output folder | The generic model stays reusable and can be published |
+
+A build has a version of two whole numbers.
+
+| Number | What it counts | Where it is set |
+|---|---|---|
+| First | The version of the generic model | `version` in `model.csv` |
+| Second | How often the profile has been adjusted since that generic version. It is 0 for the generic model | `adjustment` in `profiles/NAME/profile.csv` |
+
+A profile names the generic version it was written against. Once the generic model has moved to a new version, the build refuses the profile until it has been reviewed against that version and its adjustment number set back to 0. Each build is written to `dist/NAME/<version>`, so the generic and the tailored documents have the same layout and can be compared.
+
+The version of the method, at the top of this document, is counted separately from the version of the model.
+
 ## 14. Basis tags and changes
 
 Every statement, level and link carries one basis tag.
@@ -442,7 +465,7 @@ Every statement, level and link carries one basis tag.
 | derived | Carried over from the Skills index |
 | proposed | Proposed in this project and not yet confirmed |
 
-To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build. The build also writes three documents to the top of the repository. The role they highlight is set by `focus_role` in `model.csv`.
+To change the model, edit the data files and run the build. The spreadsheet and the other views are generated and are overwritten on every build. The build also writes three documents to the top of its output folder, `dist/generic/<version>`. The role they highlight is set by `focus_role` in `model.csv`.
 
 | Document | How it is made |
 |---|---|
