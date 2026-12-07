@@ -145,10 +145,12 @@ A bare `/<name>-<version>/` opens the build's own `index.html`, which is the one
 | Tab | File |
 |---|---|
 | One-page comparison | `index.html` |
-| Positioning overview | `positioning-overview.html` |
 | Role definition and skills | `role-definition.html` |
+| Positioning overview | `positioning-overview.html` |
 
-The bar is navigation rather than content, so it is hidden when the page is printed and does not appear in the PDFs. Each document exists as HTML for reading in a browser and as PDF for circulating; the two role documents are also written as markdown for reading in the repository. All of them are rendered from one text and the PDF is printed from the HTML, so the three cannot disagree. The one-page comparison is a visual layout and has no markdown form.
+On screen the two prose documents are laid out for a wide display: the sections run down the left in a list that sticks as you scroll and marks the one you are reading, the prose is held to a readable measure, and tables take the rest of the width, which is where the A4 column cramped them most. The section list is built from the headings, and marking the current one is the only JavaScript in the documents — without it the list still works, it simply does not follow.
+
+The printed page is a different medium and is set for A4, so every screen rule sits inside `@media screen` and the PDFs are unaffected by anything above. The bar is navigation rather than content, so it too is hidden when the page is printed and does not appear in the PDFs. Each document exists as HTML for reading in a browser and as PDF for circulating; the two role documents are also written as markdown for reading in the repository. All of them are rendered from one text and the PDF is printed from the HTML, so the three cannot disagree. The one-page comparison is a visual layout and has no markdown form.
 
 Links inside a published document are relative, so a build is self-contained: it can be served from anywhere, or opened straight off disk, without a repository behind it. Only links to files that live in the repository and not in the build — the research report, the two indexes — are absolute, and those are built on the profile's `repo_url`.
 

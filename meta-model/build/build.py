@@ -2611,18 +2611,76 @@ def localise(text):
 # the first of them as index.html, and each carries the same bar so a reader can move between
 # them. The bar is navigation, not content, so it is left out of the printed PDF.
 TABS = (("index.html", "One-page comparison"),
-        ("positioning-overview.html", "Positioning overview"),
-        ("role-definition.html", "Role definition and skills"))
+        ("role-definition.html", "Role definition and skills"),
+        ("positioning-overview.html", "Positioning overview"))
 
 TAB_CSS = """
 .tabs{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:0 0 1.75rem;
 padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 .tabs .ver{margin-left:auto;color:#8a8a8a;font-size:.82em}
+@media screen{.tabs{max-width:94rem;margin-left:auto;margin-right:auto;padding-left:2rem;padding-right:2rem}}
 .tabs a{color:#0b4f9e;text-decoration:none;padding:.15rem 0;border-bottom:2px solid transparent}
 .tabs a:hover{border-bottom-color:#b9c9dd}
 .tabs a[aria-current=page]{color:#1a1a1a;font-weight:600;border-bottom-color:#1a1a1a}
 @media print{.tabs{display:none}}
 """
+
+
+# Screen layout for the two prose documents. The printed page is set for A4 and is right as it
+# is, so every rule here is inside @media screen and the PDFs are not affected: a wide reading
+# layout with the sections down the left, prose held to a readable measure, and tables given the
+# rest of the width, which is where the A4 column hurts most.
+READER_CSS = """
+@media screen{
+  body{background:#f4f4f1}
+  .shell{display:flex;gap:2rem;align-items:flex-start;max-width:94rem;margin:0 auto;padding:0 2rem 4rem}
+  .toc{position:sticky;top:0;flex:0 0 15rem;max-height:100vh;overflow-y:auto;padding:1.6rem .5rem 2rem 0}
+  .toc h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;font-weight:600;
+    margin:0 0 .7rem;padding:0;border:0}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc li{margin:0}
+  .toc a{display:block;padding:.32rem .7rem;color:#48525f;border-left:2px solid #e0e0db;line-height:1.3;font-size:.82rem}
+  .toc a:hover{background:#e9e9e4;color:#15181c}
+  .toc a.here{color:#15181c;font-weight:600;border-left-color:#15181c;background:#e9e9e4}
+  .doc{max-width:none;width:100%;min-width:0;margin:0;padding:2.6rem 3rem 3.5rem;
+    background:#fff;border:1px solid #e4e4de;border-radius:5px}
+  .doc>p,.doc>ul,.doc>ol{max-width:46rem}
+  .doc table{font-size:9.2pt}
+  .doc table.wide{font-size:8.6pt}
+}
+@media print{.toc{display:none}.shell{display:block;max-width:none;margin:0;padding:0}}
+"""
+
+# Marks the section being read. Without it the list still works; it simply does not follow.
+READER_JS = """
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length||!window.IntersectionObserver)return;
+  var by={},order=[],seen={};
+  links.forEach(function(a){
+    var id=decodeURIComponent(a.getAttribute('href').slice(1));
+    by[id]=a;order.push(id);
+  });
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){seen[e.target.id]=e.isIntersecting;});
+    var here=order.filter(function(id){return seen[id];})[0];
+    if(!here)return;
+    links.forEach(function(a){a.classList.remove('here');});
+    by[here].classList.add('here');
+  },{rootMargin:'0px 0px -75% 0px'});
+  order.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)obs.observe(el);
+  });
+})();
+"""
+
+
+def contents(text):
+    """The section list of a document, from its second-level headings."""
+    items = "".join(f'<li><a href="#{slug(m.group(1))}">{inline_html(m.group(1))}</a></li>'
+                    for m in re.finditer(r"^##\s+(.*)$", text, flags=re.M))
+    return f'<nav class="toc"><h2>Contents</h2><ol>{items}</ol></nav>' if items else ""
 
 
 def tab_bar(current):
@@ -2640,11 +2698,13 @@ def build_role_docs(texts):
     for key, name in DOCS:
         (REPO / f"{name}.md").write_text(localise(texts[key]), encoding="utf-8")
         title = re.search(r"^#\s+(.*)$", texts[key], flags=re.M)
-        body = f'<div class="doc">{tab_bar(f"{key}.html")}{md_to_html(texts[key])}</div>'
+        body = (f'{tab_bar(f"{key}.html")}<div class="shell">{contents(texts[key])}'
+                f'<div class="doc">{md_to_html(texts[key])}</div></div>')
         page_html = (f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
                      f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                      f"<title>{E(title.group(1) if title else name)}</title>"
-                     f"<style>{DOC_CSS}{TAB_CSS}</style></head><body>{body}</body></html>\n")
+                     f"<style>{DOC_CSS}{TAB_CSS}{READER_CSS}</style></head><body>{body}"
+                     f"<script>{READER_JS}</script></body></html>\n")
         (REPO / f"{key}.html").write_text(page_html, encoding="utf-8")
 
 
