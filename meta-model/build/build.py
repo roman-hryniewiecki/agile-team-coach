@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -96,6 +97,8 @@ KEYS = {
     "functions.csv": ["function_id"],
     "index_skills.csv": ["index_id"],
     "input_mapping.csv": ["source", "item", "part"],
+    "job_levels.csv": ["track_id", "level"],
+    "job_tracks.csv": ["track_id"],
     "kinds.csv": ["kind_id"],
     "levels.csv": ["level"],
     "map_coverage.csv": ["element"],
@@ -114,6 +117,7 @@ KEYS = {
     "role_attributes.csv": ["attr_id"],
     "role_choices.csv": ["role_id", "choice"],
     "role_functions.csv": ["role_id", "function_id"],
+    "role_job_levels.csv": ["role_id"],
     "role_outcomes.csv": ["role_id", "area_id"],
     "role_profiles.csv": ["role_id", "area_id"],
     "role_side.csv": ["role_id", "attr_id"],
@@ -291,6 +295,9 @@ role_functions = read("role_functions.csv")
 services = by_order(read("services.csv"))
 toolkit = by_order(read("toolkit.csv"))
 environment = by_order(read("environment.csv"))
+job_tracks = by_order(read("job_tracks.csv"))
+job_levels = read("job_levels.csv")
+role_job_levels = read("role_job_levels.csv")
 
 KIND ={r["kind_id"]: r for r in kinds}
 KIND_NAMES = [r["name"] for r in kinds]
@@ -920,7 +927,7 @@ def track_short(rid):
     parts = [TRACK[(rid, item)]["statement"] for item, _ in TRACK_ITEMS
              if (rid, item) in TRACK and TRACK[(rid, item)]["amount"] not in ("", "0")]
     if not any(TRACK.get((rid, item), {}).get("amount") not in ("", "0") for item in TRACK_COUNTED):
-        return "None required: the entry role of the ladder."
+        return "None required."
     return " ".join(parts)
 
 
@@ -1108,6 +1115,138 @@ for rid in sorted({e["role_id"] for e in environment if e["role_id"] in ROLE}):
         err(f"environment.csv: {rid} has no client")
 
 # ----------------------------------------------------------------------------
+# Job levels: where the roles sit in a job architecture.
+# Depth of skill describes a person; a job level describes a job. The two are kept apart, and
+# nothing here is derived from the skill levels or the other way round.
+# ----------------------------------------------------------------------------
+YES_NO = ("yes", "no")
+ACCOUNTABILITY = ("advisory", "accountable")
+JOB_TRACK = {t["track_id"]: t for t in job_tracks}
+unique(job_tracks, ("track_id",), "job_tracks.csv")
+unique(job_levels, ("track_id", "level"), "job_levels.csv")
+unique(role_job_levels, ("role_id",), "role_job_levels.csv")
+for t in job_tracks:
+    for field in ("individual_contributor", "holds_the_ladder"):
+        if t[field] not in YES_NO:
+            err(f"job_tracks.csv: {t['track_id']} must say yes or no for {field}")
+    if not t["name"] or not t["definition"]:
+        err(f"job_tracks.csv: {t['track_id']} needs a name and a definition")
+    if t["basis"] not in BASES:
+        err(f"job_tracks.csv: {t['track_id']} has unknown basis '{t['basis']}'")
+LADDER_TRACKS = [t["track_id"] for t in job_tracks if t["holds_the_ladder"] == "yes"]
+if len(LADDER_TRACKS) != 1:
+    err(f"job_tracks.csv: exactly one track holds the ladder, and {len(LADDER_TRACKS)} say they do")
+LADDER_TRACK = LADDER_TRACKS[0] if LADDER_TRACKS else ""
+JOB_LEVEL = {}
+for l in job_levels:
+    where = f"job_levels.csv {l['track_id']} {l['level']}"
+    if l["track_id"] not in JOB_TRACK:
+        err(f"{where}: unknown track")
+    for field in ("name", "scope", "complexity", "impact"):
+        if not l[field]:
+            err(f"{where}: no {field}")
+    if l["career_level"] not in YES_NO:
+        err(f"{where}: career_level must be yes or no")
+    if l["basis"] not in BASES:
+        err(f"{where}: unknown basis '{l['basis']}'")
+    l["years"] = num(l["experience_from_years"], f"{where} experience_from_years")
+    JOB_LEVEL[(l["track_id"], int(num(l["level"], where)))] = l
+for tid in JOB_TRACK:
+    have = sorted(n for (t, n) in JOB_LEVEL if t == tid)
+    if have and have != list(range(1, len(have) + 1)):
+        err(f"job_levels.csv: the levels of {tid} must run from 1 without a gap, and are {have}")
+    for below, n in zip(have, have[1:]):
+        if JOB_LEVEL[(tid, n)]["years"] < JOB_LEVEL[(tid, below)]["years"]:
+            err(f"job_levels.csv: {tid} {n} asks for less experience than the level below it")
+if LADDER_TRACK:
+    careers = [n for (t, n), l in JOB_LEVEL.items() if t == LADDER_TRACK and l["career_level"] == "yes"]
+    if len(careers) != 1:
+        err(f"job_levels.csv: the track {LADDER_TRACK} needs exactly one career level, and has {len(careers)}")
+ROLE_JOB = {r["role_id"]: r for r in role_job_levels}
+JOB_RANGE = {}
+for r in role_job_levels:
+    where = f"role_job_levels.csv {r['role_id']}"
+    if r["role_id"] not in ROLE:
+        err(f"{where}: unknown role")
+    if r["track_id"] != LADDER_TRACK:
+        err(f"{where}: is on the track '{r['track_id']}', and the ladder is held by '{LADDER_TRACK}'")
+    if r["accountability"] not in ACCOUNTABILITY:
+        err(f"{where}: accountability must be one of {', '.join(ACCOUNTABILITY)}")
+    if r["basis"] not in BASES:
+        err(f"{where}: unknown basis '{r['basis']}'")
+    low, typical, high = (int(num(r[f], f"{where} {f}")) for f in ("min_level", "typical_level", "max_level"))
+    for n in (low, typical, high):
+        if (r["track_id"], n) not in JOB_LEVEL:
+            err(f"{where}: level {n} is not defined for the track {r['track_id']}")
+    if not low <= typical <= high:
+        err(f"{where}: the typical level {typical} lies outside its range {low} to {high}")
+    JOB_RANGE[r["role_id"]] = (low, typical, high)
+for field, i in (("min_level", 0), ("typical_level", 1), ("max_level", 2)):
+    before = None
+    for rid in ROLE_IDS:
+        if rid not in JOB_RANGE:
+            if i == 0:
+                err(f"role_job_levels.csv: the role {rid} has no job level")
+            continue
+        if before is not None and JOB_RANGE[rid][i] < before:
+            err(f"role_job_levels.csv: {field} falls from {before} to {JOB_RANGE[rid][i]} at role {rid}")
+        before = JOB_RANGE[rid][i]
+
+
+def job_level_text(rid):
+    """A role's job level in words. Professional levels are written out: 'P2' already means a pillar level."""
+    low, typical, high = JOB_RANGE[rid]
+    track = JOB_TRACK[ROLE_JOB[rid]["track_id"]]["name"].lower()
+    return f"{track.capitalize()} level {typical}" + (f" (seen from {low} to {high})" if low != high else "")
+
+
+def yes_no(value):
+    return "Yes" if value == "yes" else "No"
+
+
+def source_once(header, rows):
+    """A table for the model document. A source that every row shares is said once, under the table."""
+    sources = {r[-1] for r in rows}
+    if header[-1] != "Source" or len(sources) != 1:
+        return md_table(header, rows) + "\n"
+    return md_table(header[:-1], [r[:-1] for r in rows]) + "\n\nSource: " + sources.pop() + "\n"
+
+
+def job_track_rows():
+    return [[t["name"], yes_no(t["individual_contributor"]), yes_no(t["holds_the_ladder"]), t["definition"], t["basis"], t["source"]]
+            for t in job_tracks]
+
+
+def job_level_rows():
+    """The levels of every track that has any, in track order and then by level."""
+    rows = []
+    for t in job_tracks:
+        for (tid, n), l in sorted(JOB_LEVEL.items()):
+            if tid == t["track_id"]:
+                rows.append([t["name"], n, l["name"], l["scope"], l["complexity"], l["impact"], l["years"], yes_no(l["career_level"])]
+                            + ([l["comparable_management"]] if PAIRED_WITH_MANAGEMENT else []) + [l["basis"], l["source"]])
+    return rows
+
+
+def role_job_rows():
+    rows = []
+    for rid in ROLE_IDS:
+        r, (low, typical, high) = ROLE_JOB[rid], JOB_RANGE[rid]
+        takes = r["condition_for_max"] or ("Nothing more: the typical level is the highest." if typical == high else "Not stated.")
+        rows.append([ROLE[rid]["name"], JOB_TRACK[r["track_id"]]["name"], typical, low, high, r["accountability"].capitalize(),
+                     takes, r["basis"], r["note"]])
+    return rows
+
+
+JOB_TRACK_HEAD = ["Track", "Individual contributor", "Holds the ladder", "What it is", "Basis", "Source"]
+# Which management title a level is comparable to is set by each employer, so the column is shown only when a profile fills it.
+PAIRED_WITH_MANAGEMENT = any(l["comparable_management"] for l in job_levels)
+JOB_LEVEL_HEAD = (["Track", "Level", "Name", "Scope", "Complexity", "Impact", "Usual experience, from (years)", "Career level"]
+                  + (["Comparable on the management track"] if PAIRED_WITH_MANAGEMENT else []) + ["Basis", "Source"])
+ROLE_JOB_HEAD = ["Role", "Track", "Typical level", "Lowest", "Highest", "Accountability", "What the highest level takes", "Basis", "Note"]
+
+
+# ----------------------------------------------------------------------------
 # Stop here if anything failed
 # ----------------------------------------------------------------------------
 CHECKS = [
@@ -1134,6 +1273,8 @@ CHECKS = [
     "Every area that is mandatory for a role is drawn on by a function the role has a part in",
     "Every service belongs to one function the role has a part in",
     "Every toolkit item belongs to one area, and the role's surroundings name its clients and one sponsor",
+    "Every role has one job level on the track that holds the ladder, inside its range, on levels that are defined",
+    "No job level falls from left to right; one track holds the ladder, and it has one career level",
     "Every marker in the text of the role documents is filled from the model, and every link in them leads somewhere",
 ]
 if errors:
@@ -1178,7 +1319,7 @@ def build_markdown():
     add = L.append
     add("# Role meta-model\n")
     add(f"{VERSION}. {GENERATED}\n")
-    add(f"The model so far holds: {model.get('scope', '').lower()}. It follows the [methodology](../Methodology.md). "
+    add(f"The model so far holds: {model.get('scope', '').lower()}. It follows the [methodology]({UP_TO_ROOT}../meta-model/Methodology.md). "
         "Where every input item landed is in [Input mapping](Input%20mapping.md).\n")
 
     add("## 1. Kinds of thing and relations\n")
@@ -1312,6 +1453,21 @@ def build_markdown():
     add(md_table(["Item"] + role_names(), [[label] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS] for item, label in TRACK_ITEMS]) + "\n")
     add(md_table(["Role", "Item", "Basis", "Comparable published threshold or source"],
                  [[ROLE[r["role_id"]]["name"], dict(TRACK_ITEMS)[r["item"]], r["basis"], r["source"]] for r in role_track if r["source"]]) + "\n")
+
+    add("### Job levels\n")
+    add("A job level says what a job is, whoever holds it. The skill levels of this model say what a person can do. "
+        "The two scales are kept apart, and neither is worked out from the other (methodology, sections 4.5 and 8.5). "
+        f"All {len(ROLE_IDS)} roles sit on one track, the {JOB_TRACK[LADDER_TRACK]['name'].lower()} track.\n")
+    add(md_table(["Role", "Typical level", "Seen from", "To", "Accountability", "What the highest level takes"],
+                 [[r[0], r[2], r[3], r[4], r[5], r[6]] for r in role_job_rows()]) + "\n")
+    add(md_table(["Role", "Basis", "Note"], [[r[0], r[7], r[8]] for r in role_job_rows()]) + "\n")
+    add("The tracks:\n")
+    add(source_once(JOB_TRACK_HEAD, job_track_rows()))
+    add("The levels. The career level is the level of the fully qualified professional, who works independently; "
+        "many employers treat it as a level at which a whole career can be spent. "
+        "The years count a whole career and not the years in a role, so they are not the years of the track record above. "
+        "They are the pattern most often published and differ between employers.\n")
+    add(source_once(JOB_LEVEL_HEAD, job_level_rows()))
 
     add("## 8. Steps\n")
     add("```")
@@ -1465,6 +1621,26 @@ def build_input_mapping():
 # ----------------------------------------------------------------------------
 # View 3: spreadsheet
 # ----------------------------------------------------------------------------
+def settle_xlsx(path):
+    """Make the workbook the same file on every build of the same model.
+
+    The library stamps the file, and every part packed inside it, with the time of the run, so
+    the workbook changed on every build although nothing in it had. It is restamped here with
+    the date of the model.
+    """
+    y, m, d = (int(x) for x in model["date"].split("-"))
+    stamp = f"{y:04d}-{m:02d}-{d:02d}T00:00:00Z".encode()
+    with zipfile.ZipFile(path) as z:
+        parts = [(i.filename, z.read(i.filename)) for i in z.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in parts:
+            if name == "docProps/core.xml":
+                data = re.sub(rb"(<dcterms:(?:created|modified)[^>]*>)[^<]*", lambda found: found.group(1) + stamp, data)
+            info = zipfile.ZipInfo(name, date_time=(max(y, 1980), m, d, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, data)
+
+
 def build_xlsx():
     wb = Workbook()
     head_font = Font(bold=True, color="FFFFFF")
@@ -1554,6 +1730,9 @@ def build_xlsx():
           [[a["assert_id"], a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions])
     sheet("Track record", ["Role", "Item", "Amount", "Unit", "Statement", "Basis", "Source"],
           [[ROLE[r["role_id"]]["name"], dict(TRACK_ITEMS)[r["item"]], r["amount"], r["unit"], r["statement"], r["basis"], r["source"]] for r in role_track])
+    sheet("Job tracks", JOB_TRACK_HEAD, job_track_rows())
+    sheet("Job levels", JOB_LEVEL_HEAD, job_level_rows())
+    sheet("Role job levels", ROLE_JOB_HEAD, role_job_rows())
     sheet("Market", MARKET_HEAD, MARKET_TABLE)
     sheet("Market signals", SIGNAL_HEAD, MARKET_SIGNALS)
     sheet("Map variables", ["ID", "Variable", "Kind", "Definition", "Builds up over time", "Can be acted on"],
@@ -1568,6 +1747,7 @@ def build_xlsx():
     sheet("Leverage", ["Variable", "Why", "Who can act", "How", "Reinforcing loops"],
           [[VAR[r["var_id"]]["name"], r["why"], r["who"], r["how"], R_COUNT[r["var_id"]]] for r in map_leverage])
     wb.save(VIEWS / "meta-model.xlsx")
+    settle_xlsx(VIEWS / "meta-model.xlsx")
 
 
 # ----------------------------------------------------------------------------
@@ -2856,6 +3036,14 @@ for _key, _text in ROLE_DOC_TEXT.items():
     check_links(_key, _text, generated=True)
 # a relative link that reaches a PDF becomes a path on the machine that ran the build: dead for
 # every reader, and it publishes a local folder name
+# and a relative link in a generated markdown file has to lead to a file that exists
+for _md in sorted(REPO.rglob("*.md")):
+    for _m in re.finditer(r"\[[^\]]*\]\(([^)\s]+)\)", _md.read_text(encoding="utf-8")):
+        _url = _m.group(1).partition("#")[0]
+        if not _url or re.match(r"^[a-z]+:", _url) or (NO_PDF and _url.endswith(".pdf")):
+            continue
+        if not (_md.parent / _url.replace("%20", " ")).exists():
+            doc_errors.append(f"{_md.relative_to(REPO).as_posix()}: the link {_m.group(1)} leads to a file that does not exist")
 if not NO_PDF:
     for _pdf in sorted(REPO.rglob("*.pdf")):
         _local = len(re.findall(rb"/URI\s*\(file:", _pdf.read_bytes()))
@@ -2865,4 +3053,12 @@ if doc_errors:
     print(f"FAILED: {len(doc_errors)} problem(s) with links in the generated files")
     for e in doc_errors:
         print("  -", e)
+    sys.exit(1)
+
+# Containment: nothing specific to an organisation may sit outside profiles/NAME and dist/NAME.
+# tools/containment.py looks through the files git tracks or would add, what was just written
+# included, and through the commit messages. It is the last step, so a build that passes is
+# one that may be committed.
+_guard = SOURCE_ROOT / "tools" / "containment.py"
+if _guard.exists() and subprocess.run([sys.executable, str(_guard)]).returncode:
     sys.exit(1)

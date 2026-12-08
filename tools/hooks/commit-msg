@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks a commit whose message holds something specific to an organisation.
+# The check and its rule: tools/containment.py. Installed by: python tools/containment.py --install-hooks
+py=$(command -v python || command -v python3) || { echo "containment: python was not found"; exit 1; }
+exec "$py" tools/containment.py --message "$1" --require-terms --quiet

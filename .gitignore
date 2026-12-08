@@ -5,3 +5,6 @@ public/
 # GitLab publishing
 .gitlab-ci.yml
 ci/
+
+# Local list of terms for tools/containment.py. It names what must not be published, so it is never committed.
+.containment-terms

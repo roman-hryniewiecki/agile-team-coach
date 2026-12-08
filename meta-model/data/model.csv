@@ -1,8 +1,8 @@
 key,value
 name,Role meta-model
-version,1
+version,2
 status,"Complete in first draft: all 14 capability areas, for review"
-date,2026-12-04
-scope,"All 14 capability areas (facilitation, coaching, team development, mentoring and teaching, agile and lean practice, ways-of-working design, delivery and project management, measurement and improvement, change and transformation, leadership and management, advising, product and value, technical literacy, self-mastery and ethics), the role side, the second pillar, the methods requirement, the track record, and the functions, services, toolkit and surroundings of the role"
+date,2026-12-08
+scope,"All 14 capability areas (facilitation, coaching, team development, mentoring and teaching, agile and lean practice, ways-of-working design, delivery and project management, measurement and improvement, change and transformation, leadership and management, advising, product and value, technical literacy, self-mastery and ethics), the role side, the second pillar, the methods requirement, the track record, the functions, services, toolkit and surroundings of the role, and the job level of each role"
 focus_role,ATC
 repo_url,https://github.com/roman-hryniewiecki/agile-team-coach/blob/main

@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.6 of the method, 7 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 added the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). Version 0.6 adds profiles, which adjust the model for one organisation, and the two-part version of a build (section 13.1). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/1.0/views/Meta-model.md](../dist/generic/1.0/views/Meta-model.md).
+Version 0.7 of the method, 8 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 added the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). Version 0.6 added profiles, which adjust the model for one organisation, and the two-part version of a build (section 13.1). Version 0.7 adds the job level, a second scale that describes the job and not the person (sections 4.5, 5.3 and 8.5), with the two checks that hold it together (section 13). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/2.0/views/Meta-model.md](../dist/generic/2.0/views/Meta-model.md).
 
 ## 1. What this is
 
@@ -136,7 +136,7 @@ The levels above describe a **person's command of one capability**. They say not
 
 Neither is derived from the other and they must never be merged. A proficient coach can hold a modest job; a demanding job can be held by someone still growing into it. They correlate, which is why the mapping in section 8.5 is possible at all, and they diverge often enough that collapsing them would make both useless.
 
-**A note on notation.** `P1` and `P2` already mean pillar levels in this document, so professional levels are always written out — "professional level 3" — and carry the identifier `PROF-3` in the data.
+**A note on notation.** `P1` and `P2` already mean pillar levels in this document, so professional levels are always written out: "professional level 3". In the data a job level is a track and a number in two columns, `PROF` and `3`, and never a letter joined to a number.
 
 ## 5. Reach, and how skill enables it
 
@@ -169,13 +169,15 @@ Skill and reach are not independent. An expert can work with one team, but nobod
 
 ### 5.3 Scope, complexity and impact
 
-Job architectures in this industry commonly level work on three dimensions. They are close to one-for-one with what this model already holds, which is why a mapping between the two is possible rather than forced:
+A job architecture orders jobs on a small number of criteria. The published description of the method used here (section 8.5) names five: knowledge, complexity, impact, autonomy and scope. This model describes a job level on three of them: scope, complexity and impact. They are close to one-for-one with what the model already holds, which is why a mapping between the two is possible rather than forced:
 
 | Dimension | Asks | What the model already has |
 |---|---|---|
 | Scope | How far the job reaches, and over what | The reach scale, section 5.1 |
 | Complexity | How hard the problems are, and how much judgement they need | Depth of skill, section 4.2 |
 | Impact | What the job changes, and how lastingly | The outcome statement of a level, section 4.1 |
+
+The other two criteria are already in the model and are not repeated in the job level: knowledge is the subject of the capability areas (section 3), and autonomy is how much of the work cycle a skill level owns (section 4.2).
 
 The correspondence is the thing to check first if either scale is ever changed. It also marks the boundary: those three describe the **work**, while competencies describe the behaviour through which it is carried out. This model's levels do both, which is why its triplet maps onto three dimensions rather than one.
 
@@ -243,6 +245,8 @@ The second part describes the work and its surroundings:
 
 The functions also state what a role does not do: a function in which the role has no part, with the reason and the role that performs it. Services, toolkit and surroundings are written for the Agile Team Coach; the functions cover all four roles.
 
+Last, a role has a job level: where the job sits in an employer's job structure (section 8.5). It is stated for the role and is not worked out from the profile, and nothing in the profile is worked out from it.
+
 A profile states the minimum needed to hold the role.
 
 ### 8.3 Entry profile and full profile
@@ -303,7 +307,18 @@ A step is made in two moves: first acquire the skills, then show them at the lar
 
 ### 8.5 Where the roles sit in a job architecture
 
-The job architecture used here is the Radford (Aon) global job leveling methodology, chosen because a large part of this industry already grades against it, which is what makes a role definition usable for hiring and pay rather than only for development. Its structure is taken; its wording is not. Every level descriptor in `job_levels.csv` is written in this model's own words, and the pairing of professional levels with management titles is the typical industry alignment, which individual employers configure for themselves.
+The job architecture used here is the Radford (Aon) global job leveling methodology, chosen because a large part of this industry already grades against it, which is what makes a role definition usable for hiring and pay rather than only for development. Its structure is taken; its wording is not.
+
+| Element | In the generic model | Why |
+|---|---|---|
+| The three core career tracks: support, professional, management | Taken, described in this model's words | Published |
+| The six levels of the professional track and their names: Entry, Developing, Career, Advanced, Expert, Principal | Taken | Published |
+| What a job at each level looks like | This model's own wording, on scope, complexity and impact (section 5.3). Proposed | The method's level descriptions are not public |
+| Years of experience at each level | The pattern most often published. Proposed | The method does not publish them, and employers differ |
+| Which management title a professional level is comparable to | Not stated. The column `comparable_management` is empty and is filled by a profile | The method shows the tracks side by side only as a sample; each employer sets the pairing |
+| Grades, pay ranges, job titles, the letters used for levels | Not in the model | Each employer sets them |
+
+The published sources, and what each of them shows, are in `research_notes/Meta-model sources/job_leveling_sources.md`. The method also has an executive track above the three core tracks and, in its current form, a seventh professional level. No role on the ladder reaches either, so the model leaves them out.
 
 The four roles are mapped onto the professional track. Every value here is **proposed** and awaits review.
 
@@ -318,7 +333,7 @@ Four things follow, and they are the reason the mapping is worth having.
 
 **The ladder is an individual-contributor ladder.** All four roles sit on the professional track. The other tracks are management and support, so the step out of the fourth role is a change of track and not a fifth rung. Levels across tracks are grouped into shared grades where the market prices them alike, so the upper roles can be held either as a professional or as a manager at the same grade — the same grade bought two ways, one by advising and one by owning. Which track a position sits on follows the job, specifically whether it carries hiring, pay and performance. It never follows the person in it.
 
-**Professional level 3 is the career level** — the point of full autonomy, past which progression is not expected of a complete career. It is where the ordinary Scrum Master sits. A competent Scrum Master therefore already stands where an employer treats a career as finished, and everything above, the Agile Team Coach included, is elective. There is no level below it for this work, because the profession is not entered at the start of a career: people requalify into it carrying experience from somewhere else.
+**Professional level 3 is the career level.** The method names it Career: the fully qualified professional, who works independently. Many employers treat it as a level at which a whole career can be spent, and the model reads it that way; the method itself does not say that progression stops there. It is where the ordinary Scrum Master sits. A competent Scrum Master therefore already stands at a level where a career can be complete, and everything above, the Agile Team Coach included, is elective. There is no level below it for this work, because the profession is not entered at the start of a career: people requalify into it carrying experience from somewhere else.
 
 **The ladder is not a ladder of levels.** Four roles occupy three levels. A senior Scrum Master and a fully performing Agile Team Coach sit on the same one, which is the market's Senior Scrum Master title stated as a grade rather than argued about: it is the Agile Team Coach's job under another name. What separates the two is the job — any agile method rather than Scrum, four to six teams rather than one, the teams' managers among the clients — so the first step is largely lateral. The model's claim that it is the largest step stands, but it means the largest change in the content of the job, not the largest rise in seniority. The difference has to be legible in which skills each role needs, or the model cannot tell them apart at all.
 
@@ -326,7 +341,7 @@ Four things follow, and they are the reason the mapping is worth having.
 
 That last point sets the ceiling. Purely advisory work runs out at professional level 5. Level 6 asks for accountability the family declines, so it is reached only where the role stops advising a function and starts leading one — a head of agile delivery, which is a different job rather than a further rung of this one. The generic model allows 6 and records the condition; an organisation with no such position caps itself lower in its own profile. The cap is deliberately not generic: the containment rule catches an organisation's name, not its shape, and a ceiling borrowed from one employer would be its shape.
 
-**Experience.** A job architecture counts a whole career; this model's track record counts years in the role before. The two are not the same count and must not be read as one. The model states the market standard for the first role and leaves to a profile the question of whether those years are general delivery experience or time already spent in the role, because the answer differs by employer and the model has no basis to settle it.
+**Experience.** A job architecture counts a whole career; this model's track record counts years in the role before. The two are not the same count and must not be read as one. The years that `job_levels.csv` states for each level are the pattern most often published for the method. They are a proposal, and a profile replaces them with the employer's own. The model states the market standard for the first role and leaves to a profile the question of whether those years are general delivery experience or time already spent in the role, because the answer differs by employer and the model has no basis to settle it.
 
 ## 9. The role-to-space map, balance and the job market
 
@@ -445,7 +460,7 @@ The pilot ran all ten stages on two capability areas (facilitation, change and t
 | `role_outcomes.csv` | The outcomes that confirm each role in each area |
 | `role_choices.csv` | Each role's second pillar and other choice requirements, with the number asked on entry |
 | `role_track.csv` | Each role's track record for the confirmation gate |
-| `job_tracks.csv`, `job_levels.csv` | The three career tracks, and the professional track's six levels on scope, complexity and impact, with the management title each is comparable to |
+| `job_tracks.csv`, `job_levels.csv` | The three career tracks, and the professional track's six levels: name, scope, complexity and impact, the usual years of experience, and which level is the career level. The column for the management title a level is comparable to is empty in the generic model; a profile fills it |
 | `role_job_levels.csv` | Each role's typical job level and the range it is seen at, whether it is advisory or accountable, and the condition for reaching the top of its range |
 | `board_ladder.csv` | The workshop board's step items and what each maps to |
 | `assertions.csv` | Decisions written as checks |
@@ -488,6 +503,10 @@ The build stops with an error if any of these fails:
 22. Every service belongs to one function the role has a part in.
 23. Every toolkit item belongs to one area, and a role's surroundings name at least one client and exactly one sponsor.
 24. Every marker in the text of the role documents can be filled from the model, and every link in them leads to a file or a heading that exists.
+25. Every role has one job level on the track that holds the ladder; its typical level lies inside its range; and every level it names is defined.
+26. No job level falls from left to right; exactly one track holds the ladder, and that track has exactly one career level.
+
+The list as the build runs it is printed at the end of the model document, under "Checks run".
 
 ### 13.1 Profiles and versions
 
@@ -546,7 +565,7 @@ To change the model, edit the data files and run the build. The spreadsheet and 
 
 ## 16. What the version 0.2 pilot showed
 
-The pilot's results are in [dist/generic/1.0/views/Meta-model.md](../dist/generic/1.0/views/Meta-model.md).
+The pilot's results were the first form of the model document, which is now [dist/generic/2.0/views/Meta-model.md](../dist/generic/2.0/views/Meta-model.md).
 
 1. **The inputs sort cleanly.** The workshop board, the role brief and the repository description hold 83 items once compound items are split. Every one has a class and a place. 34 are capabilities, 15 describe roles, 11 describe situations, and only 2 describe performance and 6 outcomes. The inputs say much about what a person can do and little about what is observed and achieved, which is where the outcome statements had to be written new.
 2. **Most of the model is still ahead.** 45 items have a place in the pilot; 38 wait for areas that are not built yet, mainly coaching, leadership, delivery and project management, and ways-of-working design.

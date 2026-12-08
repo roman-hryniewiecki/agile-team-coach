@@ -17,6 +17,9 @@ Keep it free of any organisation's name. It lives on the branch that is shared p
 - A profile in `profiles/<name>` adjusts the generic model for one organisation.
 - The repository lives in two places: a public one holding the generic model, and a private one
   that adds profiles and publishes to GitLab Pages.
+- `tools/containment.py` checks that nothing specific to an organisation is about to be shared,
+  on every build, commit and push. `tools/model_diff.py` lists what changed in the model
+  between two versions.
 
 ## 4 December 2026 — the starting point
 
@@ -140,8 +143,9 @@ built.
 |---|---|---|
 | Where the four roles sit in a job architecture | **The generic model gains a job-leveling dimension**, taken from the Radford methodology | Radford is a published commercial standard that a large part of the technology industry levels against. A model that defines four roles but cannot say what level any of them is cannot be used for the two uses it claims — hiring and grading. Nothing about it is local to one employer, so it belongs in the generic model and not in a layer |
 
-The methodology divides work into three career tracks and levels each one on three dimensions —
-scope, complexity and impact. Those three are close to one-for-one with the triplet the model
+The methodology divides work into three core career tracks and levels each one on a handful of
+criteria. The model describes a level on three of them — scope, complexity and impact (see the
+correction under "built", below). Those three are close to one-for-one with the triplet the model
 already uses for a level: reach, skill and outcome. That correspondence is why the fit is
 possible at all, and it is the thing to check first if either scale is ever changed.
 
@@ -170,9 +174,11 @@ What holds instead explains rather than coincides. **The profession is entered m
 Nobody takes this work as a first job; people requalify into it carrying experience from
 somewhere else. The first role is calibrated at a level that asks around five years of related
 professional experience while asking only about two in the role itself, so the difference — some
-three years of prior career — is the offset that makes the calibration work. Both numbers are
-being re-derived from the advert sample rather than from certification gates, which is where the
-nought years the track record currently states came from.
+three years of prior career — is the offset that makes the calibration work. The in-role figure was
+settled on 8 December 2026: two years, decided by the project owner as the realistic market
+requirement, because the first role is not an entry-level role. It replaces the nought the track
+record stated until then, which had come from certification gates. The prior-career offset is
+still to be derived from the advert sample.
 
 A claim recorded here earlier, that the methodology's six steps of who a job interacts with line
 up one for one with the model's six reach values, is **withdrawn**. They do not line up. Across
@@ -204,9 +210,10 @@ Three things it gives the model that it did not have:
   the same grade; which track a position sits on follows the job — whether it carries hiring,
   pay and performance — and never the person holding it. The two are the same grade bought two
   different ways, one by advising and one by owning.
-- The methodology names one level the **career level**: the point of full autonomy, past which
-  progression is not expected of a complete career. It is the level the first role sits at. A
-  good Scrum Master is therefore already at the point an employer treats as a finished career,
+- The methodology names one level **Career**: the fully qualified professional, who works
+  independently. Many employers treat it as a level at which a whole career can be spent; the
+  methodology itself does not say that progression stops there. It is the level the first role
+  sits at. A good Scrum Master is therefore already at a level where a career can be complete,
   and every rung above it — the Agile Team Coach included — is elective. That is the most
   uncomfortable thing the model now says, and the one it can best defend.
 - **The ladder is not a ladder of levels.** The first two roles sit at a comparable rung: a
@@ -233,20 +240,27 @@ belong in a layer.
 Checked publicly: the alignment of levels across tracks is the methodology's own — it combines
 individual contributors and managers into shared grades where the market prices them alike — so
 it may be stated generically. The specific pairing of which professional level equals which
-management title is configured per employer and belongs in a layer.
+management title is configured per employer and belongs in a layer. The generic table keeps the
+column for it and leaves it empty.
 
-Still open before any row is written:
+What was open before the rows were written, and where each point stands now:
 
 - The years. Both the in-role figure for the first role and the prior-career offset come out of
-  a count of stated experience across the advert sample, which has not been done. Until it is,
-  the track record keeps a nought that contradicts the calibration.
+  a count of stated experience across the advert sample, which has not been done. The
+  in-role figure no longer waits for it: it was decided on 8 December 2026 (above). The offset
+  still does.
 - A durable public citation for the level labels. The methodology's own 2015 and 2018 papers
   have been retired behind redirects. Failing one, the generic model describes six professional
-  levels in its own words and cites the methodology for the approach only.
+  levels in its own words and cites the methodology for the approach only. **Found** on
+  8 December 2026: a presentation by the methodology's owner and a reproduction of its sample
+  career ladders both list the tracks and the names of the levels, so the generic model uses
+  those names. What a job at each level looks like stays in the model's own words, because the
+  methodology's descriptions are not public. The sources are in
+  `research_notes/Meta-model sources/job_leveling_sources.md`.
 - Notation. `P1` and `P2` already mean pillar levels in section 8.4 of the methodology, so the
   professional levels cannot be written the same way. Spelling them out, and using a distinct
   identifier in the data, costs nothing and avoids overloading the letter in the one document
-  that defines both.
+  that defines both. **Done:** the data holds a track and a level number in two columns.
 - Whether the coaching hours — a hundred, a thousand, two thousand — stay stated as entry gates.
   They are credential thresholds, which are evidence that someone has practised rather than a
   condition of being hired, and the table presents them as the latter.
@@ -264,10 +278,68 @@ Two consequences worth stating, because they are easy to miss:
   so that `build.py` never learns an organisation's vocabulary: the mechanism is shared, the
   table and the words around it belong to the layer.
 
+## 8 December 2026 — built: version 2, job levels in the build, containment checked
+
+### Version 2
+
+The first role's experience changed in the data and three tables were added, so the generic
+model moved from version 1 to version 2 and is built into `dist/generic/2.0`. `dist/generic/1.0`
+stays as it stood on 7 December. A folder that changes under an unchanged number cannot be
+compared with anything, and comparing two versions is what the folders are for.
+
+### The job-level tables are read by the build
+
+The three tables arrived as data that nothing read: no check, no view, no way for a profile to
+adjust them. The build now loads them, declares their key columns so that a profile can adjust
+them, holds them together with two checks, and shows them in the model document and the
+spreadsheet. The role documents and the one-page comparison do not show a job level yet.
+
+The tables were then checked against what is published about the methodology, and corrected
+where they said more than that:
+
+| Was | Is | Why |
+|---|---|---|
+| Levels named "Professional 1" to "Professional 6" | The methodology's own names: Entry, Developing, Career, Advanced, Expert, Principal | A public source for the names was found, which was the condition recorded above |
+| A management title beside professional levels 3 to 6 | The column is kept and left empty | The decision above already put the pairing in a layer. One of the titles was not the methodology's at all, but one employer's |
+| Years of experience as text, attributed to the methodology | Whole numbers, marked as the pattern most often published | The methodology does not publish them, and a number can be checked: it must not fall as the level rises |
+| "Scope, complexity and impact" presented as the methodology's three dimensions | Presented as three of its five published criteria. Knowledge and autonomy are already carried by the capability areas and the skill levels | The public description names five |
+| "Progression is not expected past the career level", attributed to the methodology | Stated as how many employers use that level | No public source of the methodology says it |
+
+### Containment is checked, not only stated
+
+Rule 1 below was broken twice without anyone noticing. Documents printed from pages with
+relative links carried the path of a home folder on the machine that printed them, and one
+commit title named a build runner. Neither holds an organisation's name, which is why reading
+for a name did not find them.
+
+`tools/containment.py` now looks for two things: terms from a list that each clone keeps for
+itself and never commits, and a few traces that are wrong in any shared file, such as a link to
+a local file or a home folder. It reads inside PDF and spreadsheet files. It runs as the last
+step of every build, and `tools/hooks` runs it before a commit, on the commit message, and
+before a push, where it reads every file version and message that the push would publish. The
+list of terms is local on purpose: a list of what must not be published would itself publish
+it.
+
+The shared history was rewritten once, on 8 December 2026, to take the two traces out. Every
+commit from `f7264d6` onward has a new number, and the numbers in this file and in `README.md`
+are the new ones. A clone made before that date has to be reset to the new branch. Merging it
+would bring the old commits back.
+
+### Smaller changes
+
+- `tools/model_diff.py` lists what changed in the model between two versions, row by row. It is
+  the generated half of the changelog decided above, built now because version 2 needed it.
+- The model document linked to the methodology through a path that stopped existing when the
+  output moved to `dist`. The build now checks every relative link in every markdown file it
+  writes.
+- The build lists every problem it finds before it stops. The documentation said it stopped on
+  the first.
+
 ## Rules that have to keep holding
 
 1. Nothing specific to an organisation outside `profiles/<name>/` and `dist/<name>/` — including
-   in commit messages, which no file-based check will catch.
+   in commit messages and in the history of a file. `tools/containment.py` checks it; the hooks
+   in `tools/hooks` have to be installed in every clone that can push to the shared branch.
 2. A profile sets its own `repo_url`.
 3. Generated output is never hand-edited; the fix belongs in the data, the text, or a profile.
 4. PDFs rebuilt on a machine without the document font re-flow every line. Whoever holds the
@@ -282,6 +354,9 @@ Two consequences worth stating, because they are easy to miss:
 
 ## Open
 
+- The role documents and the one-page comparison do not show a job level yet.
+- The system map has no place for the job level, although the method says every element of the
+  model has one.
 - Pages access control, before the first tailored profile is merged.
 - No profile exists yet; the overlay has been exercised only against throwaway ones.
 - The `.md` documents link out of the build and so do not resolve when served from Pages. They

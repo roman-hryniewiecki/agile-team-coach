@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks a push whose commits (messages, identities, file versions) hold something specific to
+# an organisation. Git passes the refs being pushed on standard input.
+# The check and its rule: tools/containment.py. Installed by: python tools/containment.py --install-hooks
+py=$(command -v python || command -v python3) || { echo "containment: python was not found"; exit 1; }
+exec "$py" tools/containment.py --pre-push --require-terms --quiet

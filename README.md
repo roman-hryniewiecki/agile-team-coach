@@ -14,6 +14,7 @@ The model is data. It is held once, as CSV files in `meta-model/data`, with the 
 | `meta-model/text/*.md` — the prose of the documents | |
 | `meta-model/build/build.py` — the generator | |
 | `profiles/*/` — what one organisation adjusts | |
+| `tools/` — the containment check, its git hooks, and the model comparison | |
 | `index/`, `reports/`, `research_notes/` — the research | |
 
 The line is physical: **nothing under `dist/` is written by hand, and nothing outside it is written by the build.** A hand edit to a generated file is lost on the next build without warning. If a document reads wrong, the fix belongs in `meta-model/data`, `meta-model/text`, or a profile.
@@ -21,14 +22,14 @@ The line is physical: **nothing under `dist/` is written by hand, and nothing ou
 ## 2. Running the build
 
 ```bash
-python meta-model/build/build.py                     # the generic model, into dist/generic/1.0
-python meta-model/build/build.py --profile acme      # with profiles/acme laid over it, into dist/acme/1.3
+python meta-model/build/build.py                     # the generic model, into dist/generic/<version>
+python meta-model/build/build.py --profile acme      # with profiles/acme laid over it, into dist/acme/<version>
 python meta-model/build/build.py --no-pdf            # skip the PDF export (much faster)
 ```
 
 On Linux and macOS the command is usually `python3`. The build needs Python 3 with `networkx` and `openpyxl`. For the PDFs it needs Edge or Chrome on Windows, or Chromium or Chrome on Linux; it looks for them in their usual install locations. On a machine with no such browser, run the build with `--no-pdf`.
 
-The pages are set in Segoe UI where that font is installed and in the system's own sans-serif elsewhere, so the same build can break lines differently on two machines. The build prints a warning when a view made for one page runs onto a second. The script validates the data first and stops on the first error, so a failed build means the model is inconsistent, not that the generator broke.
+The pages are set in Segoe UI where that font is installed and in the system's own sans-serif elsewhere, so the same build can break lines differently on two machines. The build prints a warning when a view made for one page runs onto a second. The script validates the data first. It lists every problem it finds and stops before it writes anything, so a failed build means the model is inconsistent, not that the generator broke. Its last step is the containment check described in section 3.
 
 The normal change is a loop: edit the data or the text, run the build, read the result, commit the inputs and the regenerated outputs together in one commit. Committing a data change without its rebuilt documents leaves the repository self-contradictory.
 
@@ -46,8 +47,8 @@ profiles/<organisation>/profile.csv    who it is for, and which versions
 profiles/<organisation>/data/          the rows that differ from the generic model
 profiles/<organisation>/text/          prose this organisation rewrites
 
-dist/generic/1.0/                      the generic model built, nothing laid over it
-dist/<organisation>/1.3/               the same documents, built with that profile
+dist/generic/<version>/                the generic model built, nothing laid over it
+dist/<organisation>/<version>/         the same documents, built with that profile
 ```
 
 Every build writes into `dist/<name>/<version>`, and `dist/generic` is simply the build with no profile. The two therefore have the same shape, file for file, so a tailored document can be read beside the generic one it came from, and `diff -r` between the two directories shows exactly what the tailoring did to the output. `dist/generic` is also the worked example: it is what a profile is departing from.
@@ -86,6 +87,15 @@ Both numbers are set by hand, because a version is a claim that something is rea
 
 Bumping the generic model to `N` means: edit `version` in `model.csv`, rebuild, and update the references to `dist/generic/<version>/` in `Project definition.md` and `meta-model/Methodology.md`. Old version directories stay where they are; nothing rewrites them.
 
+What changed in the model between two versions is listed by a script, row by row, from the data and the text and not from the generated pages:
+
+```bash
+python tools/model_diff.py <old> <new>      # two git revisions, or folders holding a copy of the repository
+python tools/model_diff.py <old>            # against the working folder
+```
+
+Its output is the generated half of a changelog. The other half is a written account of what the release means, which no script can supply.
+
 ### The containment rule
 
 **Everything specific to an organisation lives inside that organisation's profile directory and its output directory. Nothing specific to an organisation appears anywhere else in the tree — not in the generic data, not in the generic text, not in the research notes, not in this file, not in a commit message.**
@@ -93,6 +103,18 @@ Bumping the generic model to `N` means: edit `version` in `model.csv`, rebuild, 
 Two reasons. The generic model stays reusable and stays publishable. And the separation is checkable: one `git grep` over everything outside `profiles/` and `dist/` either finds a name that should not be there, or it does not.
 
 This also means a profile is never the place to fix a general problem. If the generic model is wrong, correct `meta-model/data` so that every reader of the model benefits; a profile is only for what is genuinely local.
+
+"Specific to an organisation" means more than its name. A host, a runner, a login, a folder on someone's machine, and the shape of one employer's job architecture are all specific, and none of them belongs in the shared model.
+
+**The rule is checked, not only stated.** `tools/containment.py` looks through the files git tracks or is about to add, and through every commit message and author identity, for two things: terms from a local list, and a few generic traces that are wrong in any shared file, such as a link to a local file or a home folder.
+
+| Piece | What it does |
+|---|---|
+| `.containment-terms` | The local list: one regular expression per line, naming what must not be published. It is in `.gitignore`, and the check fails if it is ever tracked, because a published list would itself be the leak |
+| `python tools/containment.py` | Checks the whole checkout. The build runs it as its last step |
+| `python tools/containment.py --install-hooks` | Run once in every clone. Git then runs the check before each commit (the staged files and the message) and before each push (everything the push would add) |
+
+The paths where an organisation's content belongs, `profiles/<name>/` and `dist/<name>/`, are left out of the check; `dist/generic/` is not. A hook refuses to run without a local list, so that it never passes blind; an empty list is allowed and checks the generic traces only. The check reads text, the links and metadata of a PDF and the parts of a spreadsheet. It cannot read words inside an image.
 
 ## 4. Two repositories
 
@@ -130,7 +152,7 @@ A profile must also set its own `repo_url`, in `profiles/<organisation>/data/mod
 
 ## 5. Publishing to GitLab Pages
 
-The two publishing files, `.gitlab-ci.yml` and `ci/pages.py`, are deliberately **not** tracked here; `.gitignore` lists them. They do nothing in a repository hosted on GitHub, and the pipeline names a runner that belongs to one organisation, which is the kind of detail the containment rule above keeps out of the shared model. Their last tracked version is in commit `1bac00d`, which is where to recover them from.
+The two publishing files, `.gitlab-ci.yml` and `ci/pages.py`, are deliberately **not** tracked here; `.gitignore` lists them. They do nothing in a repository hosted on GitHub, and the pipeline names a runner that belongs to one organisation, which is the kind of detail the containment rule above keeps out of the shared model. Their last tracked version is in commit `1bac00d`, which is where to recover them from. In that version the runner's name is a placeholder, `RUNNER_TAG`, to be replaced with your own.
 
 GitLab runs a pipeline only from a committed `.gitlab-ci.yml`, so untracking the file everywhere would mean nothing ever publishes. A GitLab-hosted copy therefore keeps a branch of its own:
 
