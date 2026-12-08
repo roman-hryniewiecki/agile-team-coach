@@ -11,9 +11,9 @@ Commit numbers are those of the history as rewritten on 8 December (section 3.3)
 3. **The job-level tables arrived as data that nothing read.** No check, no document and no spreadsheet used them. The build now reads and checks them, and shows them in the model document and the spreadsheet.
 4. **The tables were checked against what is published about the Radford (Aon) method.** Five things said more than the public sources support, and one management title belonged to an employer and not to the method. All are corrected, and the public sources are recorded.
 5. **The model is rebuilt as version 2** in `dist/generic/2.0`. Version 1 stays in `dist/generic/1.0`. The method is version 0.7.
-6. **The containment rule was broken twice without anyone noticing.** It is now checked on every build, commit and push. The shared history is rewritten in this clone to take the two traces out. It is **not pushed yet**: that needs your confirmation (decision 1).
+6. **The containment rule was broken twice without anyone noticing.** It is now checked on every build, commit and push. The shared history was rewritten to take the two traces out, and published on 8 December 2026 once you had confirmed it (decision 1). Every other clone has to be moved to it (section 3.3).
 7. **Seventeen inconsistencies are fixed and sixteen are proposals.** The two that matter most concern the model itself: a Scrum Master with two years of experience sits at a level that usually asks for five, and the track record is defined as part of confirmation but worded as a condition of entry.
-8. **Ten decisions wait for you**, in section 8.
+8. **Nine decisions wait for you**, in section 8. The first of the ten is taken.
 
 ## 2. What came in
 
@@ -73,9 +73,9 @@ Two traces of one organisation had reached the public repository:
 
 Neither holds an organisation's name. A search for the name finds nothing, in any file version or commit message. That is why reading for a name had not found them.
 
-In this clone the history is rewritten. Eleven commits have new numbers, from `f7264d6` onward. Authors, dates and order are unchanged. The two PDF files in those three commits are replaced by the corrected prints, and the runner's name by a placeholder. The numbers cited in `README.md` and `agents/project_history.md` follow. The old history is kept in a local branch that is never pushed.
+The history is rewritten. Eleven commits have new numbers, from `f7264d6` onward. Authors, dates and order are unchanged. The two PDF files in those three commits are replaced by the corrected prints, and the runner's name by a placeholder. The numbers cited in `README.md` and `agents/project_history.md` follow. The old history is kept in a local branch that is never pushed.
 
-**GitHub still holds the old history.** Replacing it needs a forced push, which I do only when you confirm (decision 1). After it:
+**The rewritten history replaced the old one on GitHub on 8 December 2026**, by a forced push that you confirmed (decision 1). What follows from it:
 
 - Every other clone has to be moved to the new history, the private copy included. In a clone that tracks the shared repository as `upstream`:
 
@@ -271,7 +271,7 @@ In order of value. Size: S is up to an hour, M is a few hours, L is a day or mor
 
 | No. | Question | Options | My recommendation |
 |---|---|---|---|
-| 1 | Replace the history on GitHub with the rewritten one? | Yes, by a forced push. No, keep the public history and add today's work on top | Yes. The traces are small, but the repository is public and the cost is one re-sync of the other clone (section 3.3) |
+| 1 | Replace the history on GitHub with the rewritten one? | Yes, by a forced push. No, keep the public history and add today's work on top | **Decided on 8 December 2026: yes, and done.** The other clone still has to be re-synced (section 3.3) |
 | 2 | A Scrum Master with 2 years sits at a level that usually asks for 5. Which reading holds? | (a) The 2 years are in the role or close to it, on top of earlier work: say so in the statement. (b) The Scrum Master's range starts at level 2. (c) The level's years are a guide and no more: say so | (a). It is what the history file already argues, and it keeps the statement that there is no junior rung |
 | 3 | Is the track record a condition to enter a role or to be confirmed in it? | Entry. Confirmation. Split: years to enter, hours and changes to be confirmed | Split. The years are what a candidate brings; the rest is shown in the role |
 | 4 | The management title beside a professional level: leave it to a profile, or state the method's published sample? | Empty (as built). The sample: Senior Supervisor, Manager, Senior Manager, Director for levels 3 to 6 | Empty. The method itself calls it a sample, and the project already decided it belongs in a layer |
