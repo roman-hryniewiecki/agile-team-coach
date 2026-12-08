@@ -133,6 +133,128 @@ will not be obvious from the diffs.
 | Version numbers | **One component per layer**, `2.3.1` | The number carries the whole provenance, and the staleness guard that already exists for one link applies to each link in the chain |
 | Changelog | **Narrative plus a generated list of changes** | A release needs someone to say what it means; the mechanical half cannot drift from the data, so the two together are both readable and true |
 
+A fifth decision followed, which changes what the generic model contains rather than how it is
+built.
+
+| Decision | Chosen | Why |
+|---|---|---|
+| Where the four roles sit in a job architecture | **The generic model gains a job-leveling dimension**, taken from the Radford methodology | Radford is a published commercial standard that a large part of the technology industry levels against. A model that defines four roles but cannot say what level any of them is cannot be used for the two uses it claims — hiring and grading. Nothing about it is local to one employer, so it belongs in the generic model and not in a layer |
+
+The methodology divides work into three career tracks and levels each one on three dimensions —
+scope, complexity and impact. Those three are close to one-for-one with the triplet the model
+already uses for a level: reach, skill and outcome. That correspondence is why the fit is
+possible at all, and it is the thing to check first if either scale is ever changed.
+
+The mapping, settled after three rounds of calibration:
+
+| Role | Typical | Range |
+|---|---|---|
+| Scrum Master | 3 | 3 to 4 |
+| Agile Team Coach | 4 | 3 to 4 |
+| Agile Coach | 4 | 4 to 5 |
+| Enterprise Agile Coach | 5 | 5 to 6 |
+
+Professional levels 1 and 2 sit below the profession: there is no junior rung, because nobody
+enters this work at the start of a career. Level 6 is reachable but conditional — see the
+ceiling, below. A senior first role and a full second role land on the same level, which is
+the single most consequential thing in the table.
+
+A first attempt put every role a rung higher and claimed an exact match between the methodology's
+entry experience for each level — under two, two, five and eight years — and the track record the
+model already asked for to enter each role: nought, two, five and eight. The match was an
+artefact of reading two different counts as one. The methodology counts a whole career; the
+track record counts years in the role before. Discarding it was the thing that made the mapping
+right.
+
+What holds instead explains rather than coincides. **The profession is entered mid-career.**
+Nobody takes this work as a first job; people requalify into it carrying experience from
+somewhere else. The first role is calibrated at a level that asks around five years of related
+professional experience while asking only about two in the role itself, so the difference — some
+three years of prior career — is the offset that makes the calibration work. Both numbers are
+being re-derived from the advert sample rather than from certification gates, which is where the
+nought years the track record currently states came from.
+
+A claim recorded here earlier, that the methodology's six steps of who a job interacts with line
+up one for one with the model's six reach values, is **withdrawn**. They do not line up. Across
+the ladder reach runs from one team to dozens, five steps, while the job level runs from 3 to 5,
+two steps.
+
+The mismatch is the finding. **Reach grows about two and a half times faster than grade in this
+profession**, and there is a reason for it rather than an accident. The methodology prices
+resource ownership and decision rights. This family declines both by design: it is advisory at
+every level, and what changes as it climbs is who is advised and about what, not what it is
+accountable for. So it buys its levels with altitude of client instead of span of control, and
+altitude is cheaper. That single fact explains the compression, explains why the ceiling falls
+where it does, and explains the title chaos the project started from — when four genuinely
+different jobs are squeezed into three grades, titles end up doing the work the grades are not.
+
+**The ceiling.** Pure advisory work runs out at level 5. Level 6 is reachable only where the
+role stops advising a function and starts leading one — a head of agile delivery, which is a
+different job rather than a further rung of the same one. The generic model therefore allows 6
+and marks the condition; an organisation with no such position caps itself lower in its own
+layer. Writing the cap into the generic model was considered and rejected: the containment rule
+catches an organisation's name, not its shape, and a ceiling borrowed from one employer would
+have been exactly that.
+
+Three things it gives the model that it did not have:
+
+- The ladder is an **individual-contributor** ladder. The methodology's other two tracks are
+  management and support, so the step out of the fourth role is a change of track, not a fifth
+  rung. The model could not say that before. The upper two roles can be held on either track at
+  the same grade; which track a position sits on follows the job — whether it carries hiring,
+  pay and performance — and never the person holding it. The two are the same grade bought two
+  different ways, one by advising and one by owning.
+- The methodology names one level the **career level**: the point of full autonomy, past which
+  progression is not expected of a complete career. It is the level the first role sits at. A
+  good Scrum Master is therefore already at the point an employer treats as a finished career,
+  and every rung above it — the Agile Team Coach included — is elective. That is the most
+  uncomfortable thing the model now says, and the one it can best defend.
+- **The ladder is not a ladder of levels.** The first two roles sit at a comparable rung: a
+  Senior Scrum Master doing individual-contributor work and an Agile Team Coach are the same
+  calibre of person. What separates them is the job — any method rather than Scrum, four to six
+  teams rather than one, managers among the clients — so the first step is mostly *lateral*.
+  Job level and position on the ladder are two things that correlate and do not coincide, and
+  the model has to carry both.
+
+That last one restates the project's claim that the first step is the largest. It is the largest
+change in the content of the job, not the largest rise in seniority. It also raises what the
+redistribution has to achieve: if the two roles are at a comparable rung, the difference has to
+be legible in which skills each one needs, or the model cannot tell them apart at all.
+
+Costing: the mapping needs no change to any skill level. Depth is already capped at 4 for every
+role, and what rises along the ladder is reach and outcome. The addition is new tables and new
+views, and nothing existing moves.
+
+Settled on the vocabulary: the generic model keeps the three tracks and plain level numbers, and
+shows the three side by side as one picture of growing reach and impact. The milestone prefixes
+that group levels across tracks are one organisation's construct, not the methodology's, and
+belong in a layer.
+
+Checked publicly: the alignment of levels across tracks is the methodology's own — it combines
+individual contributors and managers into shared grades where the market prices them alike — so
+it may be stated generically. The specific pairing of which professional level equals which
+management title is configured per employer and belongs in a layer.
+
+Still open before any row is written:
+
+- The years. Both the in-role figure for the first role and the prior-career offset come out of
+  a count of stated experience across the advert sample, which has not been done. Until it is,
+  the track record keeps a nought that contradicts the calibration.
+- A durable public citation for the level labels. The methodology's own 2015 and 2018 papers
+  have been retired behind redirects. Failing one, the generic model describes six professional
+  levels in its own words and cites the methodology for the approach only.
+- Notation. `P1` and `P2` already mean pillar levels in section 8.4 of the methodology, so the
+  professional levels cannot be written the same way. Spelling them out, and using a distinct
+  identifier in the data, costs nothing and avoids overloading the letter in the one document
+  that defines both.
+- Whether the coaching hours — a hundred, a thousand, two thousand — stay stated as entry gates.
+  They are credential thresholds, which are evidence that someone has practised rather than a
+  condition of being hired, and the table presents them as the latter.
+
+Two scales now run side by side and must not be merged: depth of skill is 1 to 5 after Dreyfus
+and describes a person's command of one capability; the job level describes the job. A role has
+both, they move together, and neither is derived from the other.
+
 Two consequences worth stating, because they are easy to miss:
 
 - **Order matters.** The generic redistribution has to land before the layers are built. A generic
@@ -150,6 +272,13 @@ Two consequences worth stating, because they are easy to miss:
 3. Generated output is never hand-edited; the fix belongs in the data, the text, or a profile.
 4. PDFs rebuilt on a machine without the document font re-flow every line. Whoever holds the
    canonical build makes them; everyone else discards that churn rather than committing it.
+5. **Every `source` in the generic model is publicly reachable.** A citation that resolves only
+   inside one organisation is the containment rule broken in the one column nobody greps. Where
+   a standard is learned from an internal document, the generic model cites the standard from
+   its public description and restates it in its own words; the internal document is cited in
+   the layer that holds it.
+6. A layer's reference material stays out of git. The rows derived from it, and a citation by
+   title and address, are what gets committed.
 
 ## Open
 

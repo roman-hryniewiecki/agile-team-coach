@@ -125,6 +125,19 @@ A consequence: level 5 cannot be reached through coaching practice alone. The pa
 
 The role documents written before this model use the four labels. The Growth Wheel says its levels are based on the Dreyfus model, and its per-level guidance is the main source for the skill statements of the coaching areas. Its Catalyst level describes creating new approaches for the community; level 5 here asks for a second pillar as well.
 
+### 4.5 Depth of skill and job level are two scales
+
+The levels above describe a **person's command of one capability**. They say nothing about the job that person holds. A job architecture answers the other question — what the work is worth to an employer — and the model carries both, because its uses include hiring and grading and neither can be done with only one.
+
+| | Describes | Scale | Set by |
+|---|---|---|---|
+| Depth of skill | A person, in one capability | 1 to 5, Dreyfus | Demonstration |
+| Job level | A job, whatever the person in it | The professional track, 1 to 6 | The work the job is given |
+
+Neither is derived from the other and they must never be merged. A proficient coach can hold a modest job; a demanding job can be held by someone still growing into it. They correlate, which is why the mapping in section 8.5 is possible at all, and they diverge often enough that collapsing them would make both useless.
+
+**A note on notation.** `P1` and `P2` already mean pillar levels in this document, so professional levels are always written out — "professional level 3" — and carry the identifier `PROF-3` in the data.
+
 ## 5. Reach, and how skill enables it
 
 ### 5.1 The reach scale
@@ -153,6 +166,20 @@ Skill and reach are not independent. An expert can work with one team, but nobod
 **A minimum level for each reach step.** Each area states the lowest skill level that can sustain each reach step. A role profile that pairs a reach with a level below that minimum is rejected by the build.
 
 **Skills that exist only from a reach step upward.** A larger reach does not only need the same skills at a higher level. It brings in skills that have no meaning at a smaller reach, such as leading a crew of facilitators. Each such skill names the reach step from which it applies.
+
+### 5.3 Scope, complexity and impact
+
+Job architectures in this industry commonly level work on three dimensions. They are close to one-for-one with what this model already holds, which is why a mapping between the two is possible rather than forced:
+
+| Dimension | Asks | What the model already has |
+|---|---|---|
+| Scope | How far the job reaches, and over what | The reach scale, section 5.1 |
+| Complexity | How hard the problems are, and how much judgement they need | Depth of skill, section 4.2 |
+| Impact | What the job changes, and how lastingly | The outcome statement of a level, section 4.1 |
+
+The correspondence is the thing to check first if either scale is ever changed. It also marks the boundary: those three describe the **work**, while competencies describe the behaviour through which it is carried out. This model's levels do both, which is why its triplet maps onto three dimensions rather than one.
+
+The three dimensions do not rise together at the same rate for every profession, and the divergence is informative. Section 8.5 measures it for this ladder.
 
 ## 6. The second pillar
 
@@ -268,9 +295,38 @@ Enterprise Agile Coach + a second pillar at its highest level = level 5, a disti
 
 A step is made in two moves: first acquire the skills, then show them at the larger reach.
 
+**A step is not a promotion.** Position on the ladder and job level are two axes. They rise together loosely and not in step, and the model carries them separately: `roles.csv` orders the ladder, `role_job_levels.csv` grades it. A step that adds a great deal of job content may add no grade at all — which is the case for the first step, and is the subject of section 8.5.
+
 **Reconciliation with the board.** The workshop board states each step as a stack of additions. Every item on the board is matched to a change in the model. Every change in the model that the board does not mention is listed with its basis.
 
 **Decisions.** Decisions already taken about a role are written as checks. The build fails if a profile contradicts one.
+
+### 8.5 Where the roles sit in a job architecture
+
+The job architecture used here is the Radford (Aon) global job leveling methodology, chosen because a large part of this industry already grades against it, which is what makes a role definition usable for hiring and pay rather than only for development. Its structure is taken; its wording is not. Every level descriptor in `job_levels.csv` is written in this model's own words, and the pairing of professional levels with management titles is the typical industry alignment, which individual employers configure for themselves.
+
+The four roles are mapped onto the professional track. Every value here is **proposed** and awaits review.
+
+| Role | Typical | Range |
+|---|---|---|
+| Scrum Master | 3 | 3 to 4 |
+| Agile Team Coach | 4 | 3 to 4 |
+| Agile Coach | 4 | 4 to 5 |
+| Enterprise Agile Coach | 5 | 5 to 6 |
+
+Four things follow, and they are the reason the mapping is worth having.
+
+**The ladder is an individual-contributor ladder.** All four roles sit on the professional track. The other tracks are management and support, so the step out of the fourth role is a change of track and not a fifth rung. Levels across tracks are grouped into shared grades where the market prices them alike, so the upper roles can be held either as a professional or as a manager at the same grade — the same grade bought two ways, one by advising and one by owning. Which track a position sits on follows the job, specifically whether it carries hiring, pay and performance. It never follows the person in it.
+
+**Professional level 3 is the career level** — the point of full autonomy, past which progression is not expected of a complete career. It is where the ordinary Scrum Master sits. A competent Scrum Master therefore already stands where an employer treats a career as finished, and everything above, the Agile Team Coach included, is elective. There is no level below it for this work, because the profession is not entered at the start of a career: people requalify into it carrying experience from somewhere else.
+
+**The ladder is not a ladder of levels.** Four roles occupy three levels. A senior Scrum Master and a fully performing Agile Team Coach sit on the same one, which is the market's Senior Scrum Master title stated as a grade rather than argued about: it is the Agile Team Coach's job under another name. What separates the two is the job — any agile method rather than Scrum, four to six teams rather than one, the teams' managers among the clients — so the first step is largely lateral. The model's claim that it is the largest step stands, but it means the largest change in the content of the job, not the largest rise in seniority. The difference has to be legible in which skills each role needs, or the model cannot tell them apart at all.
+
+**Reach grows about two and a half times faster than grade.** Across the ladder reach runs from one team to dozens, five steps, while the job level runs from 3 to 5, two. The cause is not an accident of this ladder. A job architecture prices resource ownership and decision rights; this family declines both by design. It is **advisory at every level**, and what changes as it climbs is who is advised and about what, not what it is accountable for. So it buys its levels with the altitude of its clients rather than with span of control, and altitude is cheaper. The compression also explains the title chaos the project started from: when four genuinely different jobs are squeezed into three grades, titles end up doing the work the grades are not doing.
+
+That last point sets the ceiling. Purely advisory work runs out at professional level 5. Level 6 asks for accountability the family declines, so it is reached only where the role stops advising a function and starts leading one — a head of agile delivery, which is a different job rather than a further rung of this one. The generic model allows 6 and records the condition; an organisation with no such position caps itself lower in its own profile. The cap is deliberately not generic: the containment rule catches an organisation's name, not its shape, and a ceiling borrowed from one employer would be its shape.
+
+**Experience.** A job architecture counts a whole career; this model's track record counts years in the role before. The two are not the same count and must not be read as one. The model states the market standard for the first role and leaves to a profile the question of whether those years are general delivery experience or time already spent in the role, because the answer differs by employer and the model has no basis to settle it.
 
 ## 9. The role-to-space map, balance and the job market
 
@@ -315,7 +371,8 @@ A level is met when its statements are true of the person most of the time. Havi
 
 - **To enter a role:** the skills at the required levels, the second pillar, and the choice requirements.
 - **To be confirmed in it:** the behaviour and outcomes at the role's reach.
-- **Outside reference:** the levels of responsibility in SFIA (autonomy, influence, complexity, knowledge, business skills) serve as an outside check on where a role sits against other professions.
+- **Grade:** the job level each role maps to, section 8.5, which is what makes the model usable in a pay and promotion structure rather than only in a development conversation. The level is a property of the job; what a candidate brings to it is the skills and the track record above.
+- **Outside reference:** the levels of responsibility in SFIA (autonomy, influence, complexity, knowledge, business skills) serve as an outside check on where a role sits against other professions. The job-level mapping is the second such check, and the two answer different questions: SFIA compares the work, a job architecture compares what employers pay for it.
 
 ## 11. The system map
 
@@ -388,6 +445,8 @@ The pilot ran all ten stages on two capability areas (facilitation, change and t
 | `role_outcomes.csv` | The outcomes that confirm each role in each area |
 | `role_choices.csv` | Each role's second pillar and other choice requirements, with the number asked on entry |
 | `role_track.csv` | Each role's track record for the confirmation gate |
+| `job_tracks.csv`, `job_levels.csv` | The three career tracks, and the professional track's six levels on scope, complexity and impact, with the management title each is comparable to |
+| `role_job_levels.csv` | Each role's typical job level and the range it is seen at, whether it is advisory or accountable, and the condition for reaching the top of its range |
 | `board_ladder.csv` | The workshop board's step items and what each maps to |
 | `assertions.csv` | Decisions written as checks |
 | `market.csv` | Further signals read from the advert sample, each with its reading. The shares per area are calculated from `research_notes/Job advert sample/adverts_coded.csv` |

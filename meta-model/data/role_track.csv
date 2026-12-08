@@ -1,5 +1,5 @@
 role_id,item,amount,unit,statement,basis,source
-SM,practice,0,years,None. The Scrum Master is the entry role of the ladder.,sourced,The Certified ScrumMaster of Scrum Alliance has no experience requirement.
+SM,practice,2,years,Two years of professional experience in delivery or a comparable setting.,proposed,"Market standard rather than a certification gate. The Certified ScrumMaster of Scrum Alliance has no experience requirement, but the role is not entered at the start of a career: people requalify into it carrying experience from elsewhere, which is why the profession has no junior rung and why the role calibrates at professional level 3. Whether these years are general delivery experience or time already spent as a Scrum Master is deliberately left open here for a profile to settle."
 ATC,practice,2,years,Two years as a Scrum Master or in a comparable role.,proposed,Comparable published threshold: Scrum Alliance CSP-SM asks for 24 months as a Scrum Master in the past five years.
 AC,practice,5,years,Five years in agile coaching roles.,proposed,Job advert sample: the median experience asked of an Agile Coach is 5 years (17 adverts that state a number).
 EAC,practice,8,years,Eight years in agile coaching roles.,proposed,Job advert sample: the median experience asked of an Enterprise Agile Coach is 9 years (12 adverts that state a number).
