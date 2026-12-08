@@ -120,6 +120,28 @@ private copy therefore keeps a branch of its own: the shared branch plus one com
 two files, pushed only privately. The job runs on that branch by name, so publishing does not
 depend on a project setting.
 
+## 8 December 2026 — decided, not yet built
+
+Four decisions taken before the next piece of work, which adds two layers of local tailoring
+on top of a redistributed generic model. Recorded here because the reasoning is the part that
+will not be obvious from the diffs.
+
+| Decision | Chosen | Why |
+|---|---|---|
+| How layers relate | **Chained profiles.** A profile declares what it extends; any depth | Each layer is publishable in its own right, so a company-wide job architecture is a product other parts of the organisation can sit on, rather than something duplicated into every local profile |
+| What a layer may do | **Adjust generic values, and add tables and views of its own** | A job architecture is not a tailoring of the model; it is a separate structure mapped onto it. Keeping the generic tables adjust-only means every existing check still means what it meant |
+| Version numbers | **One component per layer**, `2.3.1` | The number carries the whole provenance, and the staleness guard that already exists for one link applies to each link in the chain |
+| Changelog | **Narrative plus a generated list of changes** | A release needs someone to say what it means; the mechanical half cannot drift from the data, so the two together are both readable and true |
+
+Two consequences worth stating, because they are easy to miss:
+
+- **Order matters.** The generic redistribution has to land before the layers are built. A generic
+  bump invalidates every layer beneath it by design, so building layers first would invalidate
+  them immediately.
+- **A layer's tables need a generic way into the prose.** The marker that renders one is written
+  so that `build.py` never learns an organisation's vocabulary: the mechanism is shared, the
+  table and the words around it belong to the layer.
+
 ## Rules that have to keep holding
 
 1. Nothing specific to an organisation outside `profiles/<name>/` and `dist/<name>/` — including
