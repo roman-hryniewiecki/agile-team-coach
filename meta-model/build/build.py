@@ -2950,6 +2950,24 @@ def generated_changes(baseline):
         return f"*The list of changes could not be generated: {exc}*\n", {}
 
 
+def leading_points(text):
+    """The first bulleted list of a release file: the short answer to what changed.
+
+    A release file opens with it, so the published index can show the points under that
+    version without anybody writing them a second time.
+    """
+    points, started = [], False
+    for line in re.sub(r"^#[^\n]*\n", "", text, count=1).splitlines():
+        if re.match(r"\s*[-*]\s+", line):
+            points.append(re.sub(r"^\s*[-*]\s+", "", line).strip())
+            started = True
+        elif started and line.startswith((" ", "\t")) and line.strip():
+            points[-1] += " " + line.strip()          # a bullet wrapped over two lines
+        elif started and line.strip():
+            break
+    return points
+
+
 def demote(text, levels):
     """Push every heading down, so a release file reads as a section of the notes."""
     return re.sub(r"^(#{1,5})(?=\s)", lambda m: "#" * (len(m.group(1)) + levels), text, flags=re.M)
@@ -3007,17 +3025,11 @@ def build_release_notes():
         PRINT_SOURCE[RELEASE_KEY].write_text(role_doc_page(RELEASE_KEY, RELEASE_NAME, text, True), encoding="utf-8")
     # The published index copies builds rather than rebuilding them, so it cannot work out what
     # changed. It reads this instead: the opening of the written account, and the counts.
-    here = RELEASES / f"{MAJOR}.md"
-    summary = ""
-    if here.exists():
-        after_heading = re.sub(r"^#[^\n]*\n", "", here.read_text(encoding="utf-8"), count=1)
-        for para in after_heading.split("\n\n"):
-            para = para.strip()
-            if para and not para.startswith(("*", "#", "|")):
-                summary = " ".join(para.split())
-                break
+    here = (PROFILE_DIR / "releases" / f"{BUILD_VERSION}.md") if PROFILE_DIR is not None \
+        else (RELEASES / f"{MAJOR}.md")
+    points = leading_points(here.read_text(encoding="utf-8")) if here.exists() else []
     (REPO / "release-summary.md").write_text(
-        f"# Version {BUILD_VERSION}\n\n{summary}\n" if summary else f"# Version {BUILD_VERSION}\n", encoding="utf-8")
+        f"# Version {BUILD_VERSION}\n\n" + "".join(f"- {p}\n" for p in points), encoding="utf-8")
 
 
 def build_role_docs(texts):
