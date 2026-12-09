@@ -550,18 +550,12 @@ To change the model, edit the data files and run the build. The spreadsheet and 
 | The one-page role comparison (HTML and PDF) | Entirely from the data |
 | The positioning overview and the role definition (markdown and PDF) | From the text files in `meta-model/text`. A marker such as `{{reach:ATC}}` or `{{table:services:ATC}}` is replaced by a value or a table from the data. To change wording, edit the text file; to change a level or a number, edit the data. The build stops if a marker cannot be filled |
 
-## 15. What changed from version 0.1
+## 15. What changed between versions
 
-| Version 0.1 | Version 0.2 | Why |
-|---|---|---|
-| Five families of dimensions | Six kinds of thing | The families mixed what a person can do, what a role is given and what has happened |
-| Depth and reach as two independent values | Skill enables reach: a minimum level per reach step, and skills that exist only at larger reach | A larger reach needs better skill; the relation runs one way |
-| A level described by skill alone | A level as skill, behaviour and outcome | A capability can be declared or observed, and observed outcomes are the stronger evidence |
-| Five levels of depth for every skill | Levels 1 to 4 for skills; level 5 as a distinction for the whole person | Level 5 needs a second pillar, which lies outside any one skill |
-| Skills listed as in the Skills index | Skills arranged along a work cycle | The work has an order, and owning more of it is what a higher level means |
-| One gate for a role | Two gates: entry and confirmation | A person can be ready before having had the chance to prove it |
-| Methods mastered and experience as dimensions | Both derived from other items | They are counts and records, not things in their own right |
-| A causal loop diagram with numeric gain ranges | A conceptual system map with strong, moderate and weak links | The map is a thinking aid; numbers suggested a precision that does not exist |
+Each version's changes are in its release notes, in `meta-model/releases`: a written account of
+what the release means, and a list of what changed in the model, generated so that it cannot
+drift from the data. The table that used to be here, comparing version 0.1 with 0.2, is in the
+notes for version 1, which is where the rest of the 0.x drafts are described as well.
 
 ## 16. What the version 0.2 pilot showed
 

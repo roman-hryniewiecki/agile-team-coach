@@ -116,7 +116,31 @@ This also means a profile is never the place to fix a general problem. If the ge
 
 The paths where an organisation's content belongs, `profiles/<name>/` and `dist/<name>/`, are left out of the check; `dist/generic/` is not. A hook refuses to run without a local list, so that it never passes blind; an empty list is allowed and checks the generic traces only. The check reads text, the links and metadata of a PDF and the parts of a spreadsheet. It cannot read words inside an image.
 
-## 4. Two repositories
+## 4. Release notes
+
+**Every version ships release notes.** They have two halves, and the split is the point:
+
+- **What the release means**, written by hand, in `meta-model/releases/<version>.md`. A release needs someone to say what it is for and what to be careful of; no generator can do that.
+- **What changed**, generated from the model on every build by `tools/model_diff.py`. It compares the two states row by row, matching rows on the key columns the build declares, so an edited row reads as a changed value and not as one row removed and another added.
+
+Written beside each other, the two cannot drift: the mechanical half is regenerated from the data every time, and if the narrative stops matching it, that is visible on the same page.
+
+**What the notes cover is the model, and only the model**: `meta-model/data`, the prose in `meta-model/text`, and the method in `meta-model/Methodology.md`, which is compared section by section because it is prose. A profile's notes additionally cover that profile's own rows.
+
+**What they never cover** is how the model is made: the build script, the tooling, the publishing pipeline, and the project's own working rules. Those change constantly and mean nothing to someone reading a role definition. If you find yourself wanting to mention one in a release note, it belongs in `agents/project_history.md` instead.
+
+Each version's baseline — the state it is compared against — is declared in `meta-model/releases/baselines.csv`, and each release is tagged in git, so a comparison is reproducible rather than an exercise in archaeology:
+
+```bash
+python tools/model_diff.py v1 v2        # between two releases
+python tools/model_diff.py v2           # a release against the working folder
+```
+
+The notes are published with the build, as the fourth document and the fourth tab, so a reader who opens a role definition can see what changed since the last version without leaving the page. Each build also writes a `release-summary.md`, which the published index shows under every version.
+
+A profile's notes go in `profiles/<organisation>/releases/<version>.md` and stay in the private repository, as everything else about that organisation does.
+
+## 5. Two repositories
 
 The generic model is public. A tailored copy is not. They are kept in two repositories that share one history:
 
@@ -150,7 +174,7 @@ git remote set-url --push upstream DISABLED-pull-only-on-this-machine
 
 A profile must also set its own `repo_url`, in `profiles/<organisation>/data/model.csv`. The links in a generated HTML page are absolute, built on that value; left at the generic one, every link in a tailored document would point into the public repository, at paths that exist only in the private one, with the profile's name in each of those public URLs. The build refuses to run a profile that has not changed it.
 
-## 5. Publishing to GitLab Pages
+## 6. Publishing to GitLab Pages
 
 The two publishing files, `.gitlab-ci.yml` and `ci/pages.py`, are deliberately **not** tracked here; `.gitignore` lists them. They do nothing in a repository hosted on GitHub, and the pipeline names a runner that belongs to one organisation, which is the kind of detail the containment rule above keeps out of the shared model. Their last tracked version is in commit `1bac00d`, which is where to recover them from. In that version the runner's name is a placeholder, `RUNNER_TAG`, to be replaced with your own.
 

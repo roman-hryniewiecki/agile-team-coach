@@ -2255,6 +2255,9 @@ def build_one_pager():
 TEXT = ROOT / "text"
 DOCS = (("positioning-overview", "Agile Team Coach - positioning overview"),
         ("role-definition", "Agile Team Coach - role definition and skills"))
+# The release notes are a fourth document, but not one of DOCS: their text is composed here
+# from the written account and a generated comparison, not read from meta-model/text.
+RELEASE_KEY, RELEASE_NAME = "release-notes", "Agile Team Coach - release notes"
 REPO_URL = model.get("repo_url", "").rstrip("/")
 VIEWS_PREFIX = "meta-model/views/"
 
@@ -2267,7 +2270,8 @@ def repo_path(url):
     the first two kinds resolve differently; source files are untouched.
     """
     path, hash_, anchor = url.partition("#")
-    siblings = {f"{name}{ext}" for name in [n for _, n in DOCS] + [ONE_PAGER] for ext in (".md", ".pdf", ".html")}
+    siblings = {f"{name}{ext}" for name in [n for _, n in DOCS] + [ONE_PAGER, RELEASE_NAME]
+                for ext in (".md", ".pdf", ".html")}
     if path.replace("%20", " ") in siblings:
         return f"{DIST_REL}/{path}{hash_}{anchor}"
     if path.startswith(VIEWS_PREFIX):
@@ -2800,7 +2804,8 @@ def localise(text):
 # them. The bar is navigation, not content, so it is left out of the printed PDF.
 TABS = (("index.html", "One-page comparison"),
         ("role-definition.html", "Role definition and skills"),
-        ("positioning-overview.html", "Positioning overview"))
+        ("positioning-overview.html", "Positioning overview"),
+        ("release-notes.html", "Release notes"))
 
 TAB_CSS = """
 .tabs{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:0 0 1.75rem;
@@ -2916,6 +2921,105 @@ def role_doc_page(key, name, text, for_print):
             f"<style>{DOC_CSS}{TAB_CSS}{screen_css}</style></head><body>{body}{script}</body></html>\n")
 
 
+RELEASES = SOURCE_ROOT / "meta-model" / "releases"
+
+
+def release_baselines():
+    """version -> (baseline revision, its name, note), from meta-model/releases/baselines.csv."""
+    path = RELEASES / "baselines.csv"
+    if not path.exists():
+        return {}
+    return {r["version"]: (r["baseline"], r.get("baseline_name", r["baseline"]), r.get("note", ""))
+            for r in rows_of(path, "baselines.csv")}
+
+
+def generated_changes(baseline):
+    """The list of what changed, produced from the data rather than written.
+
+    Needs git and the baseline tag. A copy of the repository without its history can still be
+    built; it gets the written account alone, and says so rather than leaving a silent gap.
+    """
+    try:
+        sys.path.insert(0, str(SOURCE_ROOT / "tools"))
+        import model_diff
+        body, totals = model_diff.report(baseline, None)
+        return body, totals
+    except SystemExit as exc:                      # the baseline is not a revision in this copy
+        return f"*The list of changes needs the repository's history, which this copy does not have ({exc}).*\n", {}
+    except Exception as exc:                       # noqa: BLE001 - never fail a build over the notes
+        return f"*The list of changes could not be generated: {exc}*\n", {}
+
+
+def demote(text, levels):
+    """Push every heading down, so a release file reads as a section of the notes."""
+    return re.sub(r"^(#{1,5})(?=\s)", lambda m: "#" * (len(m.group(1)) + levels), text, flags=re.M)
+
+
+def release_notes_text():
+    """The release notes document: what this version means, what changed, and what came before."""
+    baselines = release_baselines()
+    parts = [f"# Release notes\n", f"The model is at version {MAJOR}. "
+             "Each version is described twice over: what the release means, written by hand, and "
+             "what changed in it, generated from the model so that the two cannot disagree.\n"]
+    # A tailored build leads with what this organisation changed, because that is what its
+    # readers are being asked to look at; the generic version it rests on follows.
+    if PROFILE_DIR is not None:
+        mine = PROFILE_DIR / "releases" / f"{BUILD_VERSION}.md"
+        parts.append(demote(mine.read_text(encoding="utf-8"), 1).rstrip() + "\n" if mine.exists()
+                     else f"## Adjustment {MINOR}\n\n*No written account of this adjustment yet: "
+                          f"add `{mine.relative_to(SOURCE_ROOT)}`.*\n")
+        parts.append(f"## The model this is built on: version {MAJOR}\n")
+    here = RELEASES / f"{MAJOR}.md"
+    if here.exists():
+        parts.append(demote(here.read_text(encoding="utf-8"), 1 if PROFILE_DIR is None else 2).rstrip() + "\n")
+    else:
+        parts.append(f"## Version {MAJOR}\n\n*No written account of this version yet: "
+                     f"add `meta-model/releases/{MAJOR}.md`.*\n")
+    baseline, baseline_name, note = baselines.get(str(MAJOR), (None, "", ""))
+    parts.append("## What changed in the model\n")
+    if baseline:
+        parts.append(f"Compared with {baseline_name}.{(' ' + note) if note else ''}\n")
+        body, _ = generated_changes(baseline)
+        parts.append(body)
+    else:
+        parts.append(f"*No baseline is recorded for version {MAJOR} in "
+                     "`meta-model/releases/baselines.csv`, so the comparison was not made.*\n")
+    earlier = sorted((p for p in RELEASES.glob("*.md") if p.stem != str(MAJOR)),
+                     key=lambda p: version_sort(p.stem), reverse=True)
+    if earlier:
+        parts.append("## Earlier versions\n")
+        for p in earlier:
+            parts.append(demote(p.read_text(encoding="utf-8"), 2).rstrip() + "\n")
+    return "\n".join(parts)
+
+
+def version_sort(name):
+    return [int(n) if n.isdigit() else 0 for n in re.split(r"[.\-]", name)]
+
+
+def build_release_notes():
+    """Write the fourth document, and the short summary the published index shows per version."""
+    text = release_notes_text()
+    (REPO / f"{RELEASE_NAME}.md").write_text(localise(text), encoding="utf-8")
+    (REPO / f"{RELEASE_KEY}.html").write_text(role_doc_page(RELEASE_KEY, RELEASE_NAME, text, False), encoding="utf-8")
+    if PRINT_DIR is not None:
+        PRINT_SOURCE[RELEASE_KEY] = PRINT_DIR / f"{RELEASE_KEY}.html"
+        PRINT_SOURCE[RELEASE_KEY].write_text(role_doc_page(RELEASE_KEY, RELEASE_NAME, text, True), encoding="utf-8")
+    # The published index copies builds rather than rebuilding them, so it cannot work out what
+    # changed. It reads this instead: the opening of the written account, and the counts.
+    here = RELEASES / f"{MAJOR}.md"
+    summary = ""
+    if here.exists():
+        after_heading = re.sub(r"^#[^\n]*\n", "", here.read_text(encoding="utf-8"), count=1)
+        for para in after_heading.split("\n\n"):
+            para = para.strip()
+            if para and not para.startswith(("*", "#", "|")):
+                summary = " ".join(para.split())
+                break
+    (REPO / "release-summary.md").write_text(
+        f"# Version {BUILD_VERSION}\n\n{summary}\n" if summary else f"# Version {BUILD_VERSION}\n", encoding="utf-8")
+
+
 def build_role_docs(texts):
     global PAGE_DIR, PRINT_DIR
     PAGE_DIR = ""       # these pages sit at the top of the build, beside index.html
@@ -2997,6 +3101,7 @@ build_ladder()
 build_system_map()
 build_one_pager()
 build_role_docs(ROLE_DOC_TEXT)
+build_release_notes()
 
 print("All checks passed:")
 for c in CHECKS:
@@ -3022,7 +3127,8 @@ print("Written to", REPO)
 if not NO_PDF:
     for name, n in export_pdfs(["role-space-map", "role-ladder", "system-map", "area-pages",
                                 ("one-page role comparison", REPO / "index.html", REPO / f"{ONE_PAGER}.pdf")]
-                               + [(key, PRINT_SOURCE[key], REPO / f"{name}.pdf") for key, name in DOCS]).items():
+                               + [(key, PRINT_SOURCE[key], REPO / f"{name}.pdf")
+                                  for key, name in list(DOCS) + [(RELEASE_KEY, RELEASE_NAME)]]).items():
         print(f"  {name}.pdf: " + ("not created" if n is None else f"{n} page(s)"))
         if name in ONE_PAGE_VIEWS and n and n > 1:
             print(f"  WARNING: {name}.pdf is made to fit one page and has {n}. The fonts on this machine are wider "

@@ -123,6 +123,31 @@ private copy therefore keeps a branch of its own: the shared branch plus one com
 two files, pushed only privately. The job runs on that branch by name, so publishing does not
 depend on a project setting.
 
+### Release notes, as a standing rule (9 December 2026)
+
+A version that cannot say how it differs from the one before it is hard to adopt and impossible
+to review. Every version now ships notes in two halves: what the release means, written by
+hand in `meta-model/releases/`, and what changed, generated from the data on every build. The
+split is the whole idea — a release needs someone to say what it is for, and the mechanical
+half has to be incapable of drifting from the model.
+
+Decisions taken with it:
+
+| Decision | Chosen | Why |
+|---|---|---|
+| What the notes cover | The model, its prose and the method. **Never** the build, the tooling, the pipeline or these working rules | Those change constantly and mean nothing to someone reading a role definition. This file is where they belong |
+| What version 1's notes describe | The whole 0.1 to 1 arc | Version 1 was a renumbering of 0.8, so comparing those two says only that the number changed. The useful statement is that version 1 is the model being built, around 1,400 rows across 32 tables |
+| Where they are read | A fourth document and a fourth tab in every build | Somebody holding a role definition is exactly the person who needs to know what moved since the last one |
+| The cumulative history | Inside the build output, not a file at the repository root | A generated file outside `dist` would break the line between what is written and what is generated. The repository's own record is the written narratives |
+| Baselines | Declared in `meta-model/releases/baselines.csv`, releases tagged in git | Otherwise every comparison starts by rediscovering which commit was which, and the rule decays |
+
+Two things found on the way. The comparison tool crashed on any range reaching back past a
+change in the shape of a table: it fell back to a key column from the newer side and then
+looked for it in the older rows. It now reports such a table as restructured, which is the
+honest answer — between those two states the table was rebuilt, not edited. And the method
+document held a table comparing versions 0.1 and 0.2, which was release-note content in the
+wrong place; it has moved into the notes for version 1.
+
 ## 8 December 2026 — decided, not yet built
 
 Four decisions taken before the next piece of work, which adds two layers of local tailoring
