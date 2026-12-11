@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Release notes</title><style>
+@page { size: A4; margin: 15mm 15mm 17mm; @bottom-center { content: counter(page); font-size: 8pt; color: #6b7280; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #fff; color: #1c1f24;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 9.6pt; line-height: 1.42; }
+.doc { max-width: 182mm; margin: 0 auto; padding: 10mm 0 14mm; }
+@media print { .doc { max-width: none; padding: 0; } }
+h1 { font-size: 19pt; line-height: 1.2; margin: 0 0 2mm; letter-spacing: -.01em; }
+h1 + p { color: #5b6470; font-size: 8.6pt; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2.2mm; padding-bottom: 1mm; border-bottom: .3mm solid #cbd5e1; break-after: avoid; }
+h3 { font-size: 11pt; margin: 5mm 0 1.6mm; break-after: avoid; }
+h4 { font-size: 9.8pt; margin: 4mm 0 1.2mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5.5mm; }
+li { margin-bottom: .8mm; }
+a { color: #1d4ed8; text-decoration: none; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f1f5f9; padding: 0 .8mm; border-radius: .6mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.2mm 0 4mm; font-size: 8.2pt; line-height: 1.33; }
+table.wide { font-size: 7.5pt; }
+thead { display: table-header-group; }
+th { background: #334155; color: #fff; text-align: left; vertical-align: bottom; padding: 1.2mm 1.6mm; font-weight: 600; }
+td { border-bottom: .2mm solid #d5dae1; padding: 1.2mm 1.6mm; vertical-align: top; }
+tr { break-inside: avoid; }
+td:first-child { width: 17%; }
+table.roles { table-layout: fixed; }
+table.roles th:first-child { width: 15%; }
+table.c2 td:first-child, table.c3 td:first-child { width: 24%; }
+
+.tabs{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:0 0 1.75rem;
+padding:0 0 .6rem;border-bottom:1px solid #d9d9d6;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.tabs .ver{margin-left:auto;color:#8a8a8a;font-size:.82em}
+/* One frame for all three documents, so the bar does not move as a reader changes tab.
+   .page is the one-page comparison, .frame the two prose documents. The width is absolute
+   on purpose: rem would resolve differently on the two, whose root font sizes differ. */
+@media screen{
+  html,body{background:#eef0f3}
+  .page,.frame{width:auto;max-width:1280px;margin:6mm auto;padding:6mm 7mm 8mm;
+    background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+}
+.tabs a{color:#0b4f9e;text-decoration:none;padding:.15rem 0;border-bottom:2px solid transparent}
+.tabs a:hover{border-bottom-color:#b9c9dd}
+.tabs a[aria-current=page]{color:#1a1a1a;font-weight:600;border-bottom-color:#1a1a1a}
+@media print{.tabs{display:none}}
+
+@media screen{
+  .shell{display:flex;gap:2rem;align-items:flex-start}
+  .toc{position:sticky;top:1rem;flex:0 0 15rem;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.2rem .5rem 2rem 0}
+  .toc h2{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;font-weight:600;
+    margin:0 0 .7rem;padding:0;border:0}
+  .toc ol{list-style:none;margin:0;padding:0}
+  .toc li{margin:0}
+  .toc a{display:block;padding:.32rem .7rem;color:#48525f;border-left:2px solid #e0e0db;line-height:1.3;font-size:.82rem}
+  .toc a:hover{background:#e9e9e4;color:#15181c}
+  .toc a.here{color:#15181c;font-weight:600;border-left-color:#15181c;background:#e9e9e4}
+  .doc{max-width:none;width:100%;min-width:0;margin:0;padding:0}
+  .doc>p,.doc>ul,.doc>ol{max-width:46rem}
+  .doc table{font-size:9.2pt}
+  .doc table.wide{font-size:8.6pt}
+}
+@media print{.toc{display:none}.shell{display:block}
+  .frame{max-width:none;margin:0;padding:0;background:#fff;box-shadow:none}}
+</style></head><body><div class="frame"><nav class="tabs"><a href="./">One-page comparison</a><a href="role-definition.html">Role definition and skills</a><a href="positioning-overview.html">Positioning overview</a><a href="release-notes.html" aria-current="page">Release notes</a><span class="ver">Version 3.0 (Complete in first draft: all 14 capability areas, for review), 2026-12-11</span></nav><div class="shell"><nav class="toc"><h2>Contents</h2><ol><li><a href="#version-3">Version 3</a></li><li><a href="#what-changed-in-the-model">What changed in the model</a></li><li><a href="#earlier-versions">Earlier versions</a></li></ol></nav><div class="doc"><h1 id="release-notes">Release notes</h1>
+<p>The model is at version 3. Each version is described twice over: what the release means, written by hand, and what changed in it, generated from the model so that the two cannot disagree.</p>
+<h2 id="version-3">Version 3</h2>
+<p><em>11 December 2026. Previous: version 2.</em></p>
+<ul>
+<li>The <strong>track record is split across the two gates</strong>: the years are asked on entry, the hours, breadth and changes at confirmation. Nothing in the record can now be demanded of someone who has not yet held the role.</li>
+<li>The Scrum Master's <strong>two years are defined</strong>: time in the role or close to it, on top of an earlier working career. That is what reconciles two years with a job level reached after about five — the role is entered mid-career.</li>
+<li>The <strong>Agile Coach's level 5 has a condition</strong>, like the other two roles with a ceiling above their typical level: the clients are the leaders of a function, and the advice covers more than one department.</li>
+<li>The <strong>job level has a place on the system map</strong>, on reach and on the perceived value of the role, so every element of the model is covered again.</li>
+<li><strong>Version rules written down</strong>: any change to a value or a table raises the version; layout and wording do not. A version folder is final once a newer version exists.</li>
+</ul>
+<h3 id="what-to-be-careful-of">What to be careful of</h3>
+<ul>
+<li>The job level is still shown only in the model document and the data, not in the role definition, the overview or the one-page comparison. That is now a decision: the role name carries what a reader of those documents needs.</li>
+<li>The management title beside each level stays empty, and the ceiling stays open at level 6. Both are configured per employer.</li>
+<li>Everything in the three job-level tables is still marked <code>proposed</code>.</li>
+</ul>
+<h2 id="what-changed-in-the-model">What changed in the model</h2>
+<p>Compared with version 2. Closes the decisions left open by the review of 8 December. Small in the data and settling in effect.</p>
+<p>Summary: 0 tables added, 0 tables removed, 0 tables restructured, 1 rows added, 0 rows removed, 5 values changed; 1 text file(s) changed; 7 section(s) of the method changed.</p>
+<h3 id="the-model">The model</h3>
+<h4 id="map_coveragecsv"><code>map_coverage.csv</code></h4>
+<p>Rows added: <code>JOBLEVEL</code>.</p>
+<h4 id="modelcsv"><code>model.csv</code></h4>
+<table class="c4"><thead><tr>
+<th>Row</th>
+<th>Column</th>
+<th>Before</th>
+<th>After</th>
+</tr></thead><tbody>
+<tr><td>version</td><td>value</td><td>2</td><td>3</td></tr>
+<tr><td>date</td><td>value</td><td>2026-12-08</td><td>2026-12-11</td></tr>
+</tbody></table>
+<h4 id="role_job_levelscsv"><code>role_job_levels.csv</code></h4>
+<table class="c4"><thead><tr>
+<th>Row</th>
+<th>Column</th>
+<th>Before</th>
+<th>After</th>
+</tr></thead><tbody>
+<tr><td>AC</td><td>condition_for_max</td><td>(empty)</td><td>The clients are the leaders of a function, and the advice covers more than one department.</td></tr>
+</tbody></table>
+<h4 id="role_trackcsv"><code>role_track.csv</code></h4>
+<table class="c4"><thead><tr>
+<th>Row</th>
+<th>Column</th>
+<th>Before</th>
+<th>After</th>
+</tr></thead><tbody>
+<tr><td>SM / practice</td><td>statement</td><td>Two years of professional experience in delivery or a comparable setting.</td><td>Two years in the role or close to it, on top of earlier working experience.</td></tr>
+<tr><td>SM / practice</td><td>source</td><td>Decided by the project owner on 8 December 2026: the Scrum Master is not an entry-level role, and two years is the realistic market requirement. Market standar…</td><td>Decided by the project owner on 8 December 2026: the Scrum Master is not an entry-level role, and two years is the realistic market requirement. Market standar…</td></tr>
+</tbody></table>
+<h3 id="the-text-of-the-role-documents">The text of the role documents</h3>
+<h4 id="role-definitionmd-4-lines-added-or-reworded-4-removed-or-replaced"><code>role-definition.md</code>: 4 line(s) added or reworded, 4 removed or replaced</h4>
+<table class="c2"><thead><tr>
+<th></th>
+<th>Line</th>
+</tr></thead><tbody>
+<tr><td>before</td><td>1. <strong>The entry gate</strong> looks at demonstrated skill: the entry profile, the second pillar, the methods and the track record.</td></tr>
+<tr><td>before</td><td>2. <strong>The confirmation gate</strong> looks at observed results at the role's reach, within an agreed period. For the Agile Team Coach the period is {{period:ATC}} *(pr…</td></tr>
+<tr><td>after</td><td>1. <strong>The entry gate</strong> looks at demonstrated skill and at what the person brings: the entry profile, the second pillar, the methods, and the time already spent …</td></tr>
+<tr><td>after</td><td>2. <strong>The confirmation gate</strong> looks at observed results at the role's reach, within an agreed period, and at the rest of the track record — the coaching hours, …</td></tr>
+<tr><td>before</td><td>2. <strong>Entering.</strong> At the entry gate the person shows the mandatory areas in full and {{w:entry_electives:ATC}} of the {{w:elective:ATC}} elective areas, Scrum p…</td></tr>
+<tr><td>before</td><td>3. <strong>Confirming.</strong> Within {{period:ATC}} the coach shows results with {{reach:ATC}}: its own outputs, and results in the teams, which it shares with the teams …</td></tr>
+<tr><td>after</td><td>2. <strong>Entering.</strong> At the entry gate the person shows the mandatory areas in full and {{w:entry_electives:ATC}} of the {{w:elective:ATC}} elective areas, Scrum p…</td></tr>
+<tr><td>after</td><td>3. <strong>Confirming.</strong> Within {{period:ATC}} the coach shows results with {{reach:ATC}}: its own outputs, and results in the teams, which it shares with the teams …</td></tr>
+</tbody></table>
+<h3 id="the-method">The method</h3>
+<table class="c2"><thead><tr>
+<th>Section</th>
+<th></th>
+</tr></thead><tbody>
+<tr><td>15. What changed between versions</td><td>new</td></tr>
+<tr><td>Role meta-model: methodology</td><td>amended</td></tr>
+<tr><td>8.1 A role has two gates</td><td>amended</td></tr>
+<tr><td>11. The system map</td><td>amended</td></tr>
+<tr><td>13.1 Profiles and versions</td><td>amended</td></tr>
+<tr><td>16. What the version 0.2 pilot showed</td><td>amended</td></tr>
+<tr><td>15. What changed from version 0.1</td><td>removed</td></tr>
+</tbody></table>
+<h2 id="earlier-versions">Earlier versions</h2>
+<h3 id="version-2">Version 2</h3>
+<p><em>8 December 2026. Previous: version 1.</em></p>
+<ul>
+<li>Every role now carries a <strong>job level</strong> as well as a skill depth, so the model can be used for grading and not only for development.</li>
+<li>Scrum Master 3, Agile Team Coach 4, Agile Coach 4, Enterprise Agile Coach 5, on the professional track; ranges overlap by one.</li>
+<li>Level 3 is the <strong>career level</strong>, and the ordinary Scrum Master sits there. Everything above it is elective.</li>
+<li>Four roles across three levels, so the ladder is <strong>not a ladder of levels</strong>. A senior Scrum Master and a full Agile Team Coach share one: the difference is the job, not the grade.</li>
+<li><strong>Reach grows about two and a half times faster than grade</strong>, because the family is advisory at every level and a job architecture prices accountability.</li>
+<li>The <strong>Scrum Master is no longer an entry role</strong>: two years of experience, not none.</li>
+</ul>
+<h4 id="what-to-be-careful-of">What to be careful of</h4>
+<ul>
+<li>Every value in the three new tables is marked <code>proposed</code>.</li>
+<li>The level descriptions are this model's own wording. The method's own are not public and are not reproduced.</li>
+<li>The management title beside each level is left empty, and the ceiling is left open at level 6. Both are configured per employer and belong in a profile, not here.</li>
+<li>Whether the Scrum Master's two years are general delivery experience or time in the role is left for a profile to settle.</li>
+</ul>
+<h3 id="version-1">Version 1</h3>
+<p><em>7 December 2026. Previous: version 0.1.</em></p>
+<ul>
+<li>The <strong>first complete model</strong>: 14 capability areas, four roles, entry and full profiles, and the step between roles calculated rather than written. About 1,400 rows across 32 tables — the generated list below reads as a model being built, not edited.</li>
+<li>The role documents became <strong>generated output</strong> instead of hand-written files.</li>
+<li><strong>Tailoring by profile</strong>, row by row, and versioned output in <code>dist/NAME/VERSION</code>.</li>
+<li><strong>Renumbered from 0.8 to 1</strong>, so a build reads as one number for the model and one for the adjustment. Nothing in the model changed in that step.</li>
+</ul>
+<h4 id="what-to-be-careful-of">What to be careful of</h4>
+<p>Everything is a first draft awaiting review: the levels, the mandatory and elective split, the second pillar, the track record and the confirmation periods. The <code>basis</code> column on every row says where it came from.</p>
+<h4 id="the-structure-was-rebuilt-once-after-the-first-pilot">The structure was rebuilt once, after the first pilot</h4>
+<table class="c3"><thead><tr>
+<th>Version 0.1</th>
+<th>Version 0.2</th>
+<th>Why</th>
+</tr></thead><tbody>
+<tr><td>Five families of dimensions</td><td>Six kinds of thing</td><td>The families mixed what a person can do, what a role is given and what has happened</td></tr>
+<tr><td>Depth and reach as two independent values</td><td>Skill enables reach</td><td>A larger reach needs better skill; the relation runs one way</td></tr>
+<tr><td>A level described by skill alone</td><td>A level as skill, behaviour and outcome</td><td>Observed outcomes are the stronger evidence</td></tr>
+<tr><td>Five levels of depth for every skill</td><td>Levels 1 to 4 for skills; level 5 as a distinction for the whole person</td><td>Level 5 needs a second pillar, which lies outside any one skill</td></tr>
+<tr><td>Skills listed as in the Skills index</td><td>Skills arranged along a work cycle</td><td>The work has an order, and owning more of it is what a higher level means</td></tr>
+<tr><td>One gate for a role</td><td>Two gates: entry and confirmation</td><td>A person can be ready before having had the chance to prove it</td></tr>
+<tr><td>Methods mastered and experience as dimensions</td><td>Both derived from other items</td><td>They are counts and records, not things in their own right</td></tr>
+<tr><td>Numeric gain ranges on the system map</td><td>Strong, moderate and weak links</td><td>The map is a thinking aid; numbers suggested a precision that does not exist</td></tr>
+</tbody></table>
+<p>The remaining drafts filled the structure in: the capability areas in four batches (0.3 to 0.6), then the track record, market comparison and system map (0.7), then the generated role documents (0.8).</p></div></div></div><script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length||!window.IntersectionObserver)return;
+  var by={},order=[],seen={};
+  links.forEach(function(a){
+    var id=decodeURIComponent(a.getAttribute('href').slice(1));
+    by[id]=a;order.push(id);
+  });
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){seen[e.target.id]=e.isIntersecting;});
+    var here=order.filter(function(id){return seen[id];})[0];
+    if(!here)return;
+    links.forEach(function(a){a.classList.remove('here');});
+    by[here].classList.add('here');
+  },{rootMargin:'0px 0px -75% 0px'});
+  order.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)obs.observe(el);
+  });
+})();
+</script></body></html>

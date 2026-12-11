@@ -183,8 +183,8 @@ The toolkit is the set of techniques and instruments the coach works with from d
 
 A role is the role before it plus a step. To hold a role a person passes two gates:
 
-1. **The entry gate** looks at demonstrated skill: the entry profile, the second pillar, the methods and the track record.
-2. **The confirmation gate** looks at observed results at the role's reach, within an agreed period. For the Agile Team Coach the period is {{period:ATC}} *(proposed)*.
+1. **The entry gate** looks at demonstrated skill and at what the person brings: the entry profile, the second pillar, the methods, and the time already spent in practice.
+2. **The confirmation gate** looks at observed results at the role's reach, within an agreed period, and at the rest of the track record — the coaching hours, the breadth of settings and the changes taken part in or led. None of those can be asked of someone who has not yet held the role. For the Agile Team Coach the period is {{period:ATC}} *(proposed)*.
 
 ### Into the role: from Scrum Master
 
@@ -197,8 +197,8 @@ In the model's count this step has a size of {{step:1:size}}. Of that, {{step:1:
 The path has four stages:
 
 1. **Preparing, as a Scrum Master.** Raise the mandatory areas to the level of the role: {{areas:mandatory:ATC}}. Take on a second and third team where possible. Learn one further method to level 3 and use it with a team. Build knowledge of the business area.
-2. **Entering.** At the entry gate the person shows the mandatory areas in full and {{w:entry_electives:ATC}} of the {{w:elective:ATC}} elective areas, Scrum plus {{w:methods_entry:ATC}} further method, and {{pillar:ATC}}. The track record asked is: {{track:ATC:practice}} {{track:ATC:coaching_hours}} {{track:ATC:breadth}} {{track:ATC:changes}} *(proposed)*
-3. **Confirming.** Within {{period:ATC}} the coach shows results with {{reach:ATC}}: its own outputs, and results in the teams, which it shares with the teams and their managers. The table below lists them.
+2. **Entering.** At the entry gate the person shows the mandatory areas in full and {{w:entry_electives:ATC}} of the {{w:elective:ATC}} elective areas, Scrum plus {{w:methods_entry:ATC}} further method, and {{pillar:ATC}}. The time in practice asked is: {{track:ATC:practice}} *(proposed)*
+3. **Confirming.** Within {{period:ATC}} the coach shows results with {{reach:ATC}}: its own outputs, and results in the teams, which it shares with the teams and their managers. The table below lists them. The rest of the track record is shown here too: {{track:ATC:coaching_hours}} {{track:ATC:breadth}} {{track:ATC:changes}} *(proposed)*
 4. **Growing inside the role.** The remaining {{w:later_electives:ATC}} elective areas are raised to the full profile, and the second further method is added. The order follows what the teams need.
 
 {{table:confirmation:ATC}}

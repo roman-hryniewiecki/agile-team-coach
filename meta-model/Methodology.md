@@ -1,6 +1,6 @@
 # Role meta-model: methodology
 
-Version 0.7 of the method, 8 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 added the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). Version 0.6 added profiles, which adjust the model for one organisation, and the two-part version of a build (section 13.1). Version 0.7 adds the job level, a second scale that describes the job and not the person (sections 4.5, 5.3 and 8.5), with the two checks that hold it together (section 13). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/2.0/views/Meta-model.md](../dist/generic/2.0/views/Meta-model.md).
+Version 0.8 of the method, 11 December 2026. Version 0.3 added the entry profile and the full profile of a role (section 8.3). Version 0.4 adds the track record (section 8.1), the market comparison from the coded advert sample (section 9) and the check that every element of the model has a place on the system map (section 11). Version 0.5 added the second part of the role side (functions, services, toolkit and the people around the role, section 8.2) and the role documents generated from the model (section 14). Version 0.6 added profiles, which adjust the model for one organisation, and the two-part version of a build (section 13.1). Version 0.7 adds the job level, a second scale that describes the job and not the person (sections 4.5, 5.3 and 8.5), with the two checks that hold it together (section 13). Version 0.8 splits the track record across the two gates (section 8.1), gives the job level a place on the system map (section 11), and writes down what raises a version and when a version folder is closed (section 13.1). The full model covers all 14 capability areas in a first draft; it is in [dist/generic/3.0/views/Meta-model.md](../dist/generic/3.0/views/Meta-model.md).
 
 ## 1. What this is
 
@@ -219,10 +219,21 @@ A requirement takes one of three forms.
 
 | Gate | What it takes |
 |---|---|
-| Entry | Demonstrated skills at the levels the role requires |
+| Entry | Demonstrated skills at the levels the role requires, and the time in practice the role asks for |
 | Confirmation | Observed behaviour and outcomes at the role's reach, within an agreed period |
 
-The confirmation gate also looks at the track record: the record of past performance. It has four items: time in practice, coaching hours, breadth of settings, and changes taken part in or led. The thresholds are proposals; where a published credential asks for something comparable, it is named next to the threshold. Experience is not a capability of its own. It is evidence that the capability has been used.
+Both gates look at the track record: the record of past performance. It has four items, and they are split between the gates.
+
+| Item | Gate | Why there |
+|---|---|---|
+| Time in practice | Entry | It is what a candidate brings to the role. It can be read before the role starts |
+| Coaching hours | Confirmation | |
+| Breadth of settings | Confirmation | What the role is given a chance to show. None of it can be demanded of someone who has not yet held the role |
+| Changes taken part in or led | Confirmation | |
+
+The thresholds are proposals; where a published credential asks for something comparable, it is named next to the threshold. Experience is not a capability of its own. It is evidence that the capability has been used.
+
+The years are counted as time in the role or close to it, on top of a working career that came before. This is what reconciles a figure of two years for the Scrum Master with a job level the method describes as reached after about five: the role is entered mid-career, by people requalifying into it. An employer that counts the years differently says so in its own profile.
 
 A person who has passed the first gate and not yet the second is ready but not yet proven. This is how the model handles someone who has the skills for the next role and has not yet had the chance to show them at that scale.
 
@@ -417,7 +428,7 @@ Directions and strengths rest on common sense and on views that are widely share
 
 **Leverage points.** A leverage point is a variable that someone can act on and that sits on the loops that matter most. Each one is listed with the reason and with who can act on it.
 
-**Coverage.** The map covers the whole model at concept level. Each capability area and each other element of the model (the methods requirement, the second pillar, reach, the track record, the role side, the entry and full profile) is placed on one or more variables. The build checks that every element has a place and that a path of links joins the variables it names.
+**Coverage.** The map covers the whole model at concept level. Each capability area and each other element of the model (the methods requirement, the second pillar, reach, the track record, the role side, the entry and full profile, the job level) is placed on one or more variables. The build checks that every element has a place and that a path of links joins the variables it names.
 
 ## 12. How the full model is built
 
@@ -529,6 +540,8 @@ A build has a version of two whole numbers.
 
 A profile names the generic version it was written against. Once the generic model has moved to a new version, the build refuses the profile until it has been reviewed against that version and its adjustment number set back to 0. Each build is written to `dist/NAME/<version>`, so the generic and the tailored documents have the same layout and can be compared.
 
+What raises the number: any change to a value or to a table. A change to layout or wording does not; it is rebuilt into the newest version folder only. A version folder is final once a newer version exists, and is never rebuilt after that, because the documents in it may be what someone was measured against.
+
 The version of the method, at the top of this document, is counted separately from the version of the model.
 
 ## 14. Basis tags and changes
@@ -559,7 +572,7 @@ notes for version 1, which is where the rest of the 0.x drafts are described as 
 
 ## 16. What the version 0.2 pilot showed
 
-The pilot's results were the first form of the model document, which is now [dist/generic/2.0/views/Meta-model.md](../dist/generic/2.0/views/Meta-model.md).
+The pilot's results were the first form of the model document, which is now [dist/generic/3.0/views/Meta-model.md](../dist/generic/3.0/views/Meta-model.md).
 
 1. **The inputs sort cleanly.** The workshop board, the role brief and the repository description hold 83 items once compound items are split. Every one has a class and a place. 34 are capabilities, 15 describe roles, 11 describe situations, and only 2 describe performance and 6 outcomes. The inputs say much about what a person can do and little about what is observed and achieved, which is where the outcome statements had to be written new.
 2. **Most of the model is still ahead.** 45 items have a place in the pilot; 38 wait for areas that are not built yet, mainly coaching, leadership, delivery and project management, and ways-of-working design.

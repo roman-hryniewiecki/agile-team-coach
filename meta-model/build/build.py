@@ -872,7 +872,7 @@ for r in map_leverage:
 # ----------------------------------------------------------------------------
 # System map: every element of the model has a place on it
 # ----------------------------------------------------------------------------
-COVER_FIXED = ("METHODS", "PILLAR", "REACH", "TRACK", "ROLE", "ENTRY")
+COVER_FIXED = ("METHODS", "PILLAR", "REACH", "TRACK", "ROLE", "ENTRY", "JOBLEVEL")
 COVER = {r["element"]: r for r in map_coverage}
 unique(map_coverage, ("element",), "map_coverage.csv")
 for el in list(AREA_IDS) + list(COVER_FIXED):
@@ -895,21 +895,26 @@ for r in map_coverage:
 # ----------------------------------------------------------------------------
 # Track record: what the confirmation gate asks of the past
 # ----------------------------------------------------------------------------
-TRACK_ITEMS = (("practice", "Time in practice"), ("coaching_hours", "Coaching hours"),
-               ("breadth", "Breadth of settings"), ("changes", "Changes taken part in or led"))
+# The gate each item belongs to. Decided on 11 December 2026: the years are what a candidate
+# brings to the role, so they are asked at entry; the rest is what the role shows, so it is asked
+# at confirmation. Methodology 8.1.
+TRACK_ITEMS = (("practice", "Time in practice", "Entry"), ("coaching_hours", "Coaching hours", "Confirmation"),
+               ("breadth", "Breadth of settings", "Confirmation"), ("changes", "Changes taken part in or led", "Confirmation"))
+TRACK_LABEL = {item: label for item, label, _ in TRACK_ITEMS}
+TRACK_GATE = {item: gate for item, _, gate in TRACK_ITEMS}
 TRACK_COUNTED = ("practice", "coaching_hours")
 TRACK = {(r["role_id"], r["item"]): r for r in role_track}
 unique(role_track, ("role_id", "item"), "role_track.csv")
 for r in role_track:
     if r["role_id"] not in ROLE:
         err(f"role_track.csv: unknown role '{r['role_id']}'")
-    if r["item"] not in dict(TRACK_ITEMS):
+    if r["item"] not in TRACK_LABEL:
         err(f"role_track.csv: unknown item '{r['item']}'")
     if r["basis"] not in BASES:
         err(f"role_track.csv: {r['role_id']} {r['item']} has unknown basis '{r['basis']}'")
     if not r["statement"]:
         err(f"role_track.csv: {r['role_id']} {r['item']} has no statement")
-for item, label in TRACK_ITEMS:
+for item, label, _gate in TRACK_ITEMS:
     before = None
     for rid in ROLE_IDS:
         r = TRACK.get((rid, item))
@@ -924,7 +929,7 @@ for item, label in TRACK_ITEMS:
 
 
 def track_short(rid):
-    parts = [TRACK[(rid, item)]["statement"] for item, _ in TRACK_ITEMS
+    parts = [TRACK[(rid, item)]["statement"] for item in TRACK_LABEL
              if (rid, item) in TRACK and TRACK[(rid, item)]["amount"] not in ("", "0")]
     if not any(TRACK.get((rid, item), {}).get("amount") not in ("", "0") for item in TRACK_COUNTED):
         return "None required."
@@ -1447,12 +1452,15 @@ def build_markdown():
                  [[ROLE[c["role_id"]]["name"], "Second pillar" if c["choice"] == "PILLAR" else "Methods",
                    pillar_text(c["role_id"]) if c["choice"] == "PILLAR" else methods_text(c["role_id"]), c["basis"], c["note"]] for c in role_choices]) + "\n")
 
-    add("### Track record for the confirmation gate\n")
-    add("The track record is the record of past performance that the confirmation gate looks at, next to the outcomes in each area. "
+    add("### Track record\n")
+    add("The track record is the record of past performance. It is split across the two gates: the time in practice is what a "
+        "candidate brings, so it is asked on entry; the hours, the breadth of settings and the changes are what the role shows, "
+        "so they are asked at confirmation, next to the outcomes in each area. "
         "The thresholds are proposals. Where a published credential asks for something comparable, it is named.\n")
-    add(md_table(["Item"] + role_names(), [[label] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS] for item, label in TRACK_ITEMS]) + "\n")
+    add(md_table(["Item", "Gate"] + role_names(),
+                 [[label, gate] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS] for item, label, gate in TRACK_ITEMS]) + "\n")
     add(md_table(["Role", "Item", "Basis", "Comparable published threshold or source"],
-                 [[ROLE[r["role_id"]]["name"], dict(TRACK_ITEMS)[r["item"]], r["basis"], r["source"]] for r in role_track if r["source"]]) + "\n")
+                 [[ROLE[r["role_id"]]["name"], TRACK_LABEL[r["item"]], r["basis"], r["source"]] for r in role_track if r["source"]]) + "\n")
 
     add("### Job levels\n")
     add("A job level says what a job is, whoever holds it. The skill levels of this model say what a person can do. "
@@ -1465,7 +1473,9 @@ def build_markdown():
     add(source_once(JOB_TRACK_HEAD, job_track_rows()))
     add("The levels. The career level is the level of the fully qualified professional, who works independently; "
         "many employers treat it as a level at which a whole career can be spent. "
-        "The years count a whole career and not the years in a role, so they are not the years of the track record above. "
+        "The years here count a whole career, while the track record above counts time in the role on top of an earlier "
+        "career, so the two are not the same number and are not meant to agree. A Scrum Master with two years in the role "
+        "and some years of work before it reaches level 3 on a figure the method reads as about five. "
         "They are the pattern most often published and differ between employers.\n")
     add(source_once(JOB_LEVEL_HEAD, job_level_rows()))
 
@@ -1728,8 +1738,9 @@ def build_xlsx():
           [[int(r["step"]), r["item"], "Matched" if r["status"] == "mapped" else "Not built yet", r["maps_to"], r["note"]] for r in board])
     sheet("Decisions", ["ID", "Decision", "Source", "The model has", "Result"],
           [[a["assert_id"], a["description"], a["source"], ASSERT_RESULT[a["assert_id"]], "Holds"] for a in assertions])
-    sheet("Track record", ["Role", "Item", "Amount", "Unit", "Statement", "Basis", "Source"],
-          [[ROLE[r["role_id"]]["name"], dict(TRACK_ITEMS)[r["item"]], r["amount"], r["unit"], r["statement"], r["basis"], r["source"]] for r in role_track])
+    sheet("Track record", ["Role", "Item", "Gate", "Amount", "Unit", "Statement", "Basis", "Source"],
+          [[ROLE[r["role_id"]]["name"], TRACK_LABEL[r["item"]], TRACK_GATE[r["item"]], r["amount"], r["unit"],
+            r["statement"], r["basis"], r["source"]] for r in role_track])
     sheet("Job tracks", JOB_TRACK_HEAD, job_track_rows())
     sheet("Job levels", JOB_LEVEL_HEAD, job_level_rows())
     sheet("Role job levels", ROLE_JOB_HEAD, role_job_rows())
@@ -2524,7 +2535,9 @@ def t_entry_profile(rid):
 
 
 def t_track():
-    return md_table(["Item"] + role_names(), [[f"**{label}**"] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS] for item, label in TRACK_ITEMS])
+    return md_table(["Item", "Gate"] + role_names(),
+                    [[f"**{label}**", gate] + [TRACK[(r, item)]["statement"] for r in ROLE_IDS]
+                     for item, label, gate in TRACK_ITEMS])
 
 
 def t_balance():

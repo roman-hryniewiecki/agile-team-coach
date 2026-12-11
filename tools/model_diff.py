@@ -199,15 +199,15 @@ def compare_method(old, new):
 
     a, b = load(old), load(new)
     if not a and not b:
-        return []
+        return [], 0
     added = [h for h in b if h not in a]
     removed = [h for h in a if h not in b]
     amended = [h for h in b if h in a and a[h] != b[h]]
     if not (added or removed or amended):
-        return []
+        return [], 0
     rows = ([[h, "new"] for h in added] + [[h, "amended"] for h in amended]
             + [[h, "removed"] for h in removed])
-    return [table(["Section", ""], rows) + "\n"]
+    return [table(["Section", ""], rows) + "\n"], len(rows)
 
 
 def report(old_spec, new_spec=None):
@@ -215,14 +215,14 @@ def report(old_spec, new_spec=None):
     old, new = State(old_spec), State(new_spec)
     data_lines, totals = compare_data(old, new)
     text_lines = compare_text(old, new)
-    method_lines = compare_method(old, new)
+    method_lines, method_n = compare_method(old, new)
     def under(lines):
         # the per-table headings sit below the group heading, not beside it
         return re.sub(r"^###(?=\s)", "####", "\n".join(lines), flags=re.M) if lines else "No change.\n"
 
     out = ["Summary: " + ", ".join(f"{n} {what}" for what, n in totals.items())
            + f"; {len(text_lines) // 2} text file(s) changed"
-           + f"; {len(method_lines)} change(s) to the method.\n",
+           + f"; {method_n} section(s) of the method changed.\n",
            "### The model\n", under(data_lines),
            "### The text of the role documents\n", under(text_lines),
            "### The method\n", under(method_lines)]

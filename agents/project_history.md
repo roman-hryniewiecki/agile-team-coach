@@ -367,8 +367,11 @@ would bring the old commits back.
    in `tools/hooks` have to be installed in every clone that can push to the shared branch.
 2. A profile sets its own `repo_url`.
 3. Generated output is never hand-edited; the fix belongs in the data, the text, or a profile.
-4. PDFs rebuilt on a machine without the document font re-flow every line. Whoever holds the
-   canonical build makes them; everyone else discards that churn rather than committing it.
+4. The machine that runs the build makes the PDFs. Fonts differ between machines, so page breaks
+   and page counts differ a little; that is accepted while the documents are for human review and
+   the content is what is being agreed. Churn that is nothing but re-flow is discarded rather than
+   committed. Shipping one font with the repository would remove the difference and is not worth
+   doing yet.
 5. **Every `source` in the generic model is publicly reachable.** A citation that resolves only
    inside one organisation is the containment rule broken in the one column nobody greps. Where
    a standard is learned from an internal document, the generic model cites the standard from
@@ -377,11 +380,42 @@ would bring the old commits back.
 6. A layer's reference material stays out of git. The rows derived from it, and a citation by
    title and address, are what gets committed.
 
+## 11 December 2026 — the open decisions of the 8 December review closed
+
+The nine decisions left open in `reports/Project state review 2026-12-08.md` §8 were taken by the
+project owner. Decision 1 had already been taken on 8 December.
+
+| No. | Question | Decided |
+|---|---|---|
+| 2 | How the Scrum Master's two years are counted, against a level the method describes as reached after about five | Option (a): the years are time in the role or close to it, on top of an earlier working career. Written into the statement in `role_track.csv` and into methodology 8.1. The owner notes that a profile will override the figure anyway |
+| 3 | Is the track record a condition of entry or of confirmation | Split. Time in practice is asked on entry — it is what a candidate brings. Hours, breadth and changes are asked at confirmation — they are what the role is given a chance to show |
+| 4 | A management title beside each professional level | Dropped. Titles and ranks are not what this model is for. `comparable_management` stays empty, and a profile fills it if an employer wants it. The four role names are themselves well-formed titles |
+| 5 | Show the job level in the role definition, the overview and the one-page comparison | No. The role name carries what a reader needs. The job level stays in the model document and the data, where hiring and grading can find it |
+| 6 | Give the job level a place on the system map | Yes. Placed on the reach of the work and the perceived value of the role: those are what an employer pays the job for. The build's coverage check now covers it |
+| 7 | What level 5 takes for an Agile Coach | The proposed wording accepted as written: the clients are the leaders of a function, and the advice covers more than one department |
+| 8 | What raises the version, and when a folder is closed | As proposed. Any change to a value or a table raises it; layout and wording do not, and are rebuilt into the newest folder only. A folder is final once a newer version exists. Written into the README and methodology 13.1 |
+| 9 | Which machine makes the PDFs | The machine that builds. Presentation is not the thing being agreed yet; a shipped font can settle it later. Rule 4 below rewritten |
+| 10 | Make "the Scrum Master is not an entry role" a check no profile can override | No. It is the owner's reading of market practice, and the market does otherwise often enough. Not something for this project to argue. It is flagged only if it starts to affect the meta-model, the job levels or the skills |
+
+Decision 5 leaves the model holding something its most-read documents do not show. That is now a
+choice rather than an oversight, and P5 of the review is closed, not deferred.
+
+### The first profile: what was settled about where it lives
+
+| Question | Decided |
+|---|---|
+| Where the profile's inputs live | Tracked in git, on the `gitlab` branch only. `tools/containment.py` already treats `profiles/` and `dist/<name>/` as the places an organisation's own content belongs, so this is the use it was designed for, not a loosening of it. The alternative — committing `dist/<name>/` while leaving `profiles/<name>/` on one laptop — is the same split that let `dist/generic/1.0` fall behind its data |
+| The source documents behind a profile | Not committed. A `sources.md` in the profile cites each one by title, date and address. This is rule 6 below, applied for the first time |
+| The directory name | Lower case, no spaces. `build.py` requires `[a-z0-9]+(-[a-z0-9]+)*` and rejects anything else before it loads a row, and the name becomes part of the published address |
+
+The mechanism still to build: `profiles/` is excluded through `.git/info/exclude`, which is one
+setting for the whole clone and cannot differ between branches. It has to become a `.gitignore`
+rule instead — `/profiles/*` on `main`, and on `gitlab` the same with `!/profiles/*/` after it.
+The negation has to stay generic: a `.gitignore` at the repository root is outside `profiles/`,
+so naming an organisation in it would fail the containment check, correctly.
+
 ## Open
 
-- The role documents and the one-page comparison do not show a job level yet.
-- The system map has no place for the job level, although the method says every element of the
-  model has one.
 - Pages access control, before the first tailored profile is merged.
 - No profile exists yet; the overlay has been exercised only against throwaway ones.
 - The `.md` documents link out of the build and so do not resolve when served from Pages. They

@@ -1,3 +1,4 @@
 version,baseline,baseline_name,note
 1,v0.1,version 0.1,"Version 1 is not one change but the whole 0.x development: the model went from a three-item pilot to a complete one. The comparison is against the first commit of the meta-model, so it reads as the model being built rather than edited."
 2,v1,version 1,"The first ordinary release: an existing model gaining a dimension."
+3,v2,version 2,"Closes the decisions left open by the review of 8 December. Small in the data and settling in effect."

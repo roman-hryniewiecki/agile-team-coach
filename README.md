@@ -85,7 +85,11 @@ adjustment,3
 
 Both numbers are set by hand, because a version is a claim that something is ready, not a count of commits. Every generated document carries its version, and the organisation's name when it has one, in the title block.
 
+**What raises the number, and when a folder is closed.** Any change to a value or to a table raises the version. A change to layout or wording does not: it is rebuilt into the newest version folder only. A version folder is **final once a newer version exists** — after that it is never rebuilt, even for a layout fix, because someone may have been graded against the documents in it. Until a newer version exists, the newest folder is rebuilt in place as often as needed.
+
 Bumping the generic model to `N` means: edit `version` in `model.csv`, rebuild, and update the references to `dist/generic/<version>/` in `Project definition.md` and `meta-model/Methodology.md`. Old version directories stay where they are; nothing rewrites them.
+
+**Which machine makes the PDFs.** Whichever machine runs the build. Page breaks and page counts still depend on the fonts installed, so two machines produce slightly different PDFs from the same data; that is accepted for now, because the documents are for human review and the content is what is being agreed. Shipping one font with the repository would settle it, and is not worth doing yet.
 
 What changed in the model between two versions is listed by a script, row by row, from the data and the text and not from the generated pages:
 

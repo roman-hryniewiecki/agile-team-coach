@@ -19,3 +19,4 @@ REACH,Reach,REACH;SPAN,The span is the reach of one coach counted in teams.
 TRACK,Track record,TRACK;CRAFT,
 ROLE,"The role side: who it serves, what it answers for",VALUE;SPAN;BACK,What a role is given: its span and the backing of managers.
 ENTRY,Entry profile and full profile,TRACK;CRAFT,The way from the entry profile to the full profile is the mastery loop at work inside a role.
+JOBLEVEL,Job level,REACH;VALUE,"What an employer pays the job for: the size of the situations it is given, and how valuable the organisation judges the role to be. The level follows these two and is not worked out from the person's skill."
